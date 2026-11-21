@@ -2,6 +2,7 @@ import { Formulario } from "@/components/Formulario";
 import { campo, rotulo } from "@/components/ui";
 import { TAMANHO_PIN } from "@/lib/pin";
 import { mudarPin, sair } from "@/app/acoes";
+import { Logotipo } from "@/components/Logotipo";
 
 const pinCampo = `${campo} numero text-center text-2xl tracking-[0.6em]`;
 
@@ -10,9 +11,7 @@ export default function EscolherPin({ nome }: { nome: string }) {
   return (
     <main className="mx-auto max-w-sm space-y-6 px-5 pt-16">
       <div>
-        <p className="text-xl font-bold tracking-tight text-tinta">
-          Torre<span className="text-azul">.</span>
-        </p>
+        <Logotipo tamanho={34} />
         <h1 className="mt-6 text-3xl font-bold tracking-tight text-tinta">Bem-vindo, {nome}</h1>
         <p className="mt-1 text-base text-secundario">Escolhe o PIN que quiseres. É com ele que entras da próxima vez.</p>
       </div>

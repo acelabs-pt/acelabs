@@ -14,6 +14,8 @@ import { eFolha, linhasDaFolha } from "../lib/folha";
 import { estadoDebito, saidoEsteMes } from "../lib/debitos";
 import { euroCsv, filtrarMovimentos, folhaCsv } from "../lib/filtros";
 import type { Categoria, Conta, Contrato, Fatura, Movimento, Socio, SocioMovimento, Subscricao } from "../lib/tipos";
+import { atividadeSemana, calcular, distribuir, mesesAte, precosVizinhos, economiaPorCliente, inicioSemana, lerPressupostos, marcasDeEtapa, porCanal, preencherMensagem, projetar, resumirCenario, somarMeses, type Investimento, type Lead } from "../lib/comercial";
+import { lerLinha, lerMarkdown } from "../lib/markdown";
 import { agruparAcessos, chaveAcesso, filtrarAcessos, lerAcesso, pareceSegredo, precisaAtencao, type Acesso } from "../lib/acessos";
 
 let n = 0;
@@ -569,6 +571,146 @@ export function correrUnidade() {
     assert.deepEqual(filtrarAcessos(l, "PEDRO", "todos").map((a) => a.id), ["1"]);
     assert.deepEqual(filtrarAcessos(l, "", "por criar").map((a) => a.id), ["3"]);
     assert.deepEqual(agruparAcessos(l).map((g) => g.categoria), ["Código", "Alojamento", "Lojas de apps", "Outra"]);
+  });
+
+  // Comercial (números inventados) ------------------------------------------------------------------------------
+  const plano = lerPressupostos(
+    {
+      inicio: "2027-01",
+      precos: { cockpit: { arranque: 0, mensal: 1000, variavel: 100 }, cpcv: { arranque: 100000, mensal: 20000, variavel: 1000 }, diagnostico: { arranque: 50000 } },
+      churnCockpit: 10,
+      metas: { cockpit: [3, 3, 6], cpcv: [0, 1, 0] },
+      custosFixos: [{ nome: "Fixo de teste", valor: 5000 }],
+      investimento: [{ canal: "meta_ads", valor: 2000 }],
+      atividade: { contactos: 10, conversas: 2 },
+    },
+    "2026-12",
+  );
+
+  teste("comercial: pressupostos estragados ficam a zero", () => {
+    const p = lerPressupostos({ inicio: "2027-13", precos: { cockpit: { mensal: -5 } }, metas: { cockpit: [1, "x", 2.6] }, investimento: [{ canal: "tiktok", valor: 5 }, { canal: "meta_ads", valor: 0 }, { canal: "linkedin", valor: 300 }], custosFixos: [{ nome: "", valor: 1 }, { nome: "A", valor: 10 }] }, "2026-12");
+    assert.equal(p.inicio, "2026-12");
+    assert.equal(p.precos.cockpit.mensal, 0);
+    assert.deepEqual(p.metas.cockpit, [1, 0, 3]);
+    assert.deepEqual(p.investimento, [{ canal: "linkedin", valor: 300 }]);
+    assert.deepEqual(p.custosFixos.map((c) => c.nome), ["A"]);
+    assert.deepEqual(lerPressupostos(null, "2026-12").metas.cpcv, [0, 0, 0]);
+  });
+
+  teste("comercial: distribuir clientes novos pelos meses da fase", () => {
+    assert.deepEqual(distribuir(1, 3), [0, 1, 0]);
+    assert.deepEqual(distribuir(2, 3), [1, 0, 1]);
+    assert.deepEqual(distribuir(3, 3), [1, 1, 1]);
+    assert.deepEqual(distribuir(12, 3), [4, 4, 4]);
+    assert.deepEqual(distribuir(0, 6), [0, 0, 0, 0, 0, 0]);
+    for (const [k, m] of [[7, 6], [13, 3], [5, 6]]) assert.equal(distribuir(k, m).reduce((a, b) => a + b, 0), k);
+    assert.equal(somarMeses("2026-12", 1), "2027-01");
+    assert.equal(somarMeses("2027-01", -2), "2026-11");
+  });
+
+  teste("comercial: projeção a 12 meses com saída mensal do Cockpit", () => {
+    const m = projetar(plano);
+    assert.equal(m.length, 12);
+    assert.equal(m[0].mes, "2027-01");
+    assert.equal(m[0].ativos.cockpit, 1);
+    assert.equal(m[0].receita, 1000);
+    assert.equal(m[0].custos, 7100);
+    assert.equal(m[0].resultado, -6100);
+    assert.equal(m[1].receita, 1900);
+    assert.equal(m[1].acumulado, -6100 - 5290);
+    // O CPCV entra a meio da segunda fase (mês 5): arranque + primeira mensalidade.
+    assert.equal(m[4].novos.cpcv, 1);
+    assert.equal(m[4].receita, 100000 + 20000 + 4095);
+    assert.equal(m[4].custos, 7000 + 410 + 1000);
+    assert.equal(m[4].mrr, 24095);
+    assert.equal(m[11].mes, "2027-12");
+    const r = resumirCenario(plano, 1);
+    assert.equal(r.mesEquilibrio, "2027-05");
+    assert.equal(r.necessidade, Math.min(...m.map((x) => x.acumulado)));
+    // Conservador: metas a metade, para baixo, com o resto a passar para a fase seguinte (1,5 -> 1; 1,5 + 0,5 -> 2; 3).
+    assert.equal(projetar(plano, 0.5).reduce((s, x) => s + x.novos.cockpit, 0), 1 + 2 + 3);
+    assert.equal(projetar(plano, 0.5).reduce((s, x) => s + x.novos.cpcv, 0), 0);
+    assert.equal(projetar(plano, 1.5).reduce((s, x) => s + x.novos.cpcv, 0), 1);
+  });
+
+  teste("comercial: valor de cada cliente e máximo para o ganhar", () => {
+    assert.deepEqual(economiaPorCliente(plano, "cockpit"), { margem: 900, meses: 10, ltv: 9000, cacMaximo: 3000, paraPagarFixos: 6 });
+    assert.deepEqual(economiaPorCliente(plano, "cpcv"), { margem: 19000, meses: 24, ltv: 556000, cacMaximo: 185333, paraPagarFixos: 1 });
+    assert.equal(economiaPorCliente(plano, "painel").paraPagarFixos, null);
+  });
+
+  teste("comercial: datas de etapa ao mudar o estado", () => {
+    const vazio = { contactado_em: null, conversa_em: null, proposta_em: null, fechado_em: null };
+    assert.deepEqual(marcasDeEtapa(vazio, "proposta", "2026-11-21"), { contactado_em: "2026-11-21", conversa_em: "2026-11-21", proposta_em: "2026-11-21", fechado_em: null });
+    assert.deepEqual(marcasDeEtapa({ ...vazio, contactado_em: "2026-11-01" }, "ganho", "2026-11-21"), { conversa_em: "2026-11-21", proposta_em: "2026-11-21", fechado_em: "2026-11-21" });
+    assert.deepEqual(marcasDeEtapa({ ...vazio, contactado_em: "2026-11-01" }, "perdido", "2026-11-21"), { fechado_em: "2026-11-21" });
+    assert.deepEqual(marcasDeEtapa({ ...vazio, fechado_em: "2026-11-02" }, "contactado", "2026-11-21"), { contactado_em: "2026-11-21", fechado_em: null });
+  });
+
+  const lead = (o: Partial<Lead>): Lead => ({
+    id: String(Math.random()), nome: "Ana Sousa", empresa: null, cargo: null, email: null, telemovel: null, localidade: null, segmento: "consultor", produto: "cockpit", canal: "meta_ads", estado: "novo", utilizadores: 1, valor_setup: 0, valor_mensal: 0, proximo_passo: null, proximo_em: null, motivo_perda: null, dono: null, entidade_id: null, tester_id: null, notas: null, contactado_em: null, conversa_em: null, proposta_em: null, fechado_em: null, criado_em: "2026-11-10T10:00:00Z", ...o,
+  });
+
+  teste("comercial: custo por lead e por cliente em cada canal", () => {
+    const leads = [lead({}), lead({ conversa_em: "2026-11-12" }), lead({ estado: "ganho", conversa_em: "2026-11-12", proposta_em: "2026-11-13", valor_mensal: 1000 }), lead({ canal: "indicacao", estado: "ganho", valor_mensal: 3000, valor_setup: 9000 }), lead({ criado_em: "2026-08-01T10:00:00Z" })];
+    const inv: Investimento[] = [{ id: "i1", mes: "2026-11-01", canal: "meta_ads", valor: 6000, notas: null }, { id: "i2", mes: "2026-07-01", canal: "meta_ads", valor: 99999, notas: null }];
+    const r = porCanal(leads, inv, "2026-10", "2026-11");
+    const meta = r.find((x) => x.canal === "meta_ads")!;
+    assert.deepEqual([meta.leads, meta.conversas, meta.propostas, meta.ganhos, meta.investido, meta.cpl, meta.cac, meta.mrrGanho], [3, 2, 1, 1, 6000, 2000, 6000, 1000]);
+    const ind = r.find((x) => x.canal === "indicacao")!;
+    assert.deepEqual([ind.ganhos, ind.cpl, ind.cac, ind.setupGanho], [1, null, null, 9000]);
+    assert.equal(porCanal(leads, inv).find((x) => x.canal === "meta_ads")!.leads, 4);
+  });
+
+  teste("comercial: semana de segunda a hoje e mensagens com o nome", () => {
+    assert.equal(inicioSemana("2026-11-21"), "2026-11-16");
+    assert.equal(inicioSemana("2026-11-16"), "2026-11-16");
+    assert.equal(inicioSemana("2026-11-22"), "2026-11-16");
+    const a = atividadeSemana([lead({ criado_em: "2026-11-17T09:00:00Z", contactado_em: "2026-11-17" }), lead({ contactado_em: "2026-11-15" }), lead({ estado: "ganho", fechado_em: "2026-11-20", conversa_em: "2026-11-18" })], "2026-11-21");
+    assert.deepEqual([a.novos, a.contactados, a.conversas, a.ganhos], [1, 1, 1, 1]);
+    assert.equal(preencherMensagem("Olá {primeiro_nome}, como vai a {empresa} em {localidade}?", { nome: " Ana  Sousa ", empresa: null, localidade: "Braga" }), "Olá Ana, como vai a a vossa agência em Braga?");
+  });
+
+  teste("comercial: calculadora de preço, clientes e custo de os ganhar", () => {
+    // Valores fictícios: 20 EUR, 1 de custo, 5% de saída, 40 clientes, 200 de fixos, 300 de marketing, 1000 de lucro, lead a 20 EUR, 10% fecham.
+    const r = calcular({ preco: 2000, arranque: 0, variavel: 100, saida: 5, clientes: 40, fixos: 20000, marketing: 30000, objetivo: 100000, cpl: 2000, conversao: 10, extra: 0 });
+    assert.equal(r.margem, 1900);
+    assert.equal(r.mrr, 80000);
+    assert.equal(r.resultado, 40 * 1900 - 50000);
+    assert.equal(r.paraFixos, 11);
+    assert.equal(r.paraTudo, 27);
+    assert.equal(r.paraObjetivo, 79);
+    assert.equal(r.precoTudo, 1250 + 100);
+    assert.equal(r.cac, 20000);
+    assert.equal(r.ltv, 38000);
+    assert.ok(Math.abs((r.racio ?? 0) - 38000 / 20000) < 1e-9);
+    assert.ok(Math.abs((r.retorno ?? 0) - 20000 / 1900) < 1e-9);
+    assert.equal(r.novosPorMes, 1.5);
+    assert.equal(r.paraManter, 2);
+    assert.ok(Math.abs((r.teto ?? 0) - 30) < 1e-6);
+    assert.equal(r.mesesObjetivo, null); // o teto (30) fica abaixo dos 79 precisos
+    // Sem margem não há número de clientes que chegue; sem conversão não há custo por cliente.
+    const z = calcular({ preco: 50, arranque: 0, variavel: 50, saida: 0, clientes: 0, fixos: 100, marketing: 0, objetivo: 0, cpl: 0, conversao: 0, extra: 0 });
+    assert.deepEqual([z.paraFixos, z.cac, z.precoTudo, z.teto], [null, null, null, null]);
+    assert.equal(z.vida, 60);
+    assert.equal(mesesAte(10, 5, 0), 2);
+    assert.equal(mesesAte(10, 1, 20), null);
+    assert.deepEqual(precosVizinhos(2000), [1000, 1500, 2000, 2500, 3000, 4000]);
+  });
+
+  teste("plano: markdown mínimo e ligações seguras", () => {
+    const b = lerMarkdown("# Título\n\npara\ngrafo\n\n- a\n- b\n  continua\n\n| x | y |\n|---|---|\n| 1 | 2 |\n\n> nota\n\n1. um\n2. dois");
+    assert.deepEqual(b.map((x) => x.tipo), ["titulo", "paragrafo", "lista", "tabela", "destaque", "lista"]);
+    assert.deepEqual(b[1], { tipo: "paragrafo", texto: "para grafo" });
+    assert.deepEqual(b[2], { tipo: "lista", ordenada: false, itens: ["a", "b continua"] });
+    assert.deepEqual(b[3], { tipo: "tabela", cabecalho: ["x", "y"], linhas: [["1", "2"]] });
+    assert.equal((b[5] as { ordenada: boolean }).ordenada, true);
+    assert.equal((b[0] as { id: string }).id, "titulo");
+    assert.deepEqual(lerMarkdown("1. um\n2. dois\n   - a\n   - b\n     continua\n3. tres"), [{ tipo: "lista", ordenada: true, itens: ["um", "dois", "tres"], sub: [[], ["a", "b continua"], []] }]);
+    assert.deepEqual(lerMarkdown("4. quatro"), [{ tipo: "lista", ordenada: true, itens: ["quatro"], inicio: 4 }]);
+    const l = lerLinha("a **b** [c](javascript:alert(1)) [d](https://x.pt) `e`");
+    assert.ok(!l.some((p) => p.tipo === "ligacao" && /javascript/i.test(p.href)));
+    assert.deepEqual(l.filter((p) => p.tipo !== "texto"), [{ tipo: "negrito", texto: "b" }, { tipo: "ligacao", texto: "d", href: "https://x.pt" }, { tipo: "codigo", texto: "e" }]);
   });
 
   console.log(`  ${n} testes passaram`);

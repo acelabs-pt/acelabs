@@ -3,13 +3,14 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { sair } from "@/app/acoes";
+import { Logotipo } from "@/components/Logotipo";
 
 // Menu lateral, como no Cockpit em ecrã largo. Três tamanhos: aberto (ícone e nome), recolhido (só ícones) e, no
 // telemóvel, uma gaveta que abre de lado. As secções agrupam o que se faz todos os dias, o dinheiro e a gestão.
 
 export type Modo = "auto" | "aberta" | "fechada";
 
-type Item = { href: string; texto: string; icone: React.ReactNode; contador?: "faturas" | "movimentos" };
+type Item = { href: string; texto: string; icone: React.ReactNode; contador?: "faturas" | "movimentos" | "comercial" };
 type Grupo = { titulo: string; itens: Item[] };
 
 const GRUPOS: Grupo[] = [
@@ -48,6 +49,16 @@ const GRUPOS: Grupo[] = [
             <rect x="4" y="3" width="16" height="18" rx="2" />
             <circle cx="12" cy="10" r="2.5" />
             <path d="M7.5 17c.8-2 2.4-3 4.5-3s3.7 1 4.5 3" />
+          </>
+        ),
+      },
+      {
+        href: "/comercial",
+        texto: "Comercial",
+        contador: "comercial",
+        icone: (
+          <>
+            <path d="M3 4h18l-7 8v6l-4 2v-8L3 4Z" />
           </>
         ),
       },
@@ -159,7 +170,7 @@ function Corpo({
 }: {
   modo: Modo;
   nome: string;
-  contadores: { faturas: number; movimentos: number };
+  contadores: { faturas: number; movimentos: number; comercial: number };
   aoAlternar?: () => void;
   gaveta?: boolean;
 }) {
@@ -170,9 +181,8 @@ function Corpo({
   return (
     <>
       <div className={`flex items-center ${t.centrar} px-3 pb-3 pt-4`}>
-        <Link href="/" className="text-xl font-bold tracking-tight text-tinta" aria-label="Torre, início">
-          T<span className={t.texto}>orre</span>
-          <span className="text-azul">.</span>
+        <Link href="/" aria-label="Torre, início">
+          <Logotipo classeTexto={t.texto} />
         </Link>
       </div>
 
@@ -281,7 +291,7 @@ export default function Menu({
 }: {
   modo: Modo;
   nome: string;
-  contadores: { faturas: number; movimentos: number };
+  contadores: { faturas: number; movimentos: number; comercial: number };
   aoAlternar: () => void;
   gavetaAberta: boolean;
   aoFecharGaveta: () => void;

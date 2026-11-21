@@ -5,6 +5,7 @@ import { campo, rotulo } from "@/components/ui";
 import { TAMANHO_PIN } from "@/lib/pin";
 import { sb } from "@/lib/supabase";
 import { enviarCodigoPin, redefinirPin } from "../acoes";
+import { Logotipo } from "@/components/Logotipo";
 
 export const dynamic = "force-dynamic";
 
@@ -28,9 +29,7 @@ export default async function Redefinir({ searchParams }: { searchParams: { quem
   return (
     <main className="mx-auto max-w-sm space-y-6 px-5 pt-16">
       <div>
-        <p className="text-xl font-bold tracking-tight text-tinta">
-          Torre<span className="text-azul">.</span>
-        </p>
+        <Logotipo tamanho={34} />
         <h1 className="mt-6 text-3xl font-bold tracking-tight text-tinta">Redefinir PIN</h1>
         <p className="mt-1 text-base text-secundario">
           {enviado ? `Enviámos um código para ${email ? esconder(String(email)) : "o teu email"}. Vale 15 minutos.` : "Enviamos um código para o teu email da Ace Labs."}

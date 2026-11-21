@@ -37,6 +37,8 @@ tentar registar).
   Pedro), com Supabase próprio, login por nome e PIN de 6 algarismos (sem 2FA, decisão do Pedro, 2026-11-06). A `service_role` nunca vai para a Vercel. Fases 2 e 3
   (faturas lidas pelo QR da AT e por IA, ligadas aos movimentos; pesquisa Ctrl K; resultados e IVA; tesouraria com previsão e
   autonomia; clientes, fornecedores e contratos com MRR) publicadas a 2026-11-06; o aspeto segue o do Cockpit.
+  Comercial (2026-11-21): funil de leads por canal, custo por lead e por cliente, simulador do plano e o plano comercial; os
+  preços e o texto do plano vivem só na base de dados e em `business-center/plano-comercial/` (`npm run plano`), nunca no código.
   Fases seguintes: painéis do Cockpit e do CPCV, faturas por email. Ver LEIAME.md dentro da pasta.
 - `business-center/` - pasta local, no `.gitignore`, não deve ir para o GitHub (repositório
   público).

@@ -5,6 +5,7 @@ import { campo, rotulo } from "@/components/ui";
 import { TAMANHO_PIN } from "@/lib/pin";
 import { sb } from "@/lib/supabase";
 import { entrar } from "../acoes";
+import { Logotipo } from "@/components/Logotipo";
 
 export const dynamic = "force-dynamic";
 
@@ -18,9 +19,7 @@ export default async function Entrar({ searchParams }: { searchParams: { "sem-ac
   return (
     <main className="mx-auto max-w-sm space-y-6 px-5 pt-16">
       <div>
-        <p className="text-xl font-bold tracking-tight text-tinta">
-          Torre<span className="text-azul">.</span>
-        </p>
+        <Logotipo tamanho={34} />
         <h1 className="mt-6 text-3xl font-bold tracking-tight text-tinta">Entrar</h1>
         <p className="mt-1 text-base text-secundario">Gestão interna da Ace Labs. Só para os sócios.</p>
       </div>
