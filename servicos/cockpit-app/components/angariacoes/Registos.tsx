@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { sbBrowser } from "@/lib/supabase-browser";
 import EditorVisita from "@/components/crm/EditorVisita";
@@ -78,6 +78,12 @@ function Registos({
   const [obs, setObs] = useState("");
   const [aGuardar, setAGuardar] = useState(false);
   const [erro, setErro] = useState<string | null>(null);
+  const formRef = useRef<HTMLFormElement>(null);
+
+  // Ao abrir, a página desce sozinha até o formulário ficar todo à vista (acima da barra de baixo).
+  useEffect(() => {
+    if (aberto) formRef.current?.scrollIntoView({ behavior: "smooth", block: "nearest" });
+  }, [aberto]);
 
   const carregar = useCallback(async () => {
     const sb = sbBrowser();
@@ -226,7 +232,7 @@ function Registos({
       )}
 
       {aberto && (
-      <form onSubmit={registar} className={`space-y-2 ${itens.length > 0 ? "border-t border-black/10 pt-3" : ""}`}>
+      <form ref={formRef} onSubmit={registar} className={`scroll-mb-32 scroll-mt-24 space-y-2 ${itens.length > 0 ? "border-t border-black/10 pt-3" : ""}`}>
         <div className="flex items-center justify-between">
           <h3 className="text-xs font-semibold text-secundario">Registar {cfg.nome}</h3>
           <button type="button" onClick={onFechar} className="text-xs font-medium text-secundario">
