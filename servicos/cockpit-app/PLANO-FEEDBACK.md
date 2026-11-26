@@ -46,6 +46,7 @@ Feitos a 21/11 (segunda volta), à espera de deploy: B3 (PDF do relatório desca
 | B7 (feito) | O comprador aparece como "visitado" quando a visita só está agendada (reporte de 20/11). | O funil só avança para "Visitas realizadas" depois da hora da visita passar e de ela confirmar: na visita aparece "Aconteceu?" com Sim / Não. Até lá fica "Visita agendada" (âmbar). Cuidado: o funil automático foi validado, mexer só neste passo. | S/M |
 | B8 (feito) | Calendário: o popup da tarefa aparece em baixo e tem de se descer a página (reporte de 19/11). | Abrir o popup como folha a partir do fundo no telemóvel e centrado no computador, sempre visível sem descer. | S |
 | B9 (feito) | "+" > Nova tarefa: o popup aparece e desaparece logo, e vai parar à lista de tarefas (reportes de 19/11). | O "+" abre logo o formulário de nova tarefa onde a pessoa está, sem mudar de página. | S |
+| B10 (feito 26/11) | Android (app): a página não desce até ao fim; em "Editar metas" os botões Cancelar e Guardar ficam por baixo da barra de baixo (reporte de 24/11). | O espaço no fim de cada página passa a contar com a barra de gestos do telemóvel (`--fundo` em `globals.css`, que lê também a variável que o Capacitor dá no Android) e com o botão +. A barra de baixo, o + e as folhas usam a mesma medida. | S |
 
 ## Fase 2. Melhorias rápidas
 
@@ -59,6 +60,8 @@ Feitos a 21/11 (segunda volta), à espera de deploy: B3 (PDF do relatório desca
 | R6 | Orçamento diferente por tipologia (T2 até X, T3 até Y). | Na ficha, o orçamento passa a poder ter várias linhas "tipologia + valor máximo"; a maioria continua com uma só e o ecrã fica igual. O cruzamento com angariações usa o valor da tipologia certa. Muda dados (hoje `tipologia_minima` + `expectativa_valor`). | M |
 | R7 | Cartão "Compradores com interesse" sem os critérios; falso positivo. | Mostrar no cartão zona, tipo, tipologia e orçamento do comprador. O falso positivo veio de um comprador sem tipo de imóvel preenchido: quando falta o tipo, o cartão diz "tipo por definir". | S |
 | R8 | "Valor da comissão" em "Marcar como vendido" pouco claro. | Rótulo "Comissão para ti (€)" e ajuda "o que recebes, não a faturação da agência". Fica resolvido de vez com o F5. | S |
+| R10 (feito 26/11) | Escritura separada do CPCV: hoje o prazo e a data da escritura só aparecem depois de marcar o CPCV; e quer agendar o CPCV e depois dizer que está feito (reporte de 25/11). | Dois blocos sempre à vista. CPCV: data (agendada, em âmbar) e "CPCV feito". Escritura: prazo e data; ter data é estar agendada. O funil só passa a "Escritura" depois do CPCV feito; "Escritura feita: concluir negócio" aparece com o CPCV feito. Sem mudanças na base de dados. | S |
+| R11 (feito 26/11) | As notas do cliente estão escondidas nos detalhes da ficha; quer tê-las à vista para não se esquecer do que importa (reporte de 26/11). | Bloco "Notas" sempre à vista no topo da ficha do comprador e do proprietário, logo por baixo de Ligar/WhatsApp, editável ali mesmo (`components/crm/NotasContacto.tsx`). São as mesmas "Observações" do formulário; sem mudanças na base de dados. | S |
 | R9 | Metas: quer defini-las ela. | Já existe (Dashboard > Metas > Editar), mas não se encontra. Tornar o botão visível e pôr no guia. A análise por meta fica para depois. | S |
 
 ## Fase 3. Funcionalidades maiores (por esta ordem)

@@ -67,7 +67,7 @@ export default function AcoesRapidas() {
       <button
         onClick={() => setAberto(true)}
         aria-label="Criar novo"
-        className="print:hidden fixed bottom-[calc(4.75rem+env(safe-area-inset-bottom))] right-4 z-20 flex h-14 w-14 items-center justify-center rounded-full bg-tinta text-3xl leading-none text-white shadow-lg shadow-black/20 hover:bg-black md:bottom-6 md:right-6"
+        className="print:hidden fixed bottom-[calc(4.75rem+var(--fundo))] right-4 z-20 flex h-14 w-14 items-center justify-center rounded-full bg-tinta text-3xl leading-none text-white shadow-lg shadow-black/20 hover:bg-black md:bottom-6 md:right-6"
       >
         +
       </button>
@@ -78,7 +78,7 @@ export default function AcoesRapidas() {
         >
           <div
             {...arrasto.painel}
-            className="w-full max-w-md space-y-2 rounded-t-3xl bg-white p-5 pb-[calc(1.25rem+env(safe-area-inset-bottom))] md:rounded-3xl"
+            className="w-full max-w-md space-y-2 rounded-t-3xl bg-white p-5 pb-[calc(1.25rem+var(--fundo))] md:rounded-3xl"
             onClick={(e) => e.stopPropagation()}
             role="dialog"
             aria-label="Criar novo"

@@ -28,7 +28,7 @@ export default function AdiarFolha({
     <div className="fixed inset-0 z-40 flex items-end justify-center bg-black/40 md:items-center" onClick={onFechar}>
       <div
         {...arrasto.painel}
-        className="w-full max-w-md space-y-3 rounded-t-3xl bg-white p-5 pb-[calc(1.25rem+env(safe-area-inset-bottom))] md:rounded-3xl"
+        className="w-full max-w-md space-y-3 rounded-t-3xl bg-white p-5 pb-[calc(1.25rem+var(--fundo))] md:rounded-3xl"
         onClick={(e) => e.stopPropagation()}
         role="dialog"
         aria-label="Adiar tarefa"

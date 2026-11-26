@@ -45,7 +45,7 @@ export default function ReportarProblema() {
         onClick={() => void abrir()}
         aria-label="Reportar um problema ou sugestão"
         title="Reportar um problema ou sugestão"
-        className="print:hidden fixed bottom-[calc(5.125rem+env(safe-area-inset-bottom))] left-4 z-20 flex h-[44px] w-[44px] items-center justify-center rounded-full border border-linha bg-white text-azul shadow-md shadow-black/10 hover:bg-azul-suave md:bottom-6 md:left-[15.5rem]"
+        className="print:hidden fixed bottom-[calc(5.125rem+var(--fundo))] left-4 z-20 flex h-[44px] w-[44px] items-center justify-center rounded-full border border-linha bg-white text-azul shadow-md shadow-black/10 hover:bg-azul-suave md:bottom-6 md:left-[15.5rem]"
       >
         {aCapturar ? (
           <span className="h-4 w-4 animate-spin rounded-full border-2 border-azul border-t-transparent" aria-hidden="true" />
@@ -103,7 +103,7 @@ function Folha({ capturaInicial, onFechar }: { capturaInicial: Blob | null; onFe
     <div className="fixed inset-0 z-40 flex items-end justify-center bg-black/40 md:items-center" onClick={onFechar} data-sem-captura="">
       <div
         {...arrasto.painel}
-        className="max-h-[92vh] w-full max-w-lg overflow-y-auto rounded-t-3xl bg-white p-5 pb-[calc(1.25rem+env(safe-area-inset-bottom))] md:rounded-3xl"
+        className="max-h-[92vh] w-full max-w-lg overflow-y-auto rounded-t-3xl bg-white p-5 pb-[calc(1.25rem+var(--fundo))] md:rounded-3xl"
         onClick={(e) => e.stopPropagation()}
         role="dialog"
         aria-modal="true"

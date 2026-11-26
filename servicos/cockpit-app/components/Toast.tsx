@@ -25,7 +25,7 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
     <Ctx.Provider value={{ avisar }}>
       {children}
       {aviso && (
-        <div className="print:hidden pointer-events-none fixed inset-x-0 bottom-[calc(8.5rem+env(safe-area-inset-bottom))] z-50 flex justify-center px-4 md:bottom-6">
+        <div className="print:hidden pointer-events-none fixed inset-x-0 bottom-[calc(8.5rem+var(--fundo))] z-50 flex justify-center px-4 md:bottom-6">
           <div
             role="status"
             className="anim-toast pointer-events-auto flex max-w-md items-center gap-3 rounded-2xl bg-tinta py-3 pl-4 pr-3 text-sm text-white shadow-lg shadow-black/25"

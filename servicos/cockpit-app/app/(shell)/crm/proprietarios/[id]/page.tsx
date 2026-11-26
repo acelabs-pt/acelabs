@@ -32,6 +32,7 @@ import { formatarDia, formatarHora, hojeISO, isoParaLocal, localParaISO } from "
 import type { Tarefa } from "@/lib/types";
 import { linkWhatsapp } from "@/lib/whatsapp";
 import BotoesContacto from "@/components/crm/BotoesContacto";
+import NotasContacto from "@/components/crm/NotasContacto";
 import { eur } from "@/lib/graficos";
 
 export default function FichaProprietario() {
@@ -291,6 +292,7 @@ export default function FichaProprietario() {
 
         {/* Ligar, WhatsApp e Email sempre à vista; os detalhes ficam recolhidos */}
         <BotoesContacto tel={tel} email={p.contactos.email} />
+        <NotasContacto contactoId={p.contacto_id} texto={p.contactos.observacoes} onGuardado={carregar} />
 
         {fichaAberta && (
         <>
@@ -303,12 +305,11 @@ export default function FichaProprietario() {
               ["Origem", p.contactos.canal_origem ?? ""],
               ["Telemóvel", p.contactos.telemovel ?? ""],
               ["Email", p.contactos.email ?? ""],
-              ["Notas", p.contactos.observacoes ?? ""],
             ] as [string, string][]
           )
             .filter(([, v]) => v)
             .map(([k, v]) => (
-              <div key={k} className={k === "Zona" || k === "Email" || k === "Notas" ? "col-span-2" : ""}>
+              <div key={k} className={k === "Zona" || k === "Email" ? "col-span-2" : ""}>
                 <dt className="text-xs text-secundario">{k}</dt>
                 <dd className="break-words font-medium text-tinta">{v}</dd>
               </div>

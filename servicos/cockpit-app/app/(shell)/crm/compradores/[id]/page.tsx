@@ -39,10 +39,14 @@ import BarraProgresso from "@/components/BarraProgresso";
 import EditorVisita from "@/components/crm/EditorVisita";
 import CampoData from "@/components/crm/CampoData";
 import Comissao from "@/components/crm/Comissao";
-import { diasAte, hojeISO } from "@/lib/datas";
+import { diasAte, formatarDia, hojeISO } from "@/lib/datas";
 import { eur } from "@/lib/graficos";
 import { linkWhatsapp } from "@/lib/whatsapp";
 import BotoesContacto from "@/components/crm/BotoesContacto";
+import NotasContacto from "@/components/crm/NotasContacto";
+
+// Dia de uma data sem hora (ex. "qui., 4 dez."), ao meio-dia para não mudar de dia com o fuso.
+const dataCurta = (d: string) => formatarDia(new Date(`${d}T12:00:00`));
 
 type Documento = { id: string; nome: string; entregue: boolean; valor: number | null };
 type AngMinha = { id: string; titulo: string; vendido_em: string | null };
@@ -381,6 +385,7 @@ export default function FichaComprador() {
 
         {/* Ligar, WhatsApp e Email sempre à vista; os detalhes ficam recolhidos */}
         <BotoesContacto tel={tel} email={c.contactos.email} />
+        <NotasContacto contactoId={c.contacto_id} texto={c.contactos.observacoes} onGuardado={carregar} />
 
         {fichaAberta && (
         <>
@@ -396,12 +401,11 @@ export default function FichaComprador() {
               ["Origem", c.contactos.canal_origem ?? ""],
               ["Telemóvel", c.contactos.telemovel ?? ""],
               ["Email", c.contactos.email ?? ""],
-              ["Notas", c.contactos.observacoes ?? ""],
             ] as [string, string][]
           )
             .filter(([, v]) => v)
             .map(([k, v]) => (
-              <div key={k} className={k === "Zonas" || k === "Email" || k === "Notas" ? "col-span-2" : ""}>
+              <div key={k} className={k === "Zonas" || k === "Email" ? "col-span-2" : ""}>
                 <dt className="text-xs text-secundario">{k}</dt>
                 <dd className="break-words font-medium text-tinta">{v}</dd>
               </div>
@@ -664,45 +668,50 @@ export default function FichaComprador() {
         </section>
       )}
 
+      {/* CPCV e Escritura em blocos separados e sempre à vista: agenda-se a data e marca-se como feito depois. */}
       <section className={cartao}>
         <h3 className="text-sm font-semibold text-tinta">CPCV</h3>
+        <CampoData label="Data do CPCV" value={c.cpcv_data} onCommit={(v) => atualizar({ cpcv_data: v })} />
+        {!c.cpcv_fechado && c.cpcv_data && (
+          <p className="rounded-lg bg-ambar-fundo px-3 py-2 text-sm font-medium text-ambar-texto">
+            {diasAte(c.cpcv_data) < 0 ? "A data já passou: marca como feito se aconteceu." : `Agendado para ${dataCurta(c.cpcv_data)}`}
+          </p>
+        )}
         <label className="flex items-center gap-2 text-sm">
           <input
             type="checkbox"
             checked={c.cpcv_fechado}
             onChange={async (e) => {
-              await atualizar({ cpcv_fechado: e.target.checked, cpcv_data: e.target.checked ? c.cpcv_data ?? hojeISO() : null });
-              if (e.target.checked) await avancarPara("cpcv", c.estado);
+              // A data fica: antes de feito é o agendamento, depois é o dia em que se assinou.
+              await atualizar({ cpcv_fechado: e.target.checked, cpcv_data: c.cpcv_data ?? (e.target.checked ? hojeISO() : null) });
+              if (e.target.checked) await avancarPara(c.escritura_agendada ? "escritura" : "cpcv", c.estado);
             }}
           />
-          CPCV fechado
+          CPCV feito
         </label>
-        {c.cpcv_fechado && (
-          <CampoData label="Data do CPCV" value={c.cpcv_data} onCommit={(v) => atualizar({ cpcv_data: v })} />
-        )}
         {c.cpcv_fechado && <Comissao dados={c} onChange={atualizar} />}
       </section>
 
-      {c.cpcv_fechado && (
-        <section className={cartao}>
-          <h3 className="text-sm font-semibold text-tinta">Escritura</h3>
-          <label className="flex items-center gap-2 text-sm">
-            <input
-              type="checkbox"
-              checked={c.escritura_agendada}
-              onChange={async (e) => {
-                await atualizar({ escritura_agendada: e.target.checked });
-                if (e.target.checked) await avancarPara("escritura", c.estado);
-              }}
-            />
-            Escritura agendada
-          </label>
-          <div className="grid gap-3 sm:grid-cols-2">
-            {c.escritura_agendada && (
-              <CampoData label="Data da escritura" value={c.escritura_data} onCommit={(v) => atualizar({ escritura_data: v })} />
-            )}
-            <CampoData label="Prazo da escritura" value={c.escritura_prazo} onCommit={(v) => atualizar({ escritura_prazo: v })} />
-          </div>
+      <section className={cartao}>
+        <h3 className="text-sm font-semibold text-tinta">Escritura</h3>
+        <div className="grid gap-3 sm:grid-cols-2">
+          <CampoData label="Prazo da escritura" value={c.escritura_prazo} onCommit={(v) => atualizar({ escritura_prazo: v })} />
+          <CampoData
+            label="Data da escritura"
+            value={c.escritura_data}
+            onCommit={async (v) => {
+              // Ter data é estar agendada; o funil só avança para "Escritura" depois do CPCV feito.
+              await atualizar({ escritura_data: v, escritura_agendada: Boolean(v) });
+              if (v && c.cpcv_fechado) await avancarPara("escritura", c.estado);
+            }}
+          />
+        </div>
+        {c.escritura_agendada && c.escritura_data && c.estado !== "negocio_concluido" && (
+          <p className="rounded-lg bg-ambar-fundo px-3 py-2 text-sm font-medium text-ambar-texto">Agendada para {dataCurta(c.escritura_data)}</p>
+        )}
+        {c.estado === "negocio_concluido" && (
+          <p className="rounded-lg bg-verde/15 px-3 py-2 text-sm font-medium text-tinta">Escritura feita, negócio concluído.</p>
+        )}
           {diasEscritura !== null && (
             <p
               className={`rounded-lg px-3 py-2 text-sm font-medium ${
@@ -717,6 +726,9 @@ export default function FichaComprador() {
             </p>
           )}
 
+        {/* Comissão recebida, documentos e "Escritura feita": só quando o negócio já lá chegou (CPCV feito ou escritura com data). */}
+        {(c.cpcv_fechado || c.escritura_agendada) && (
+          <>
           <Comissao dados={c} onChange={atualizar} soRecebida />
 
           <h4 className="pt-1 text-xs font-semibold text-secundario">
@@ -757,13 +769,14 @@ export default function FichaComprador() {
             </button>
           </form>
 
-          {c.estado === "escritura" && (
+          {c.cpcv_fechado && c.estado !== "negocio_concluido" && c.estado !== "perdido" && (
             <button onClick={concluir} className="w-full rounded-xl bg-verde py-3 text-sm font-semibold text-tinta">
               Escritura feita: concluir negócio
             </button>
           )}
-        </section>
-      )}
+          </>
+        )}
+      </section>
 
       <BotaoExportar contactoId={c.contacto_id} nome={c.contactos.nome} tipo="compradores" />
 

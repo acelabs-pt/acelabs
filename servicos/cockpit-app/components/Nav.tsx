@@ -66,7 +66,7 @@ export default function Nav() {
   const pathname = usePathname();
 
   return (
-    <nav className="print:hidden fixed inset-x-0 bottom-0 z-10 flex border-t border-linha bg-white pb-[env(safe-area-inset-bottom)] md:inset-y-0 md:right-auto md:w-56 md:flex-col md:gap-1 md:border-r md:border-t-0 md:p-3">
+    <nav className="print:hidden fixed inset-x-0 bottom-0 z-10 flex border-t border-linha bg-white pb-[var(--fundo)] md:inset-y-0 md:right-auto md:w-56 md:flex-col md:gap-1 md:border-r md:border-t-0 md:p-3">
       <p className="hidden px-3 pb-5 pt-3 text-xl font-bold tracking-tight text-tinta md:block">
         Cockpit<span className="text-azul">.</span>
       </p>

@@ -127,6 +127,8 @@ summary,
 /* Na app, o conteúdo começa por baixo da barra de estado (hora, bateria) em vez de ficar por trás dela. */
 :root {
   --topo: max(env(safe-area-inset-top), var(--safe-area-inset-top, 0px));
+  /* Barra de gestos em baixo (iPhone e Android). No Android o Capacitor dá-a em --safe-area-inset-bottom. */
+  --fundo: max(env(safe-area-inset-bottom), var(--safe-area-inset-bottom, 0px));
 }
 body {
   padding-top: var(--topo);

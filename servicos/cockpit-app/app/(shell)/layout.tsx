@@ -7,7 +7,8 @@ import { ToastProvider } from "@/components/Toast";
 
 export default function ShellLayout({ children }: { children: React.ReactNode }) {
   return (
-    <div className="min-h-screen bg-background pb-20 print:bg-white md:pb-0 md:pl-56 print:pb-0 print:pl-0">
+    // Espaço em baixo no telemóvel: a barra de baixo, a barra de gestos e o botão + (o fim da página fica sempre à vista).
+    <div className="min-h-screen bg-background pb-[calc(8rem+var(--fundo))] print:bg-white md:pb-0 md:pl-56 print:pb-0 print:pl-0">
       <ToastProvider>
         <ConteudoShell>{children}</ConteudoShell>
       </ToastProvider>
