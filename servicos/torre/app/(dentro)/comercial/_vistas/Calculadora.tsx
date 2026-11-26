@@ -12,6 +12,14 @@ export type Predefinicao = { id: string; nome: string; unidades: string; preco: 
 type Campos = Record<keyof EntradasCalculadora, string> & { modelo: string };
 
 const CHAVE = "torre-calculadora-v1";
+
+/** Escalas fixas das barras de preço e de clientes, por produto (em euros e em clientes). */
+const ESCALAS: Record<string, { preco: number; passo: number; clientes: number }> = {
+  cockpit: { preco: 500, passo: 5, clientes: 200 },
+  cpcv: { preco: 1500, passo: 10, clientes: 50 },
+  painel: { preco: 2000, passo: 10, clientes: 50 },
+};
+const ESCALA_LIVRE = { preco: 1000, passo: 10, clientes: 200 };
 const campo = "w-full min-w-0 rounded-xl border border-linha bg-white px-3 py-2 text-base outline-none focus:border-azul focus:ring-2 focus:ring-azul/20 numero";
 
 const ed = (c: number) => (c / 100).toFixed(2).replace(".", ",").replace(/,00$/, "");
@@ -31,7 +39,7 @@ function iniciais(pre: Predefinicao, base: { fixos: number; marketing: number; c
     arranque: ed(pre.arranque),
     variavel: ed(pre.variavel),
     saida: pc(pre.saida),
-    clientes: "50",
+    clientes: "20",
     fixos: ed(base.fixos),
     marketing: ed(base.marketing),
     objetivo: "2000",
@@ -94,8 +102,9 @@ export default function Calculadora({
     setC((x) => ({ ...x, modelo: p.id, preco: ed(p.preco), arranque: ed(p.arranque), variavel: ed(p.variavel), saida: pc(p.saida) }));
   const repor = () => setC(iniciais(pre ?? predefinicoes[0], base));
 
-  const maxPreco = Math.max(10000, Math.ceil((e.preco * 3) / 10000) * 10000);
-  const maxClientes = Math.max(200, Math.ceil((Math.max(e.clientes, r.paraObjetivo ?? 0) * 1.5) / 50) * 50);
+  const escala = ESCALAS[c.modelo] ?? ESCALA_LIVRE;
+  const definir = (k: keyof Campos, v: string) => setC((x) => ({ ...x, [k]: v }));
+  const comum = { c, mudar, definir };
 
 
   const corRacio = r.racio === null ? "text-tinta" : r.racio >= 3 ? "text-verde" : "text-ambar-texto";
@@ -124,37 +133,31 @@ export default function Calculadora({
 
         <fieldset className="space-y-3">
           <legend className="mb-1 text-base font-semibold text-tinta">A subscrição</legend>
-          <Campo c={c} mudar={mudar} k="preco" rotulo={`Mensalidade por ${unidades === "consultores" ? "consultor" : "cliente"}`} sufixo="€/mês" />
-          <input type="range" aria-label="Mensalidade" min={0} max={maxPreco} step={100} value={Math.min(e.preco, maxPreco)} onChange={(ev) => setC((x) => ({ ...x, preco: ed(Number(ev.target.value)) }))} className="w-full accent-azul" />
+          <Campo {...comum} k="preco" rotulo={`Mensalidade por ${unidades === "consultores" ? "consultor" : "cliente"}`} sufixo="€/mês" barra={{ max: escala.preco, passo: escala.passo, euros: true }} />
           <div className="grid grid-cols-2 gap-3">
-            <Campo c={c} mudar={mudar} k="arranque" rotulo="Arranque" sufixo="€" nota="Pago uma vez" />
-            <Campo c={c} mudar={mudar} k="variavel" rotulo="Custo por cliente" sufixo="€/mês" nota="Servidores, IA" />
+            <Campo {...comum} k="arranque" rotulo="Arranque" sufixo="€" nota="Pago uma vez" />
+            <Campo {...comum} k="variavel" rotulo="Custo por cliente" sufixo="€/mês" nota="Servidores, IA" />
           </div>
-          <Campo c={c} mudar={mudar} k="saida" rotulo="Saem por mês" sufixo="%" nota={e.saida > 0 ? `Cada cliente fica em média ${um(r.vida)} meses` : `Sem saída conta-se ${VIDA_SEM_SAIDA} meses`} />
+          <Campo {...comum} k="saida" rotulo="Saem por mês" sufixo="%" barra={{ max: 20, passo: 0.5 }} nota={e.saida > 0 ? `Cada cliente fica em média ${um(r.vida)} meses` : `Sem saída conta-se ${VIDA_SEM_SAIDA} meses`} />
         </fieldset>
 
         <fieldset className="space-y-3">
           <legend className="mb-1 text-base font-semibold text-tinta">Quantos clientes</legend>
-          <Campo c={c} mudar={mudar} k="clientes" rotulo={`${unidades[0].toUpperCase()}${unidades.slice(1)} a pagar`} sufixo="" />
-          <input type="range" aria-label="Clientes" min={0} max={maxClientes} step={1} value={Math.min(e.clientes, maxClientes)} onChange={(ev) => setC((x) => ({ ...x, clientes: ev.target.value }))} className="w-full accent-azul" />
+          <Campo {...comum} k="clientes" rotulo={`${unidades[0].toUpperCase()}${unidades.slice(1)} a pagar`} sufixo="" barra={{ max: escala.clientes, passo: 1 }} />
         </fieldset>
 
         <fieldset className="space-y-3">
           <legend className="mb-1 text-base font-semibold text-tinta">A empresa, por mês</legend>
-          <div className="grid grid-cols-2 gap-3">
-            <Campo c={c} mudar={mudar} k="fixos" rotulo="Custos fixos" sufixo="€" />
-            <Campo c={c} mudar={mudar} k="marketing" rotulo="Marketing" sufixo="€" />
-          </div>
-          <Campo c={c} mudar={mudar} k="objetivo" rotulo="Lucro que querem tirar" sufixo="€/mês" nota="Depois de pagar tudo, antes de impostos" />
+          <Campo {...comum} k="fixos" rotulo="Custos fixos" sufixo="€" />
+          <Campo {...comum} k="marketing" rotulo="Marketing (anúncios, eventos, deslocações)" sufixo="€" barra={{ max: 3000, passo: 10, euros: true }} />
+          <Campo {...comum} barra={{ max: 10000, passo: 250, euros: true }} k="objetivo" rotulo="Lucro que querem tirar" sufixo="€/mês" nota="Depois de pagar tudo, antes de impostos" />
         </fieldset>
 
         <fieldset className="space-y-3">
           <legend className="mb-1 text-base font-semibold text-tinta">Ganhar um cliente</legend>
-          <div className="grid grid-cols-2 gap-3">
-            <Campo c={c} mudar={mudar} k="cpl" rotulo="Custo por lead" sufixo="€" nota={real.cpl !== null ? `Real: ${euros(real.cpl)}` : "Estimativa"} />
-            <Campo c={c} mudar={mudar} k="conversao" rotulo="Leads que fecham" sufixo="%" nota={real.conversao !== null ? `Real: ${real.conversao}% de ${real.fechados}` : "Estimativa"} />
-          </div>
-          <Campo c={c} mudar={mudar} k="extra" rotulo="Outros custos por cliente" sufixo="€" nota="Comissão de parceiro, deslocação, oferta" />
+          <Campo {...comum} barra={{ max: 200, passo: 1, euros: true }} k="cpl" rotulo="Custo por lead" sufixo="€" nota={real.cpl !== null ? `Real: ${euros(real.cpl)}` : "Estimativa"} />
+          <Campo {...comum} barra={{ max: 50, passo: 1 }} k="conversao" rotulo="Leads que fecham" sufixo="%" nota={real.conversao !== null ? `Real: ${real.conversao}% de ${real.fechados}` : "Estimativa"} />
+          <Campo {...comum} k="extra" rotulo="Outros custos por cliente" sufixo="€" nota="Comissão de parceiro, deslocação, oferta" />
         </fieldset>
 
         <button type="button" onClick={repor} className="text-sm font-semibold text-azul hover:underline">Repor os valores do plano</button>
@@ -262,7 +265,29 @@ export default function Calculadora({
   );
 }
 
-function Campo({ k, rotulo, nota, sufixo, c, mudar }: { k: keyof EntradasCalculadora; rotulo: string; nota?: string; sufixo: string; c: Campos; mudar: (k: keyof Campos) => (ev: React.ChangeEvent<HTMLInputElement>) => void }) {
+type Barra = { max: number; passo: number; euros?: boolean };
+
+function Campo({
+  k,
+  rotulo,
+  nota,
+  sufixo,
+  c,
+  mudar,
+  definir,
+  barra,
+}: {
+  k: keyof EntradasCalculadora;
+  rotulo: string;
+  nota?: string;
+  sufixo: string;
+  c: Campos;
+  mudar: (k: keyof Campos) => (ev: React.ChangeEvent<HTMLInputElement>) => void;
+  definir: (k: keyof Campos, v: string) => void;
+  barra?: Barra;
+}) {
+  const atual = barra ? (barra.euros ? eur(c[k]) / 100 : num(c[k])) : 0;
+  const extremo = (v: number) => (barra?.euros ? `${v.toLocaleString("pt-PT")} €` : `${v.toLocaleString("pt-PT")}${sufixo === "%" ? "%" : ""}`);
   return (
     <div className="min-w-0">
       <label htmlFor={`calc-${k}`} className="mb-1 block text-sm font-medium text-tinta">{rotulo}</label>
@@ -270,6 +295,27 @@ function Campo({ k, rotulo, nota, sufixo, c, mudar }: { k: keyof EntradasCalcula
         <input id={`calc-${k}`} inputMode="decimal" value={c[k]} onChange={mudar(k)} className={`${campo} pr-14`} />
         <span className="pointer-events-none absolute inset-y-0 right-3 flex items-center text-sm text-secundario">{sufixo}</span>
       </div>
+      {barra && (
+        <div className="mt-2">
+          <input
+            type="range"
+            aria-label={rotulo}
+            min={0}
+            max={barra.max}
+            step={barra.passo}
+            value={Math.min(atual, barra.max)}
+            onChange={(ev) => {
+              const v = Number(ev.target.value);
+              definir(k, barra.euros ? ed(Math.round(v * 100)) : String(v).replace(".", ","));
+            }}
+            className="block w-full accent-azul"
+          />
+          <div className="numero flex justify-between text-[11px] text-secundario" aria-hidden="true">
+            <span>{extremo(0)}</span>
+            <span>{atual > barra.max ? `acima de ${extremo(barra.max)}` : extremo(barra.max)}</span>
+          </div>
+        </div>
+      )}
       {nota && <p className="mt-1 text-xs text-secundario">{nota}</p>}
     </div>
   );
