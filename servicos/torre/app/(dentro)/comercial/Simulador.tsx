@@ -17,7 +17,8 @@ const CUSTOS_FIXOS = [
 const OUTROS = 3;
 
 export default function Simulador() {
-  const [consultores, setConsultores] = useState("20");
+  const [inicio, setInicio] = useState("2");
+  const [porMes, setPorMes] = useState("2");
   const [mensal, setMensal] = useState("150");
   const [fee, setFee] = useState("800");
   const [opcao, setOpcao] = useState<1 | 2>(1);
@@ -26,20 +27,25 @@ export default function Simulador() {
   const [custos, setCustos] = useState(CUSTOS_FIXOS.map((c) => c.valor));
   const [outros, setOutros] = useState(Array.from({ length: OUTROS }, () => ({ nome: "", valor: "" })));
 
-  const n = Math.max(0, Math.floor(Number(consultores.replace(",", ".")) || 0));
+  // Entram consultores ao longo do ano: `inicio` em janeiro e, em média, mais `porMes` em cada mês seguinte.
+  const numero = (t: string) => Math.max(0, Number(t.replace(",", ".")) || 0);
+  const ativosNoMes = Array.from({ length: 12 }, (_, m) => numero(inicio) + numero(porMes) * m);
+  const consultoresFim = ativosNoMes[11];
+  const mesesDeConsultor = ativosNoMes.reduce((x, v) => x + v, 0);
+  const qtd = (v: number) => (Number.isInteger(v) ? String(v) : v.toFixed(1).replace(".", ","));
   const mensalCent = cent(mensal);
   const feeCent = cent(fee);
 
-  const subscricaoAnoPorConsultor = mensalCent * 12;
-  const subscricoesAno = subscricaoAnoPorConsultor * n;
-  const feesTotal = feeCent * n;
+  // Opção 1: subscrição por cada consultor ativo em cada mês; o fee de construção paga-se uma vez por consultor que entra.
+  const subscricoesAno = mensalCent * mesesDeConsultor;
+  const feesTotal = feeCent * consultoresFim;
   const totalAno = subscricoesAno + feesTotal;
-  // Opção 2: valor único por consultor e um fee mensal (tokens) por consultor.
+  // Opção 2: valor único por consultor que entra e um fee mensal (tokens) por consultor ativo.
   const unicoCent = cent(unico);
   const tokensCent = cent(feeTokens);
-  const unicoTotal = unicoCent * n;
-  const tokensMes = tokensCent * n;
-  const tokensAno = tokensMes * 12;
+  const unicoTotal = unicoCent * consultoresFim;
+  const tokensMes = tokensCent * consultoresFim;
+  const tokensAno = tokensCent * mesesDeConsultor;
   const totalAno2 = unicoTotal + tokensAno;
   const custosMes = custos.reduce((x, v) => x + cent(v), 0) + outros.reduce((x, o) => x + cent(o.valor), 0);
 
@@ -59,8 +65,12 @@ export default function Simulador() {
       >
         <div className="grid gap-4 sm:grid-cols-3 [&>*]:min-w-0">
           <div>
-            <label htmlFor="s-consultores" className={rotulo}>Número de consultores</label>
-            <input id="s-consultores" inputMode="numeric" value={consultores} onChange={(e) => setConsultores(e.target.value)} className={campo} />
+            <label htmlFor="s-inicio" className={rotulo}>Consultores em janeiro</label>
+            <input id="s-inicio" inputMode="numeric" value={inicio} onChange={(e) => setInicio(e.target.value)} className={campo} />
+          </div>
+          <div>
+            <label htmlFor="s-pormes" className={rotulo}>Novos consultores por mês (média)</label>
+            <input id="s-pormes" inputMode="decimal" value={porMes} onChange={(e) => setPorMes(e.target.value)} className={campo} />
           </div>
           {opcao === 1 ? (
             <>
@@ -124,21 +134,21 @@ export default function Simulador() {
       {opcao === 1 ? (
         <>
           <div className="grid grid-cols-2 gap-3 lg:grid-cols-3">
-            <Numero legenda={`Subscrições no ano (${n} consultores)`} valor={subscricoesAno} nota={`${euros(subscricaoAnoPorConsultor)} por consultor`} />
+            <Numero legenda="Subscrições no ano" valor={subscricoesAno} nota={`${qtd(consultoresFim)} consultores em dezembro, ${euros(consultoresFim ? Math.round(subscricoesAno / consultoresFim) : 0)} por consultor`} />
             <Numero legenda="Fees de construção" valor={feesTotal} nota="Cobrados uma só vez" />
-            <Numero legenda="Total faturado no ano" valor={totalAno} nota={`Mensalidades por mês: ${euros(mensalCent * n)}`} />
+            <Numero legenda="Total faturado no ano" valor={totalAno} nota={`Mensalidades em dezembro: ${euros(mensalCent * consultoresFim)} por mês`} />
           </div>
-          <p className="text-sm text-secundario">Valores sem IVA. Assume todos os consultores a pagar os 12 meses e o fee pago por cada um no ano. Os custos mensais são mostrados à parte e não são descontados ao total faturado.</p>
+          <p className="text-sm text-secundario">Valores sem IVA. Assume os consultores a entrar mês a mês (janeiro com o número inicial, depois a média por mês), a pagar a subscrição desde o mês em que entram, e o fee pago uma vez por cada um. Os custos mensais são mostrados à parte e não são descontados ao total faturado.</p>
         </>
       ) : (
         <>
           <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-            <Numero legenda={`Valor único (${n} consultores)`} valor={unicoTotal} nota="Cobrado uma só vez" />
-            <Numero legenda="Fee mensal (tokens)" valor={tokensMes} nota={`${n} consultores, por mês`} />
+            <Numero legenda="Valor único" valor={unicoTotal} nota={`${qtd(consultoresFim)} consultores no ano, cobrado uma só vez`} />
+            <Numero legenda="Fee mensal (tokens) em dezembro" valor={tokensMes} nota={`${qtd(consultoresFim)} consultores, por mês`} />
             <Numero legenda="Fees (tokens) no ano" valor={tokensAno} nota="12 meses" />
             <Numero legenda="Total faturado no ano" valor={totalAno2} />
           </div>
-          <p className="text-sm text-secundario">Valores sem IVA. Assume o valor único pago por cada consultor e o fee de tokens pago os 12 meses. Os custos mensais são mostrados à parte e não são descontados ao total faturado.</p>
+          <p className="text-sm text-secundario">Valores sem IVA. Assume os consultores a entrar mês a mês (janeiro com o número inicial, depois a média por mês), o valor único pago uma vez por cada um e o fee de tokens pago desde o mês em que entram. Os custos mensais são mostrados à parte e não são descontados ao total faturado.</p>
         </>
       )}
     </>
