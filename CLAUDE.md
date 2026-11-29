@@ -22,8 +22,9 @@ tentar registar).
 - `docs/piloto-alvorada/` - proposta, app demo e powerpoint de um piloto para um cliente
   hipotético ("Alvorada Imóveis"), usado como material de vendas de exemplo.
 - `servicos/` - o código dos serviços que vendemos, um subdiretório por serviço.
-- `servicos/cockpit/` - serviço em desenvolvimento (já tem código Next.js/Capacitor): app
-  mobile tipo CRM para agentes imobiliários, foco em facilidade de uso no terreno. Ver CLAUDE.md dentro da pasta.
+- `servicos/cockpit-app/` - **o Cockpit** (a app do Miguel, a única; a primeira versão `servicos/cockpit/` foi eliminada a
+  2026-11-29): app mobile tipo CRM para agentes imobiliários (Next.js/Capacitor), foco em facilidade de uso no terreno.
+  É a que está ligada ao projeto Vercel `cockpit`. Ver LEIAME.md dentro da pasta.
 - `servicos/cpcv-engine/` - projecto Next.js/Supabase do serviço "CPCV com IA" (ver secção
   abaixo), com um painel de gestão simples por cima (login por password partilhada, `/api/data`,
   `/api/write`) extraído de um painel real construído para um cliente do setor imobiliário. Sem
@@ -158,8 +159,8 @@ Commit e push apenas com confirmação explícita do utilizador antes de cada ex
   Nunca deixar uma regra "autenticado total" numa tabela do projeto partilhado: vê-se entre empresas.
 - Antes do push: `git pull --rebase`. Nunca force-push.
 - Não retirar funcionalidade que o outro fez sem combinar primeiro.
-- **Publicar o Cockpit é só com o Pedro.** A equipa Vercel `acelabs1` está no plano Hobby (decisão do Pedro, 2026-10-31),
-  que não tem membros: o Miguel não tem acesso ao projeto `cockpit` e não consegue fazer deploy. O Git está desligado da
+- **Publicar o Cockpit é só com o Pedro.** A equipa Vercel `acelabs1` passou a Pro (2026-11-29), mas só com o lugar do Pedro
+  (decisão do Pedro: um lugar para o Miguel custaria mais 20 USD/mês): o Miguel não tem acesso ao projeto `cockpit` e não consegue fazer deploy. O Git está desligado da
   Vercel, por isso um push **não** põe nada no ar.
 - Quando o Miguel quiser ver as alterações dele no iPhone (`cockpit-gamma-one.vercel.app`), o Claude do Miguel faz o push
   e termina **sempre** a dizer ao Miguel: "Avisa o Pedro para fazer deploy", com uma mensagem de passagem pronta a enviar:
