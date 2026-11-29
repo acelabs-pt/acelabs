@@ -107,10 +107,10 @@ export default async function Leads({ searchParams }: { searchParams: { novo?: s
                 <ul className="divide-y divide-linha">
                   {doEstagio.map((l) => (
                     <li key={l.id} className="flex items-center gap-2 py-3">
-                      <Link href={`/comercial/leads/${l.id}`} className="min-w-0 flex-1">
+                      <div className="min-w-0 flex-1">
                         <p className="truncate text-base font-medium text-tinta">{l.nome}</p>
                         <p className="truncate text-sm text-secundario">{[l.empresa, data(l.criado_em.slice(0, 10))].filter(Boolean).join(" · ")}</p>
-                      </Link>
+                      </div>
                       {e.seguinte && (
                         <form action={mudarEtapa}>
                           <input type="hidden" name="id" value={l.id} />

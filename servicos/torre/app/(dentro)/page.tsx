@@ -89,14 +89,7 @@ export default async function Inicio() {
   const emAtraso = porReceber(t.faturas, hoje).filter((x) => x.atraso > 0);
   const valorAtraso = emAtraso.reduce((x, r) => x + Math.abs((r.fatura.moeda === "EUR" ? r.fatura.total : r.fatura.total_eur) ?? 0), 0);
 
-  // Comercial: leads com o próximo passo atrasado ou para hoje (sem a tabela do Comercial, nada).
-  const { data: dadosPassos } = await s.from("leads").select("proximo_em").not("estado", "in", "(ganho,perdido)").lte("proximo_em", hoje);
-  const passosAtrasados = (dadosPassos ?? []).filter((x) => (x.proximo_em as string) < hoje).length;
-  const passosHoje = (dadosPassos ?? []).length - passosAtrasados;
-
   const lista = [
-    ...(passosAtrasados ? [{ tipo: "atencao" as const, texto: `${passosAtrasados} ${passosAtrasados === 1 ? "lead com o próximo passo atrasado" : "leads com o próximo passo atrasado"}`, link: "/comercial" }] : []),
-    ...(passosHoje ? [{ tipo: "info" as const, texto: `${passosHoje} ${passosHoje === 1 ? "lead para tratar hoje" : "leads para tratar hoje"}`, link: "/comercial" }] : []),
     ...(baixo.saldo < 0 ? [{ tipo: "atencao" as const, texto: `O caixa pode ficar negativo a ${data(baixo.dia)}`, link: "/tesouraria" }] : []),
     ...(emAtraso.length ? [{ tipo: "atencao" as const, texto: `${emAtraso.length} ${emAtraso.length === 1 ? "fatura emitida por receber, em atraso" : "faturas emitidas por receber, em atraso"} (${euros(valorAtraso)})`, link: "/faturas?ver=soltas" }] : []),
     ...(porRever ? [{ tipo: "info" as const, texto: `${porRever} ${porRever === 1 ? "fatura por rever" : "faturas por rever"}`, link: "/faturas?ver=rever" }] : []),
@@ -107,13 +100,13 @@ export default async function Inicio() {
   // dinheiro por receber, faturas já lidas à espera de revisão, classificar movimentos (rápido, e ajuda a ligar faturas) e só
   // depois as despesas sem fatura.
   const prioridade = (link?: string) =>
-    !link ? 9 : link.startsWith("/tesouraria") ? 0 : link.includes("ver=soltas") ? 1 : link.startsWith("/faturas") ? 2 : link.includes("sem=categoria") ? 3 : link.includes("sem=fatura") ? 4 : link.startsWith("/comercial") ? 1.5 : 5;
+    !link ? 9 : link.startsWith("/tesouraria") ? 0 : link.includes("ver=soltas") ? 1 : link.startsWith("/faturas") ? 2 : link.includes("sem=categoria") ? 3 : link.includes("sem=fatura") ? 4 : 5;
   lista.sort((a, b) => prioridade(a.link) - prioridade(b.link));
   // Enquanto os primeiros passos estão a meio, o botão deles é o próximo passo (dois botões a competir confundem).
   const proximo = checklist ? undefined : lista.find((a) => a.link);
   const outras = lista.filter((a) => a !== proximo);
   const botaoDe = (link: string) =>
-    link.startsWith("/tesouraria") ? "Ver previsão" : link.includes("ver=soltas") ? "Ver faturas" : link.startsWith("/faturas") ? "Rever agora" : link.includes("sem=fatura") ? "Juntar faturas" : link.includes("sem=categoria") ? "Classificar" : link.startsWith("/comercial") ? "Ver o funil" : "Abrir";
+    link.startsWith("/tesouraria") ? "Ver previsão" : link.includes("ver=soltas") ? "Ver faturas" : link.startsWith("/faturas") ? "Rever agora" : link.includes("sem=fatura") ? "Juntar faturas" : link.includes("sem=categoria") ? "Classificar" : "Abrir";
 
   return (
     <>

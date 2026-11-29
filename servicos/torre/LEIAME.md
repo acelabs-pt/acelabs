@@ -28,33 +28,15 @@ Feitas e publicadas (2026-11-06): fase 1, fase 2 (faturas) e fase 3 (tesouraria,
 clientes e fornecedores, contratos, IVA por trimestre). Seguem-se: 4) painéis do Cockpit e do CPCV (só leitura, pela função
 `admin` com uma chave própria da Torre); 5) faturas apanhadas do email, avisos por email e ligação automática ao banco.
 
-## Comercial (2026-11-21)
+## Comercial (simplificado a 2026-11-29)
 
-Menu "Dia a dia" > **Comercial** (`/comercial`), com o número de leads com o próximo passo para hoje ou atrasado. Quatro vistas:
+Menu "Dia a dia" > **Comercial** (`/comercial`) tem só um **simulador da subscrição mensal**: número de consultores, subscrição mensal
+e "Fee de construção do cockpit" (por consultor), todos sem IVA. Mostra a subscrição anual por consultor, o total de subscrições no ano,
+o total dos fees e o total faturado no ano. Não grava nada (só no browser). Código em `app/(dentro)/comercial/Simulador.tsx`.
 
-- **Funil:** cada pessoa com quem se fala é um lead (quem é, produto, canal de onde veio, etapa, valor, quem acompanha, próximo passo
-  e data). Etapas: novo, contactado, conversa, proposta, ganho, perdido; a data em que chegou a cada etapa fica guardada (é o que
-  mede o funil por canal). Cartões: leads em aberto, valor em proposta, ganhos do mês, passos atrasados; "Esta semana" contra as
-  metas de contactos e conversas; lista de próximos passos (atrasados primeiro, "sem próximo passo" assinalado). "Juntar testers ao
-  funil" cria um lead por tester (canal "Tester do Cockpit"). Ficha do lead (`/comercial/leads/<id>`): botões de etapa, mensagens
-  prontas já com o nome e a agência (Copiar, WhatsApp) e **"Passar a cliente"**, que cria a ficha de cliente e o contrato ativo
-  (entra no MRR e na tesouraria) e marca o tester como convertido. Um lead novo sem valores escritos usa os preços do plano.
-- **Canais:** por canal e período, investido, leads, conversas, propostas, ganhos, **custo por lead** e **custo por cliente**;
-  investimento do mês contra o planeado; gasto real em "Marketing e vendas" no banco contra o atribuído a canais; registo de
-  investimento (tabela `investimentos`).
-- **E se... (calculadora):** mensalidade, clientes, custos, marketing, lucro que se quer tirar, custo por lead e % de leads que fecham;
-  mostra logo quantos clientes pagam tudo, que preço é preciso com N clientes, o custo de ganhar um cliente contra o que ele vale,
-  quantos clientes o marketing traz por mês e uma tabela de preços vizinhos. Não grava nada na base de dados (só no browser);
-  os botões Cockpit/CPCV/Painel partem dos preços do plano. Conta em `calcular()` de `lib/comercial.ts`, com teste.
-- **Simulador:** preços, custo variável, custos fixos, investimento por canal, metas de clientes novos por fase (arranque 3 meses,
-  tração 3, crescimento 6) e saída mensal do Cockpit. Mostra três cenários (50%, 100% e 150% das metas), o valor de cada cliente
-  e o máximo para o ganhar, a projeção mês a mês e as mensalidades reais contra o plano (`lib/comercial.ts`, testado).
-- **Plano:** o texto do plano comercial (markdown simples, `lib/markdown.ts`, sem HTML) e as mensagens prontas, editáveis na Torre.
-
-**O repositório é público: preços, custos e o texto do plano nunca vão para o código.** Ficam na tabela `plano_comercial` e
-carregam-se de `business-center/plano-comercial/plano.json` + `plano.md` (fora do git): `npm run plano -- --validar` confere,
-`npm run plano` carrega (não substitui um texto editado na Torre sem `--substituir`). Tabelas em `supabase/migration_comercial.sql`
-(também no `schema.sql`; aplicadas a 2026-11-21 no `umsfewmuqqdfgffgksbg`).
+Foram retirados o funil, os canais, a calculadora "E se...", o simulador do plano, o plano comercial, a ficha do lead em
+`/comercial/leads/<id>` e o `npm run plano`. A página **Leads** (`/leads`) mantém-se, sem a ficha individual. As tabelas `leads`,
+`investimentos` e `plano_comercial` continuam na base de dados, com os dados (`supabase/migration_comercial.sql`); não se apagou nada lá.
 
 ## Acessos (2026-11-10)
 

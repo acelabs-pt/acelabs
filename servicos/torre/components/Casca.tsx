@@ -12,7 +12,7 @@ import Paleta from "./Paleta";
 import { Logotipo } from "@/components/Logotipo";
 
 /** Tudo o que rodeia as páginas: menu lateral (ou gaveta no telemóvel), pesquisa, largar faturas e avisos. */
-export default function Casca({ nome, contadores, children }: { nome: string; contadores: { faturas: number; movimentos: number; comercial: number }; children: React.ReactNode }) {
+export default function Casca({ nome, contadores, children }: { nome: string; contadores: { faturas: number; movimentos: number }; children: React.ReactNode }) {
   const [modo, setModo] = useState<Modo>("auto");
   const [gaveta, setGaveta] = useState(false);
   const caminho = usePathname();
@@ -57,7 +57,7 @@ export default function Casca({ nome, contadores, children }: { nome: string; co
             <Icone tamanho={20}>
               <path d="M4 7h16M4 12h16M4 17h16" />
             </Icone>
-            {contadores.faturas + contadores.movimentos + contadores.comercial > 0 && <span className="absolute right-1.5 top-1.5 h-2.5 w-2.5 rounded-full bg-azul ring-2 ring-[#f5f5f7]" aria-hidden />}
+            {contadores.faturas + contadores.movimentos > 0 && <span className="absolute right-1.5 top-1.5 h-2.5 w-2.5 rounded-full bg-azul ring-2 ring-[#f5f5f7]" aria-hidden />}
           </button>
           <Link href="/" aria-label="Torre, início">
             <Logotipo tamanho={26} className="text-lg" />

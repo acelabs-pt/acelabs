@@ -10,7 +10,7 @@ import { Logotipo } from "@/components/Logotipo";
 
 export type Modo = "auto" | "aberta" | "fechada";
 
-type Item = { href: string; texto: string; icone: React.ReactNode; contador?: "faturas" | "movimentos" | "comercial" };
+type Item = { href: string; texto: string; icone: React.ReactNode; contador?: "faturas" | "movimentos" };
 type Grupo = { titulo: string; itens: Item[] };
 
 const GRUPOS: Grupo[] = [
@@ -50,7 +50,6 @@ const GRUPOS: Grupo[] = [
       {
         href: "/comercial",
         texto: "Comercial",
-        contador: "comercial",
         icone: (
           <>
             <path d="M3 4h18l-7 8v6l-4 2v-8L3 4Z" />
@@ -154,7 +153,7 @@ function Corpo({
 }: {
   modo: Modo;
   nome: string;
-  contadores: { faturas: number; movimentos: number; comercial: number };
+  contadores: { faturas: number; movimentos: number };
   aoAlternar?: () => void;
   gaveta?: boolean;
 }) {
@@ -275,7 +274,7 @@ export default function Menu({
 }: {
   modo: Modo;
   nome: string;
-  contadores: { faturas: number; movimentos: number; comercial: number };
+  contadores: { faturas: number; movimentos: number };
   aoAlternar: () => void;
   gavetaAberta: boolean;
   aoFecharGaveta: () => void;
