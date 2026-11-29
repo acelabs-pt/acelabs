@@ -14,7 +14,6 @@ const CUSTOS_FIXOS = [
   { nome: "Contabilidade", valor: "120" },
   { nome: "Meta ads", valor: "150" },
 ];
-const OUTROS = 3;
 
 export default function Simulador() {
   const [inicio, setInicio] = useState("2");
@@ -24,8 +23,11 @@ export default function Simulador() {
   const [opcao, setOpcao] = useState<1 | 2>(1);
   const [unico, setUnico] = useState("");
   const [feeTokens, setFeeTokens] = useState("");
-  const [custos, setCustos] = useState(CUSTOS_FIXOS.map((c) => c.valor));
-  const [outros, setOutros] = useState(Array.from({ length: OUTROS }, () => ({ nome: "", valor: "" })));
+  const [custos, setCustos] = useState(CUSTOS_FIXOS.map((c) => ({ ...c })));
+  const [aAdicionar, setAAdicionar] = useState(false);
+  const [novoNome, setNovoNome] = useState("");
+  const [novoValor, setNovoValor] = useState("");
+  const [erroCusto, setErroCusto] = useState("");
 
   // Entram consultores ao longo do ano: `inicio` em janeiro e, em média, mais `porMes` em cada mês seguinte.
   const numero = (t: string) => Math.max(0, Number(t.replace(",", ".")) || 0);
@@ -47,7 +49,16 @@ export default function Simulador() {
   const tokensMes = tokensCent * consultoresFim;
   const tokensAno = tokensCent * mesesDeConsultor;
   const totalAno2 = unicoTotal + tokensAno;
-  const custosMes = custos.reduce((x, v) => x + cent(v), 0) + outros.reduce((x, o) => x + cent(o.valor), 0);
+  const custosMes = custos.reduce((x, c) => x + cent(c.valor), 0);
+  const adicionarCusto = () => {
+    if (!novoNome.trim()) return setErroCusto("Diz o nome do custo.");
+    if (paraCentimos(novoValor) === null) return setErroCusto("Escreve o valor mensal.");
+    setCustos([...custos, { nome: novoNome.trim(), valor: novoValor }]);
+    setNovoNome("");
+    setNovoValor("");
+    setErroCusto("");
+    setAAdicionar(false);
+  };
   // EBITDA simples: o que se fatura no ano menos os custos do ano (os custos mensais vezes 12).
   const ebitda1 = totalAno - custosMes * 12;
   const ebitda2 = totalAno2 - custosMes * 12;
@@ -112,22 +123,39 @@ export default function Simulador() {
           </span>
         </summary>
         <div className="mt-4 grid gap-4 sm:grid-cols-3 [&>*]:min-w-0">
-          {CUSTOS_FIXOS.map((c, i) => (
-            <div key={c.nome}>
-              <label htmlFor={`c-${i}`} className={rotulo}>{c.nome} (€ por mês)</label>
-              <input id={`c-${i}`} inputMode="decimal" value={custos[i]} onChange={(e) => setCustos(custos.map((v, j) => (j === i ? e.target.value : v)))} className={campo} />
+          {custos.map((c, i) => (
+            <div key={`${c.nome}-${i}`}>
+              <label htmlFor={`c-${i}`} className={rotulo}>
+                {c.nome} (€ por mês)
+                {i >= CUSTOS_FIXOS.length && (
+                  <button type="button" onClick={() => setCustos(custos.filter((_, j) => j !== i))} className="ml-2 text-xs font-semibold text-secundario hover:text-tinta">Remover</button>
+                )}
+              </label>
+              <input id={`c-${i}`} inputMode="decimal" value={c.valor} onChange={(e) => setCustos(custos.map((x, j) => (j === i ? { ...x, valor: e.target.value } : x)))} className={campo} />
             </div>
           ))}
         </div>
-        <p className="mb-3 mt-5 text-sm font-medium text-tinta">Outros custos</p>
-        <div className="grid gap-4 sm:grid-cols-3 [&>*]:min-w-0">
-          {outros.map((o, i) => (
-            <div key={i} className="space-y-2">
-              <input aria-label={`Nome do outro custo ${i + 1}`} placeholder="Nome do custo" value={o.nome} onChange={(e) => setOutros(outros.map((x, j) => (j === i ? { ...x, nome: e.target.value } : x)))} className={campo} />
-              <input aria-label={`Valor mensal do outro custo ${i + 1} (€)`} inputMode="decimal" placeholder="€ por mês" value={o.valor} onChange={(e) => setOutros(outros.map((x, j) => (j === i ? { ...x, valor: e.target.value } : x)))} className={campo} />
+        {aAdicionar ? (
+          <div className="mt-5 rounded-2xl border border-linha p-4">
+            <div className="grid gap-4 sm:grid-cols-2 [&>*]:min-w-0">
+              <div>
+                <label htmlFor="n-nome" className={rotulo}>Nome do custo</label>
+                <input id="n-nome" value={novoNome} onChange={(e) => setNovoNome(e.target.value)} className={campo} autoFocus />
+              </div>
+              <div>
+                <label htmlFor="n-valor" className={rotulo}>Valor (€ por mês)</label>
+                <input id="n-valor" inputMode="decimal" value={novoValor} onChange={(e) => setNovoValor(e.target.value)} onKeyDown={(e) => e.key === "Enter" && adicionarCusto()} className={campo} />
+              </div>
             </div>
-          ))}
-        </div>
+            {erroCusto && <p className="mt-2 text-sm text-ambar-texto">{erroCusto}</p>}
+            <div className="mt-3 flex gap-2">
+              <button type="button" onClick={adicionarCusto} className="inline-flex min-h-[44px] items-center rounded-full bg-azul px-5 text-base font-semibold text-white hover:bg-azul-escuro">Adicionar</button>
+              <button type="button" onClick={() => { setAAdicionar(false); setErroCusto(""); }} className="inline-flex min-h-[44px] items-center rounded-full border border-linha bg-white px-5 text-base font-semibold text-tinta hover:bg-black/5">Cancelar</button>
+            </div>
+          </div>
+        ) : (
+          <button type="button" onClick={() => setAAdicionar(true)} className="mt-5 inline-flex min-h-[44px] items-center rounded-full border border-linha bg-white px-5 text-base font-semibold text-tinta hover:bg-black/5">Adicionar custo</button>
+        )}
       </details>
 
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
