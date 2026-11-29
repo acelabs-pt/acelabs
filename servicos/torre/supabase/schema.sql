@@ -218,6 +218,13 @@ create table if not exists public.marketing_custos (
 );
 create index if not exists marketing_custos_data on public.marketing_custos (data);
 
+-- Objetivos mensais (ver migration_objetivos.sql).
+create table if not exists public.objetivos (
+  chave text primary key check (chave in ('criativos_meta', 'reunioes', 'clientes_fechados')),
+  valor int not null default 0 check (valor >= 0),
+  atualizado_em timestamptz not null default now()
+);
+
 
 -- Capital, suprimentos e reembolsos entre cada sócio e a empresa ----------------------------------------------------
 create table if not exists public.socios_movimentos (
@@ -292,7 +299,7 @@ revoke all on function public.registar_auditoria() from public, anon, authentica
 do $$
 declare t text;
 begin
-  foreach t in array array['contas', 'categorias', 'entidades', 'subscricoes', 'importacoes', 'movimentos', 'regras', 'socios_movimentos', 'faturas', 'contratos', 'testers', 'marketing_custos'] loop
+  foreach t in array array['contas', 'categorias', 'entidades', 'subscricoes', 'importacoes', 'movimentos', 'regras', 'socios_movimentos', 'faturas', 'contratos', 'testers', 'marketing_custos', 'objetivos'] loop
     execute format('alter table public.%I enable row level security', t);
     execute format('drop policy if exists socios_tudo on public.%I', t);
     execute format('create policy socios_tudo on public.%I for all to authenticated using (public.e_socio()) with check (public.e_socio())', t);

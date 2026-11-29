@@ -36,16 +36,18 @@ export function Cartao({ titulo, children, className = "", acao }: { titulo?: st
 }
 
 /** Um número grande com legenda (caixa, resultado, débitos por mês), no quadro azul dos indicadores do Cockpit. */
-export function Numero({ legenda, valor, nota, sinal = false, href }: { legenda: string; valor: number | string; nota?: string; sinal?: boolean; href?: string }) {
-  const cor = sinal && typeof valor === "number" && valor < 0 ? "text-ambar-texto" : "text-tinta";
+export function Numero({ legenda, valor, nota, sinal = false, href, tom }: { legenda: string; valor: number | string; nota?: string; sinal?: boolean; href?: string; tom?: "verde" | "vermelho" }) {
+  const cor = tom ? "text-white" : sinal && typeof valor === "number" && valor < 0 ? "text-ambar-texto" : "text-tinta";
   const corpo = (
     <>
-      <p className="text-sm font-medium text-secundario">{legenda}</p>
+      <p className={`text-sm font-medium ${tom ? "text-white/85" : "text-secundario"}`}>{legenda}</p>
       <p className={`numero mt-1 break-words text-[22px] font-bold leading-tight tracking-tight sm:text-3xl ${cor}`}>{typeof valor === "number" ? euros(valor) : valor}</p>
-      {nota && <p className="mt-1 text-sm text-secundario">{nota}</p>}
+      {nota && <p className={`mt-1 text-sm ${tom ? "text-white/85" : "text-secundario"}`}>{nota}</p>}
     </>
   );
-  const classe = "quadro-glossy block min-w-0 rounded-3xl p-4 sm:p-5";
+  const classe = tom
+    ? `block min-w-0 rounded-3xl p-4 sm:p-5 ${tom === "verde" ? "bg-verde" : "bg-red-600"}`
+    : "quadro-glossy block min-w-0 rounded-3xl p-4 sm:p-5";
   return href ? (
     <Link href={href} className={`${classe} hover:border-azul/30`}>
       {corpo}

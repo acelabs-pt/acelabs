@@ -751,3 +751,22 @@ export async function apagarCustoMarketing(f: FormData) {
   const { error } = await s.from("marketing_custos").delete().eq("id", txt(f, "id"));
   if (!error) atualizar();
 }
+
+// Objetivos mensais -------------------------------------------------------------------------------------------------
+
+const CHAVES_OBJETIVOS = ["criativos_meta", "reunioes", "clientes_fechados"] as const;
+
+export async function guardarObjetivos(_: Resposta, f: FormData): Promise<Resposta> {
+  const { s } = await exigirSocio();
+  const linhas = [];
+  for (const chave of CHAVES_OBJETIVOS) {
+    const t = txt(f, chave);
+    const valor = t === "" ? 0 : Number(t);
+    if (!Number.isInteger(valor) || valor < 0) return { erro: "Os objetivos têm de ser números inteiros, 0 ou mais." };
+    linhas.push({ chave, valor, atualizado_em: new Date().toISOString() });
+  }
+  const { error } = await s.from("objetivos").upsert(linhas);
+  if (error) return erroDe(error)!;
+  atualizar();
+  return { ok: true, aviso: "Objetivos guardados." };
+}
