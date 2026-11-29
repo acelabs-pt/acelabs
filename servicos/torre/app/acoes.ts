@@ -770,3 +770,40 @@ export async function guardarObjetivos(_: Resposta, f: FormData): Promise<Respos
   atualizar();
   return { ok: true, aviso: "Objetivos guardados." };
 }
+
+// Próxima reunião e próximos passos ---------------------------------------------------------------------------------
+
+export async function guardarReuniao(_: Resposta, f: FormData): Promise<Resposta> {
+  const { s } = await exigirSocio();
+  const dia = txt(f, "data");
+  const data = dia ? lerData(dia) : null;
+  if (dia && !data) return { erro: "A data não é válida." };
+  const hora = txt(f, "hora");
+  if (hora && !/^\d{2}:\d{2}$/.test(hora)) return { erro: "A hora não é válida." };
+  const { error } = await s.from("reuniao").upsert({ chave: "proxima", data, hora: hora || null, atualizado_em: new Date().toISOString() });
+  if (error) return erroDe(error)!;
+  atualizar();
+  return { ok: true, aviso: "Reunião guardada." };
+}
+
+export async function criarPasso(_: Resposta, f: FormData): Promise<Resposta> {
+  const { s } = await exigirSocio();
+  const texto = txt(f, "texto");
+  if (!texto) return { erro: "Escreve o passo." };
+  const { error } = await s.from("proximos_passos").insert({ texto });
+  if (error) return erroDe(error)!;
+  atualizar();
+  return { ok: true, aviso: "Passo adicionado." };
+}
+
+export async function alternarPasso(f: FormData) {
+  const { s } = await exigirSocio();
+  await s.from("proximos_passos").update({ feito: txt(f, "feito") !== "true" }).eq("id", txt(f, "id"));
+  atualizar();
+}
+
+export async function apagarPasso(f: FormData) {
+  const { s } = await exigirSocio();
+  await s.from("proximos_passos").delete().eq("id", txt(f, "id"));
+  atualizar();
+}

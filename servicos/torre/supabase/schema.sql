@@ -218,6 +218,22 @@ create table if not exists public.marketing_custos (
 );
 create index if not exists marketing_custos_data on public.marketing_custos (data);
 
+-- Próxima reunião e próximos passos (ver migration_reuniao.sql).
+create table if not exists public.reuniao (
+  chave text primary key default 'proxima' check (chave = 'proxima'),
+  data date,
+  hora text,
+  atualizado_em timestamptz not null default now()
+);
+create table if not exists public.proximos_passos (
+  id uuid primary key default gen_random_uuid(),
+  texto text not null check (length(trim(texto)) > 0),
+  feito boolean not null default false,
+  criado_por uuid default auth.uid(),
+  criado_em timestamptz not null default now()
+);
+create index if not exists proximos_passos_feito on public.proximos_passos (feito, criado_em);
+
 -- Objetivos mensais (ver migration_objetivos.sql).
 create table if not exists public.objetivos (
   chave text primary key check (chave in ('criativos_meta', 'reunioes', 'clientes_fechados')),
@@ -299,7 +315,7 @@ revoke all on function public.registar_auditoria() from public, anon, authentica
 do $$
 declare t text;
 begin
-  foreach t in array array['contas', 'categorias', 'entidades', 'subscricoes', 'importacoes', 'movimentos', 'regras', 'socios_movimentos', 'faturas', 'contratos', 'testers', 'marketing_custos', 'objetivos'] loop
+  foreach t in array array['contas', 'categorias', 'entidades', 'subscricoes', 'importacoes', 'movimentos', 'regras', 'socios_movimentos', 'faturas', 'contratos', 'testers', 'marketing_custos', 'objetivos', 'reuniao', 'proximos_passos'] loop
     execute format('alter table public.%I enable row level security', t);
     execute format('drop policy if exists socios_tudo on public.%I', t);
     execute format('create policy socios_tudo on public.%I for all to authenticated using (public.e_socio()) with check (public.e_socio())', t);

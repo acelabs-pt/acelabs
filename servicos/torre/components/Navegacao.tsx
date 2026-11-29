@@ -18,6 +18,16 @@ const GRUPOS: Grupo[] = [
     titulo: "Dia a dia",
     itens: [
       {
+        href: "/reuniao",
+        texto: "Próxima reunião",
+        icone: (
+          <>
+            <rect x="3" y="5" width="18" height="16" rx="2" />
+            <path d="M3 10h18M8 3v4M16 3v4M8 15l2.5 2.5L16 13" />
+          </>
+        ),
+      },
+      {
         href: "/contactos",
         texto: "Clientes e testers",
         icone: (
