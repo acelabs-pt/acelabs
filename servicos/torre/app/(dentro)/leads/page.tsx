@@ -7,10 +7,11 @@ import { ROTULO_CANAL } from "@/lib/comercial";
 import { Formulario } from "@/components/Formulario";
 import { Cartao, Numero, Titulo, Vazio, campo, rotulo } from "@/components/ui";
 
-// O funil de leads tem três etapas. Usa os mesmos leads do Comercial: "Lead" é um lead novo ou contactado,
+// O funil de leads tem quatro etapas. Usa a mesma tabela de leads: "Lead" é um lead novo, "Chamada" um lead contactado,
 // "Reunião de apresentação" é uma conversa marcada ou feita (ou proposta enviada) e "Cliente fechado" é um lead ganho.
 const ETAPAS: { chave: string; texto: string; estados: EstadoLead[]; seguinte?: EstadoLead; botao?: string }[] = [
-  { chave: "lead", texto: "Lead", estados: ["novo", "contactado"], seguinte: "conversa", botao: "Marcar reunião" },
+  { chave: "lead", texto: "Lead", estados: ["novo"], seguinte: "contactado", botao: "Marcar chamada" },
+  { chave: "chamada", texto: "Chamada", estados: ["contactado"], seguinte: "conversa", botao: "Marcar reunião" },
   { chave: "reuniao", texto: "Reunião de apresentação", estados: ["conversa", "proposta"], seguinte: "ganho", botao: "Cliente fechado" },
   { chave: "fechado", texto: "Cliente fechado", estados: ["ganho"] },
 ];
@@ -22,24 +23,26 @@ export default async function Leads({ searchParams }: { searchParams: { novo?: s
   const perdidos = leads.filter((l) => l.estado === "perdido").length;
 
   // Funil: quantos chegaram a cada etapa (um lead perdido conta nas etapas que atingiu).
+  const chegouChamada = (l: Lead) => ["contactado", "conversa", "proposta", "ganho"].includes(l.estado) || !!l.contactado_em;
   const chegouReuniao = (l: Lead) => ["conversa", "proposta", "ganho"].includes(l.estado) || !!l.conversa_em;
   const total = leads.length;
+  const chamadas = leads.filter(chegouChamada).length;
   const reunioes = leads.filter(chegouReuniao).length;
   const fechados = leads.filter((l) => l.estado === "ganho").length;
-  const niveis = [total, reunioes, fechados];
+  const niveis = [total, chamadas, reunioes, fechados];
   const pct = (a: number, b: number) => (b ? `${Math.round((a / b) * 100)}%` : "-");
 
   return (
     <>
-      <Titulo titulo="Leads" texto="Da receção da lead à reunião de apresentação e ao cliente fechado.">
+      <Titulo titulo="Leads" texto="Da receção da lead à chamada, à reunião de apresentação e ao cliente fechado.">
         <Link href="/leads?novo=1#novo" className="inline-flex min-h-[44px] items-center rounded-full bg-azul px-5 text-base font-semibold text-white hover:bg-azul-escuro">Nova lead</Link>
       </Titulo>
 
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         <Numero legenda="Leads recebidas" valor={String(total)} nota={perdidos ? `${perdidos} perdidas` : undefined} />
-        <Numero legenda="Reuniões de apresentação" valor={String(reunioes)} nota={`${pct(reunioes, total)} das leads`} />
-        <Numero legenda="Clientes fechados" valor={String(fechados)} nota={`${pct(fechados, reunioes)} das reuniões`} />
-        <Numero legenda="Das leads a cliente" valor={pct(fechados, total)} />
+        <Numero legenda="Chamadas" valor={String(chamadas)} nota={`${pct(chamadas, total)} das leads`} />
+        <Numero legenda="Reuniões de apresentação" valor={String(reunioes)} nota={`${pct(reunioes, chamadas)} das chamadas`} />
+        <Numero legenda="Clientes fechados" valor={String(fechados)} nota={`${pct(fechados, reunioes)} das reuniões, ${pct(fechados, total)} das leads`} />
       </div>
 
       {searchParams.novo && (
@@ -98,7 +101,7 @@ export default async function Leads({ searchParams }: { searchParams: { novo?: s
         </ol>
       </Cartao>
 
-      <div className="grid gap-4 lg:grid-cols-3">
+      <div className="grid gap-4 lg:grid-cols-2 xl:grid-cols-4">
         {ETAPAS.map((e) => {
           const doEstagio = leads.filter((l) => e.estados.includes(l.estado));
           return (
