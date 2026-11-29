@@ -6,7 +6,6 @@ import { useEffect, useState } from "react";
 import { AvisosProvider } from "./Avisos";
 import BotaoMais from "./BotaoMais";
 import BotaoPesquisa from "./BotaoPesquisa";
-import LargarFaturas from "./LargarFaturas";
 import Menu, { Icone, TAMANHOS, type Modo } from "./Navegacao";
 import Paleta from "./Paleta";
 import { Logotipo } from "@/components/Logotipo";
@@ -49,7 +48,6 @@ export default function Casca({ nome, contadores, children }: { nome: string; co
     <AvisosProvider>
       <Menu modo={modo} nome={nome} contadores={contadores} aoAlternar={alternar} gavetaAberta={gaveta} aoFecharGaveta={() => setGaveta(false)} />
       <Paleta />
-      <LargarFaturas />
       <div className={TAMANHOS[modo].margem}>
         {/* Telemóvel: botão do menu, marca e pesquisa; o menu abre de lado. */}
         <header className="sticky top-0 z-10 flex items-center justify-between gap-3 border-b border-linha bg-[#f5f5f7]/90 px-4 py-2.5 backdrop-blur sm:hidden">
