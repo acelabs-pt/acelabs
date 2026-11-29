@@ -63,16 +63,6 @@ const GRUPOS: Grupo[] = [
     titulo: "Dinheiro",
     itens: [
       {
-        href: "/tesouraria",
-        texto: "Tesouraria",
-        icone: (
-          <>
-            <path d="M3 17l5-5 4 3 8-9" />
-            <path d="M14 6h6v6" />
-          </>
-        ),
-      },
-      {
         href: "/debitos",
         texto: "Débitos diretos",
         icone: (
@@ -82,7 +72,6 @@ const GRUPOS: Grupo[] = [
           </>
         ),
       },
-      { href: "/resultados", texto: "Resultados", icone: <path d="M4 20V10M10 20V4M16 20v-7M22 20H2" /> },
       {
         href: "/socios",
         texto: "Sócios",
