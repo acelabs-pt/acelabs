@@ -118,15 +118,13 @@ export default function Simulador() {
       </details>
 
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-        <Numero legenda="Custos por mês" valor={custosMes} nota="Soma de todos os custos acima" />
-        <Numero legenda="Custos no ano" valor={custosMes * 12} nota="12 meses" />
+        <Numero legenda="Custos no ano" valor={custosMes * 12} nota={`${euros(custosMes)} por mês`} />
       </div>
 
       {opcao === 1 ? (
         <>
-          <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-            <Numero legenda="Subscrição anual por consultor" valor={subscricaoAnoPorConsultor} nota="12 meses" />
-            <Numero legenda={`Subscrições no ano (${n} consultores)`} valor={subscricoesAno} />
+          <div className="grid grid-cols-2 gap-3 lg:grid-cols-3">
+            <Numero legenda={`Subscrições no ano (${n} consultores)`} valor={subscricoesAno} nota={`${euros(subscricaoAnoPorConsultor)} por consultor`} />
             <Numero legenda="Fees de construção" valor={feesTotal} nota="Cobrados uma só vez" />
             <Numero legenda="Total faturado no ano" valor={totalAno} nota={`Mensalidades por mês: ${euros(mensalCent * n)}`} />
           </div>
