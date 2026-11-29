@@ -202,7 +202,7 @@ function Corpo({
           <path d="m20 20-3.5-3.5" />
         </Icone>
         <span className={`${t.texto} flex-1 text-left`}>Pesquisar ou fazer</span>
-        <kbd className={`${t.texto} rounded-md border border-linha px-1.5 font-sans text-[11px]`}>Ctrl K</kbd>
+        <kbd className={`${t.texto} rounded-md border border-linha px-1.5 font-sans text-[9.5px]`}>Ctrl K</kbd>
       </button>
 
       <ul className="flex-1 overflow-y-auto px-2 pb-2">
@@ -226,7 +226,7 @@ function Corpo({
                       <span className={t.texto}>{item.texto}</span>
                       {n > 0 && (
                         <>
-                          <span className={`${t.texto} numero ml-auto rounded-full bg-azul px-1.5 py-0.5 text-[11px] font-bold leading-none text-white`} aria-label={`${n} por tratar`}>
+                          <span className={`${t.texto} numero ml-auto rounded-full bg-azul px-1.5 py-0.5 text-[9.5px] font-bold leading-none text-white`} aria-label={`${n} por tratar`}>
                             {n > 99 ? "99+" : n}
                           </span>
                           <span className={`${t.so_icones} absolute right-2.5 top-2 h-2.5 w-2.5 rounded-full bg-azul ring-2 ring-white`} aria-hidden />

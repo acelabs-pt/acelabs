@@ -41,7 +41,7 @@ export function Numero({ legenda, valor, nota, sinal = false, href, tom }: { leg
   const corpo = (
     <>
       <p className={`text-sm font-medium ${tom ? "text-white/85" : "text-secundario"}`}>{legenda}</p>
-      <p className={`numero mt-1 break-words text-[22px] font-bold leading-tight tracking-tight sm:text-3xl ${cor}`}>{typeof valor === "number" ? euros(valor) : valor}</p>
+      <p className={`numero mt-1 break-words text-[19px] font-bold leading-tight tracking-tight sm:text-3xl ${cor}`}>{typeof valor === "number" ? euros(valor) : valor}</p>
       {nota && <p className={`mt-1 text-sm ${tom ? "text-white/85" : "text-secundario"}`}>{nota}</p>}
     </>
   );
@@ -69,7 +69,7 @@ export function Segmentos({ opcoes, atual }: { opcoes: { valor: string; texto: s
           className={`flex min-h-[40px] flex-1 items-center justify-center gap-1.5 whitespace-nowrap rounded-xl px-4 text-sm font-semibold ${o.valor === atual ? "bg-white text-tinta shadow-sm" : "text-secundario hover:text-tinta"}`}
         >
           {o.texto}
-          {o.n ? <span className="numero rounded-full bg-azul px-1.5 text-[11px] leading-5 text-white">{o.n}</span> : null}
+          {o.n ? <span className="numero rounded-full bg-azul px-1.5 text-[9.5px] leading-5 text-white">{o.n}</span> : null}
         </Link>
       ))}
     </nav>

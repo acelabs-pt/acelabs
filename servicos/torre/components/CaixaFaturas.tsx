@@ -182,5 +182,5 @@ export default function CaixaFaturas({ movimentoId, compacta = false }: { movime
 
 function Fonte({ children, cor }: { children: React.ReactNode; cor: "verde" | "azul" | "tinta" }) {
   const c = { verde: "bg-verde-suave text-tinta", azul: "bg-azul-suave text-azul-escuro", tinta: "bg-black/5 text-tinta" }[cor];
-  return <span className={`rounded-full px-2 py-0.5 text-[11px] font-semibold ${c}`}>{children}</span>;
+  return <span className={`rounded-full px-2 py-0.5 text-[9.5px] font-semibold ${c}`}>{children}</span>;
 }
