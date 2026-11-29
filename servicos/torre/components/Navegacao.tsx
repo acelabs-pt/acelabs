@@ -39,29 +39,14 @@ const GRUPOS: Grupo[] = [
         ),
       },
       {
-        href: "/",
-        texto: "Início",
+        href: "/leads",
+        texto: "Leads",
         icone: (
           <>
-            <rect x="3" y="3" width="7" height="9" rx="1" />
-            <rect x="14" y="3" width="7" height="5" rx="1" />
-            <rect x="14" y="12" width="7" height="9" rx="1" />
-            <rect x="3" y="16" width="7" height="5" rx="1" />
+            <path d="M3 4h18l-7 8v6l-4 2v-8L3 4Z" />
           </>
         ),
       },
-      {
-        href: "/faturas",
-        texto: "Faturas",
-        contador: "faturas",
-        icone: (
-          <>
-            <path d="M6 3h9l4 4v14l-2.5-1.5L14 21l-2-1.5L10 21l-2.5-1.5L5 21V4a1 1 0 0 1 1-1Z" />
-            <path d="M9 9h6M9 13h6" />
-          </>
-        ),
-      },
-      { href: "/movimentos", texto: "Movimentos", contador: "movimentos", icone: <path d="M4 7h13l-3-3M20 17H7l3 3" /> },
       {
         href: "/comercial",
         texto: "Comercial",
