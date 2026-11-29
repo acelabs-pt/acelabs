@@ -140,7 +140,7 @@ export default function Simulador() {
             <Numero legenda="Subscrições no ano" valor={subscricoesAno} nota={`${qtd(consultoresFim)} consultores em dezembro, ${euros(consultoresFim ? Math.round(subscricoesAno / consultoresFim) : 0)} por consultor`} />
             <Numero legenda="Fees de construção" valor={feesTotal} nota="Cobrados uma só vez" />
             <Numero legenda="Total faturado no ano" valor={totalAno} nota={`Mensalidades em dezembro: ${euros(mensalCent * consultoresFim)} por mês`} />
-            <Numero legenda="EBITDA" valor={ebitda1} nota="Total faturado menos custos no ano" tom={ebitda1 >= 0 ? "verde" : "vermelho"} />
+            <Numero legenda="EBITDA" valor={ebitda1} nota={`${euros(Math.round(ebitda1 / 12))} por mês (média)`} tom={ebitda1 >= 0 ? "verde" : "vermelho"} />
           </div>
           <p className="text-sm text-secundario">Valores sem IVA. Assume os consultores a entrar mês a mês (janeiro com o número inicial, depois a média por mês), a pagar a subscrição desde o mês em que entram, e o fee pago uma vez por cada um. O EBITDA é o total faturado menos os custos do ano (custos mensais vezes 12).</p>
         </>
@@ -151,7 +151,7 @@ export default function Simulador() {
             <Numero legenda="Fee mensal (tokens) em dezembro" valor={tokensMes} nota={`${qtd(consultoresFim)} consultores, por mês`} />
             <Numero legenda="Fees (tokens) no ano" valor={tokensAno} nota="12 meses" />
             <Numero legenda="Total faturado no ano" valor={totalAno2} />
-            <Numero legenda="EBITDA" valor={ebitda2} nota="Total faturado menos custos no ano" tom={ebitda2 >= 0 ? "verde" : "vermelho"} />
+            <Numero legenda="EBITDA" valor={ebitda2} nota={`${euros(Math.round(ebitda2 / 12))} por mês (média)`} tom={ebitda2 >= 0 ? "verde" : "vermelho"} />
           </div>
           <p className="text-sm text-secundario">Valores sem IVA. Assume os consultores a entrar mês a mês (janeiro com o número inicial, depois a média por mês), o valor único pago uma vez por cada um e o fee de tokens pago desde o mês em que entram. O EBITDA é o total faturado menos os custos do ano (custos mensais vezes 12).</p>
         </>
