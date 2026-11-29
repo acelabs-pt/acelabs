@@ -82,25 +82,6 @@ export default async function Leads({ searchParams }: { searchParams: { novo?: s
         </section>
       )}
 
-      <Cartao titulo="Funil">
-        <ol className="space-y-3">
-          {ETAPAS.map((e, i) => (
-            <li key={e.chave}>
-              <div className="mb-1 flex items-baseline justify-between gap-3 text-base">
-                <span className="font-medium text-tinta">{e.texto}</span>
-                <span className="text-secundario">
-                  <span className="numero font-semibold text-tinta">{niveis[i]}</span>
-                  {i > 0 && <span className="ml-2 text-sm">({pct(niveis[i], niveis[i - 1])} da etapa anterior)</span>}
-                </span>
-              </div>
-              <div className="h-8 overflow-hidden rounded-xl bg-black/5">
-                <div className="h-full rounded-xl bg-azul" style={{ width: `${niveis[0] ? Math.max(niveis[i] ? 3 : 0, (niveis[i] / niveis[0]) * 100) : 0}%` }} />
-              </div>
-            </li>
-          ))}
-        </ol>
-      </Cartao>
-
       <div className="grid gap-4 lg:grid-cols-2 xl:grid-cols-4">
         {ETAPAS.map((e) => {
           const doEstagio = leads.filter((l) => e.estados.includes(l.estado));
