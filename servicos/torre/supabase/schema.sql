@@ -207,6 +207,17 @@ create table if not exists public.testers (
 );
 create index if not exists testers_estado on public.testers (estado);
 
+-- Custos de marketing: ação, data e valor (ver migration_marketing.sql).
+create table if not exists public.marketing_custos (
+  id uuid primary key default gen_random_uuid(),
+  acao text not null,
+  data date not null default current_date,
+  valor_centimos bigint not null check (valor_centimos >= 0),
+  criado_por uuid default auth.uid(),
+  criado_em timestamptz not null default now()
+);
+create index if not exists marketing_custos_data on public.marketing_custos (data);
+
 
 -- Capital, suprimentos e reembolsos entre cada sócio e a empresa ----------------------------------------------------
 create table if not exists public.socios_movimentos (
@@ -281,7 +292,7 @@ revoke all on function public.registar_auditoria() from public, anon, authentica
 do $$
 declare t text;
 begin
-  foreach t in array array['contas', 'categorias', 'entidades', 'subscricoes', 'importacoes', 'movimentos', 'regras', 'socios_movimentos', 'faturas', 'contratos', 'testers'] loop
+  foreach t in array array['contas', 'categorias', 'entidades', 'subscricoes', 'importacoes', 'movimentos', 'regras', 'socios_movimentos', 'faturas', 'contratos', 'testers', 'marketing_custos'] loop
     execute format('alter table public.%I enable row level security', t);
     execute format('drop policy if exists socios_tudo on public.%I', t);
     execute format('create policy socios_tudo on public.%I for all to authenticated using (public.e_socio()) with check (public.e_socio())', t);

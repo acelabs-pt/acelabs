@@ -18,6 +18,27 @@ const GRUPOS: Grupo[] = [
     titulo: "Dia a dia",
     itens: [
       {
+        href: "/contactos",
+        texto: "Clientes e testers",
+        icone: (
+          <>
+            <rect x="4" y="3" width="16" height="18" rx="2" />
+            <circle cx="12" cy="10" r="2.5" />
+            <path d="M7.5 17c.8-2 2.4-3 4.5-3s3.7 1 4.5 3" />
+          </>
+        ),
+      },
+      {
+        href: "/marketing",
+        texto: "Marketing",
+        icone: (
+          <>
+            <path d="M3 11v2a1 1 0 0 0 1 1h3l8 5V5L7 10H4a1 1 0 0 0-1 1Z" />
+            <path d="M18.5 9a4 4 0 0 1 0 6" />
+          </>
+        ),
+      },
+      {
         href: "/",
         texto: "Início",
         icone: (
@@ -41,17 +62,6 @@ const GRUPOS: Grupo[] = [
         ),
       },
       { href: "/movimentos", texto: "Movimentos", contador: "movimentos", icone: <path d="M4 7h13l-3-3M20 17H7l3 3" /> },
-      {
-        href: "/contactos",
-        texto: "Clientes e testers",
-        icone: (
-          <>
-            <rect x="4" y="3" width="16" height="18" rx="2" />
-            <circle cx="12" cy="10" r="2.5" />
-            <path d="M7.5 17c.8-2 2.4-3 4.5-3s3.7 1 4.5 3" />
-          </>
-        ),
-      },
       {
         href: "/comercial",
         texto: "Comercial",

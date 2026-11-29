@@ -729,3 +729,25 @@ export async function apagarRegra(f: FormData) {
   await s.from("regras").delete().eq("id", txt(f, "id"));
   atualizar();
 }
+
+// Custos de marketing -----------------------------------------------------------------------------------------------
+
+export async function criarCustoMarketing(_: Resposta, f: FormData): Promise<Resposta> {
+  const { s } = await exigirSocio();
+  const acao = txt(f, "acao");
+  if (!acao) return { erro: "Diz qual foi a ação de marketing." };
+  const valor = paraCentimos(txt(f, "valor"));
+  if (valor === null || valor < 0) return { erro: "O custo não é um valor válido." };
+  const data = lerData(txt(f, "data"));
+  if (!data) return { erro: "A data não é válida." };
+  const { error } = await s.from("marketing_custos").insert({ acao, data, valor_centimos: valor });
+  if (error) return erroDe(error)!;
+  atualizar();
+  return { ok: true, aviso: "Custo guardado." };
+}
+
+export async function apagarCustoMarketing(f: FormData) {
+  const { s } = await exigirSocio();
+  const { error } = await s.from("marketing_custos").delete().eq("id", txt(f, "id"));
+  if (!error) atualizar();
+}
