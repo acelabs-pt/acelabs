@@ -4,9 +4,9 @@
 
 /* A mesma pele do Cockpit (servicos/cockpit-app/app/globals.css): cinzento claro, brilho azul no canto, cartões brancos. */
 
-/* Tamanho base reduzido (12px em vez de 16px): o Tailwind usa rem, por isso tudo encolhe em proporção. */
+/* Tamanho base reduzido (9,6px em vez de 16px): o Tailwind usa rem, por isso tudo encolhe em proporção. */
 html {
-  font-size: 12px;
+  font-size: 9.6px;
 }
 
 body {

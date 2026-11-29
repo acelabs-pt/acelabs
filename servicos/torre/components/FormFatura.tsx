@@ -22,7 +22,7 @@ function Rotulo({ para, texto, fonte }: { para: string; texto: string; fonte?: O
   return (
     <label htmlFor={para} className={`${rotulo} flex items-center justify-between gap-2`}>
       <span>{texto}</span>
-      {fonte && <span className={`rounded-full px-2 py-0.5 text-[9.5px] font-semibold ${FONTE[fonte].classe}`}>{FONTE[fonte].texto}</span>}
+      {fonte && <span className={`rounded-full px-2 py-0.5 text-[7.5px] font-semibold ${FONTE[fonte].classe}`}>{FONTE[fonte].texto}</span>}
     </label>
   );
 }
