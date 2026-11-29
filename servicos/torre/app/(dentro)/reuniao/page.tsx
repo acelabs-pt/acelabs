@@ -3,9 +3,9 @@ import { data as formatarData, hojeLisboa } from "@/lib/texto";
 import { alternarPasso, apagarPasso, criarPasso, guardarReuniao } from "../../acoes";
 import { Formulario } from "@/components/Formulario";
 import BotaoConfirmar from "@/components/BotaoConfirmar";
-import { Cartao, Numero, Titulo, Vazio, campo, rotulo } from "@/components/ui";
+import { Cartao, Etiqueta, Numero, Titulo, Vazio, campo, rotulo } from "@/components/ui";
 
-type Passo = { id: string; texto: string; feito: boolean };
+type Passo = { id: string; texto: string; feito: boolean; responsavel: string | null };
 
 const dias = (de: string, ate: string) => Math.round((Date.parse(ate) - Date.parse(de)) / 86400000);
 
@@ -14,7 +14,7 @@ export default async function Reuniao() {
   const hoje = hojeLisboa();
   const [r1, r2] = await Promise.all([
     s.from("reuniao").select("data, hora").eq("chave", "proxima").maybeSingle(),
-    s.from("proximos_passos").select("id, texto, feito").order("feito").order("criado_em"),
+    s.from("proximos_passos").select("id, texto, feito, responsavel").order("feito").order("criado_em"),
   ]);
   const erro = r1.error ?? r2.error;
   const reuniao = r1.data as { data: string | null; hora: string | null } | null;
@@ -31,14 +31,14 @@ export default async function Reuniao() {
 
   return (
     <>
-      <Titulo titulo="Próxima reunião" texto="O que temos de fazer até à próxima reunião, para o Miguel e o Pedro se organizarem." />
+      <Titulo titulo="Próxima reunião" texto="Os pontos a tratar até à próxima reunião e quem é responsável por cada um." />
       {erro ? (
         <Vazio texto="As tabelas da reunião ainda não existem. Corre o ficheiro supabase/migration_reuniao.sql no Supabase da Torre." />
       ) : (
         <>
           <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
             <Numero legenda="Próxima reunião" valor={quando} nota={nota} />
-            <Numero legenda="Passos por fazer" valor={String(passos.length - feitos)} nota={`${feitos} de ${passos.length} feitos`} />
+            <Numero legenda="Pontos por tratar" valor={String(passos.length - feitos)} nota={`${feitos} de ${passos.length} feitos`} />
           </div>
 
           <Cartao titulo="Marcar a reunião">
@@ -56,11 +56,22 @@ export default async function Reuniao() {
             </Formulario>
           </Cartao>
 
-          <Cartao titulo="Próximos passos">
-            <Formulario acao={criarPasso} botao="Adicionar passo">
-              <div>
-                <label htmlFor="p-texto" className={rotulo}>Novo passo</label>
-                <input id="p-texto" name="texto" required placeholder="O que há a fazer até à reunião" className={campo} />
+          <Cartao titulo="Pontos a tratar até à reunião">
+            <Formulario acao={criarPasso} botao="Adicionar ponto">
+              <div className="grid gap-4 sm:grid-cols-3 [&>*]:min-w-0">
+                <div className="sm:col-span-2">
+                  <label htmlFor="p-texto" className={rotulo}>Novo ponto</label>
+                  <input id="p-texto" name="texto" required placeholder="O que há a tratar até à reunião" className={campo} />
+                </div>
+                <div>
+                  <label htmlFor="p-resp" className={rotulo}>Responsável</label>
+                  <select id="p-resp" name="responsavel" defaultValue="" className={campo}>
+                    <option value="">Sem responsável</option>
+                    <option value="Miguel">Miguel</option>
+                    <option value="Pedro">Pedro</option>
+                    <option value="Os dois">Os dois</option>
+                  </select>
+                </div>
               </div>
             </Formulario>
             {passos.length ? (
@@ -76,18 +87,19 @@ export default async function Reuniao() {
                             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={3} strokeLinecap="round" strokeLinejoin="round"><path d="m5 12 5 5 9-10" /></svg>
                           )}
                         </span>
-                        <span className={`text-base ${p.feito ? "text-secundario line-through" : "text-tinta"}`}>{p.texto}</span>
+                        <span className={`min-w-0 flex-1 text-base ${p.feito ? "text-secundario line-through" : "text-tinta"}`}>{p.texto}</span>
+                        {p.responsavel && <Etiqueta cor={p.feito ? "cinza" : "azul"}>{p.responsavel}</Etiqueta>}
                       </button>
                     </form>
                     <form action={apagarPasso}>
                       <input type="hidden" name="id" value={p.id} />
-                      <BotaoConfirmar texto="Apagar" pergunta="Apagar este passo?" />
+                      <BotaoConfirmar texto="Apagar" pergunta="Apagar este ponto?" />
                     </form>
                   </li>
                 ))}
               </ul>
             ) : (
-              <div className="mt-4"><Vazio texto="Ainda não há passos. Escreve o primeiro acima." /></div>
+              <div className="mt-4"><Vazio texto="Ainda não há pontos. Escreve o primeiro acima." /></div>
             )}
           </Cartao>
         </>

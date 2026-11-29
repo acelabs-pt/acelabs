@@ -229,9 +229,11 @@ create table if not exists public.proximos_passos (
   id uuid primary key default gen_random_uuid(),
   texto text not null check (length(trim(texto)) > 0),
   feito boolean not null default false,
+  responsavel text check (responsavel in ('Miguel', 'Pedro', 'Os dois')),   -- quem trata deste ponto
   criado_por uuid default auth.uid(),
   criado_em timestamptz not null default now()
 );
+alter table public.proximos_passos add column if not exists responsavel text check (responsavel in ('Miguel', 'Pedro', 'Os dois'));
 create index if not exists proximos_passos_feito on public.proximos_passos (feito, criado_em);
 
 -- Objetivos mensais (ver migration_objetivos.sql).

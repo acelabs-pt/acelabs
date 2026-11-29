@@ -789,11 +789,13 @@ export async function guardarReuniao(_: Resposta, f: FormData): Promise<Resposta
 export async function criarPasso(_: Resposta, f: FormData): Promise<Resposta> {
   const { s } = await exigirSocio();
   const texto = txt(f, "texto");
-  if (!texto) return { erro: "Escreve o passo." };
-  const { error } = await s.from("proximos_passos").insert({ texto });
+  if (!texto) return { erro: "Escreve o ponto." };
+  const responsavel = opc(f, "responsavel");
+  if (responsavel && !["Miguel", "Pedro", "Os dois"].includes(responsavel)) return { erro: "Responsável inválido." };
+  const { error } = await s.from("proximos_passos").insert({ texto, responsavel });
   if (error) return erroDe(error)!;
   atualizar();
-  return { ok: true, aviso: "Passo adicionado." };
+  return { ok: true, aviso: "Ponto adicionado." };
 }
 
 export async function alternarPasso(f: FormData) {
