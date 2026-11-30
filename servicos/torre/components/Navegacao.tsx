@@ -80,6 +80,31 @@ const GRUPOS: Grupo[] = [
     ],
   },
   {
+    titulo: "Vendas e Onboarding",
+    itens: [
+      {
+        href: "/proposta",
+        texto: "Proposta comercial",
+        icone: (
+          <>
+            <rect x="3" y="4" width="18" height="12" rx="2" />
+            <path d="M8 20h8M12 16v4" />
+          </>
+        ),
+      },
+      {
+        href: "/minuta",
+        texto: "Minuta do contrato Cockpit",
+        icone: (
+          <>
+            <path d="M6 3h9l4 4v14H6V3Z" />
+            <path d="M14 3v5h5M9 13h6M9 17h6" />
+          </>
+        ),
+      },
+    ],
+  },
+  {
     titulo: "Dinheiro",
     itens: [
       {
