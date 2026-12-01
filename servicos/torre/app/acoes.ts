@@ -754,7 +754,7 @@ export async function apagarCustoMarketing(f: FormData) {
 
 // Objetivos mensais -------------------------------------------------------------------------------------------------
 
-const CHAVES_OBJETIVOS = ["criativos_meta", "reunioes", "clientes_fechados"] as const;
+const CHAVES_OBJETIVOS = ["criativos_meta", "chamadas", "reunioes", "clientes_fechados"] as const;
 
 export async function guardarObjetivos(_: Resposta, f: FormData): Promise<Resposta> {
   const { s } = await exigirSocio();

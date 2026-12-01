@@ -238,7 +238,7 @@ create index if not exists proximos_passos_feito on public.proximos_passos (feit
 
 -- Objetivos mensais (ver migration_objetivos.sql).
 create table if not exists public.objetivos (
-  chave text primary key check (chave in ('criativos_meta', 'reunioes', 'clientes_fechados')),
+  chave text primary key check (chave in ('criativos_meta', 'chamadas', 'reunioes', 'clientes_fechados')),
   valor int not null default 0 check (valor >= 0),
   atualizado_em timestamptz not null default now()
 );

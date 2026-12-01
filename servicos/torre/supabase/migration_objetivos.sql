@@ -1,6 +1,6 @@
--- Objetivos mensais (criativos de Meta Ads a rodar, reuniões e clientes fechados por mês). Pode correr-se mais de uma vez.
+-- Objetivos mensais (criativos de Meta Ads a rodar, chamadas, reuniões e clientes fechados por mês). Pode correr-se mais de uma vez.
 create table if not exists public.objetivos (
-  chave text primary key check (chave in ('criativos_meta', 'reunioes', 'clientes_fechados')),
+  chave text primary key check (chave in ('criativos_meta', 'chamadas', 'reunioes', 'clientes_fechados')),
   valor int not null default 0 check (valor >= 0),
   atualizado_em timestamptz not null default now()
 );
