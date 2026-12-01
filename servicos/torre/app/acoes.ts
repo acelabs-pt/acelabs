@@ -787,8 +787,15 @@ export async function guardarMetasArranque(_: Resposta, f: FormData): Promise<Re
   const valor = valorTxt ? paraCentimos(valorTxt) : null;
   if (valor !== null && valor < 0) return { erro: "O valor médio de venda não é válido." };
   if (valorTxt && valor === null) return { erro: "O valor médio de venda não é válido." };
+  const mes = txt(f, "inicio_uso");
+  if (mes && !/^\d{4}-(0[1-9]|1[0-2])$/.test(mes)) return { erro: "O mês de início não é válido." };
+  const fatTxt = txt(f, "meta_faturacao");
+  const fat = fatTxt ? paraCentimos(fatTxt) : null;
+  if (fatTxt && (fat === null || fat < 0)) return { erro: "A faturação pretendida não é um valor válido." };
   const { error } = await s.from("arranque_clientes").upsert({
     entidade_id: id,
+    inicio_uso: mes ? `${mes}-01` : null,
+    meta_faturacao: fat,
     meta_angariacoes: angariacoes,
     reunioes_por_angariacao: reunioes,
     valor_medio_venda: valor,

@@ -43,7 +43,7 @@ Foram retirados o funil, os canais, a calculadora "E se...", o simulador do plan
 Na ficha de cada cliente (`/contactos/<id>`) há o cartão **Arranque do cliente**, com o passo a passo a tratar depois de fechar um agente:
 1. minuta do contrato; 2. tabela de compradores; 3. tabela de proprietários; 4. tabela de angariações (cada um marca-se à mão);
 5. metas: angariações no ano, reuniões de angariação em média por angariação, valor médio de venda dos imóveis e visitas em média por
-transação (fica feito quando os quatro estão preenchidos). Na lista de clientes aparece "Arranque N de 5". Tabela `arranque_clientes`
+transação, mais o mês em que começa a usar a aplicação e quanto quer faturar até ao fim do ano (fica feito quando estão todos preenchidos). As metas dividem-se só pelos meses de uso até dezembro, não por 12 (`metasPorMes` em `lib/arranque.ts`, testado). Na lista de clientes aparece "Arranque N de 5". Tabela `arranque_clientes`
 (`supabase/migration_arranque.sql`, aplicada a 2026-12-01).
 
 ## Acessos (2026-11-10)

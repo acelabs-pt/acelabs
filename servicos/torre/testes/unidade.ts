@@ -15,7 +15,7 @@ import { estadoDebito, saidoEsteMes } from "../lib/debitos";
 import { euroCsv, filtrarMovimentos, folhaCsv } from "../lib/filtros";
 import type { Categoria, Conta, Contrato, Fatura, Movimento, Socio, SocioMovimento, Subscricao } from "../lib/tipos";
 import { marcasDeEtapa } from "../lib/comercial";
-import { metasCompletas, passosFeitos, type Arranque } from "../lib/arranque";
+import { mesesDeUso, metasCompletas, metasPorMes, passosFeitos, type Arranque } from "../lib/arranque";
 import { agruparAcessos, chaveAcesso, filtrarAcessos, lerAcesso, pareceSegredo, precisaAtencao, type Acesso } from "../lib/acessos";
 
 let n = 0;
@@ -582,15 +582,30 @@ export function correrUnidade() {
   });
 
   teste("arranque: passos feitos e metas completas", () => {
-    const vazio: Arranque = { entidade_id: "x", minuta: false, compradores: false, proprietarios: false, angariacoes: false, meta_angariacoes: null, reunioes_por_angariacao: null, valor_medio_venda: null, visitas_por_transacao: null };
+    const vazio: Arranque = { entidade_id: "x", minuta: false, compradores: false, proprietarios: false, angariacoes: false, meta_angariacoes: null, reunioes_por_angariacao: null, valor_medio_venda: null, visitas_por_transacao: null, inicio_uso: null, meta_faturacao: null };
     assert.equal(passosFeitos(null), 0);
     assert.equal(passosFeitos(vazio), 0);
     assert.equal(passosFeitos({ ...vazio, minuta: true, angariacoes: true }), 2);
     // Metas só contam quando os quatro valores estão preenchidos (0 também é um valor).
     assert.equal(metasCompletas({ ...vazio, meta_angariacoes: 10, reunioes_por_angariacao: 2, valor_medio_venda: 25000000 }), false);
-    const todas = { ...vazio, minuta: true, compradores: true, proprietarios: true, angariacoes: true, meta_angariacoes: 10, reunioes_por_angariacao: 2.5, valor_medio_venda: 25000000, visitas_por_transacao: 0 };
+    const todas = { ...vazio, minuta: true, compradores: true, proprietarios: true, angariacoes: true, meta_angariacoes: 10, reunioes_por_angariacao: 2.5, valor_medio_venda: 25000000, visitas_por_transacao: 0, inicio_uso: "2026-06-01", meta_faturacao: 7000000 };
     assert.equal(metasCompletas(todas), true);
+    assert.equal(metasCompletas({ ...todas, inicio_uso: null }), false);
     assert.equal(passosFeitos(todas), 5);
+  });
+
+  teste("arranque: metas divididas só pelos meses de uso até dezembro", () => {
+    // Começa em junho: junho a dezembro são 7 meses (e não 12).
+    assert.equal(mesesDeUso("2026-06-01"), 7);
+    assert.equal(mesesDeUso("2026-01-01"), 12);
+    assert.equal(mesesDeUso("2026-12-01"), 1);
+    assert.equal(mesesDeUso(null), null);
+    const a: Arranque = { entidade_id: "x", minuta: false, compradores: false, proprietarios: false, angariacoes: false, meta_angariacoes: 14, reunioes_por_angariacao: 2, valor_medio_venda: 20000000, visitas_por_transacao: 10, inicio_uso: "2026-06-01", meta_faturacao: 140000000 };
+    const m = metasPorMes(a);
+    // 1.400.000 EUR / 7 = 200.000 EUR por mês; 14 / 7 = 2 angariações por mês; 2 x 2 = 4 reuniões; 200.000 / 200.000 = 1 venda; 10 visitas.
+    assert.deepEqual([m.meses, m.faturacaoMes, m.angariacoesMes, m.reunioesMes, m.vendasMes, m.visitasMes], [7, 20000000, 2, 4, 1, 10]);
+    assert.equal(metasPorMes({ ...a, inicio_uso: null }).faturacaoMes, null);
+    assert.equal(metasPorMes(null).meses, null);
   });
 
   console.log(`  ${n} testes passaram`);

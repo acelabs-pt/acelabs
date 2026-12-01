@@ -9,8 +9,13 @@ create table if not exists public.arranque_clientes (
   reunioes_por_angariacao numeric(6, 1) check (reunioes_por_angariacao is null or reunioes_por_angariacao >= 0),
   valor_medio_venda bigint check (valor_medio_venda is null or valor_medio_venda >= 0),            -- cêntimos
   visitas_por_transacao numeric(6, 1) check (visitas_por_transacao is null or visitas_por_transacao >= 0),
+  inicio_uso date,                                -- mês em que começa a usar a aplicação (dia 1)
+  meta_faturacao bigint check (meta_faturacao is null or meta_faturacao >= 0),   -- o que quer faturar até ao fim do ano (cêntimos)
   atualizado_em timestamptz not null default now()
 );
+-- Se a tabela já existia sem estas colunas:
+alter table public.arranque_clientes add column if not exists inicio_uso date;
+alter table public.arranque_clientes add column if not exists meta_faturacao bigint check (meta_faturacao is null or meta_faturacao >= 0);
 
 alter table public.arranque_clientes enable row level security;
 drop policy if exists socios_tudo on public.arranque_clientes;
