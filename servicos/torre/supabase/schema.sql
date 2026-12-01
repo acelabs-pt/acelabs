@@ -218,6 +218,20 @@ create table if not exists public.marketing_custos (
 );
 create index if not exists marketing_custos_data on public.marketing_custos (data);
 
+-- Arranque de cada cliente (ver migration_arranque.sql).
+create table if not exists public.arranque_clientes (
+  entidade_id uuid primary key references public.entidades (id) on delete cascade,
+  minuta boolean not null default false,          -- 1. minuta do contrato tratada
+  compradores boolean not null default false,     -- 2. tabela de compradores recebida e importada
+  proprietarios boolean not null default false,   -- 3. tabela de proprietários
+  angariacoes boolean not null default false,     -- 4. tabela de angariações
+  meta_angariacoes int check (meta_angariacoes is null or meta_angariacoes >= 0),                 -- 5. metas: angariações (no ano)
+  reunioes_por_angariacao numeric(6, 1) check (reunioes_por_angariacao is null or reunioes_por_angariacao >= 0),
+  valor_medio_venda bigint check (valor_medio_venda is null or valor_medio_venda >= 0),            -- cêntimos
+  visitas_por_transacao numeric(6, 1) check (visitas_por_transacao is null or visitas_por_transacao >= 0),
+  atualizado_em timestamptz not null default now()
+);
+
 -- Registo de chamadas a consultores (ver migration_chamadas.sql).
 create table if not exists public.chamadas (
   id uuid primary key default gen_random_uuid(),
@@ -331,7 +345,7 @@ revoke all on function public.registar_auditoria() from public, anon, authentica
 do $$
 declare t text;
 begin
-  foreach t in array array['contas', 'categorias', 'entidades', 'subscricoes', 'importacoes', 'movimentos', 'regras', 'socios_movimentos', 'faturas', 'contratos', 'testers', 'marketing_custos', 'objetivos', 'chamadas', 'reuniao', 'proximos_passos'] loop
+  foreach t in array array['contas', 'categorias', 'entidades', 'subscricoes', 'importacoes', 'movimentos', 'regras', 'socios_movimentos', 'faturas', 'contratos', 'testers', 'marketing_custos', 'objetivos', 'chamadas', 'arranque_clientes', 'reuniao', 'proximos_passos'] loop
     execute format('alter table public.%I enable row level security', t);
     execute format('drop policy if exists socios_tudo on public.%I', t);
     execute format('create policy socios_tudo on public.%I for all to authenticated using (public.e_socio()) with check (public.e_socio())', t);

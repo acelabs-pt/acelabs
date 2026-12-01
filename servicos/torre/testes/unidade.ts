@@ -15,6 +15,7 @@ import { estadoDebito, saidoEsteMes } from "../lib/debitos";
 import { euroCsv, filtrarMovimentos, folhaCsv } from "../lib/filtros";
 import type { Categoria, Conta, Contrato, Fatura, Movimento, Socio, SocioMovimento, Subscricao } from "../lib/tipos";
 import { marcasDeEtapa } from "../lib/comercial";
+import { metasCompletas, passosFeitos, type Arranque } from "../lib/arranque";
 import { agruparAcessos, chaveAcesso, filtrarAcessos, lerAcesso, pareceSegredo, precisaAtencao, type Acesso } from "../lib/acessos";
 
 let n = 0;
@@ -578,6 +579,18 @@ export function correrUnidade() {
     assert.deepEqual(marcasDeEtapa({ ...vazio, contactado_em: "2026-11-01" }, "ganho", "2026-11-21"), { conversa_em: "2026-11-21", proposta_em: "2026-11-21", fechado_em: "2026-11-21" });
     assert.deepEqual(marcasDeEtapa({ ...vazio, contactado_em: "2026-11-01" }, "perdido", "2026-11-21"), { fechado_em: "2026-11-21" });
     assert.deepEqual(marcasDeEtapa({ ...vazio, fechado_em: "2026-11-02" }, "contactado", "2026-11-21"), { contactado_em: "2026-11-21", fechado_em: null });
+  });
+
+  teste("arranque: passos feitos e metas completas", () => {
+    const vazio: Arranque = { entidade_id: "x", minuta: false, compradores: false, proprietarios: false, angariacoes: false, meta_angariacoes: null, reunioes_por_angariacao: null, valor_medio_venda: null, visitas_por_transacao: null };
+    assert.equal(passosFeitos(null), 0);
+    assert.equal(passosFeitos(vazio), 0);
+    assert.equal(passosFeitos({ ...vazio, minuta: true, angariacoes: true }), 2);
+    // Metas só contam quando os quatro valores estão preenchidos (0 também é um valor).
+    assert.equal(metasCompletas({ ...vazio, meta_angariacoes: 10, reunioes_por_angariacao: 2, valor_medio_venda: 25000000 }), false);
+    const todas = { ...vazio, minuta: true, compradores: true, proprietarios: true, angariacoes: true, meta_angariacoes: 10, reunioes_por_angariacao: 2.5, valor_medio_venda: 25000000, visitas_por_transacao: 0 };
+    assert.equal(metasCompletas(todas), true);
+    assert.equal(passosFeitos(todas), 5);
   });
 
   console.log(`  ${n} testes passaram`);

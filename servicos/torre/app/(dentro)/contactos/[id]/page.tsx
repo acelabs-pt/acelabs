@@ -11,6 +11,8 @@ import { apagarContrato, apagarEntidade, criarContrato, guardarContrato, guardar
 import { Formulario } from "@/components/Formulario";
 import BotaoConfirmar from "@/components/BotaoConfirmar";
 import CamposContrato from "@/components/CamposContrato";
+import ArranqueCliente from "@/components/ArranqueCliente";
+import type { Arranque } from "@/lib/arranque";
 import { Cartao, Etiqueta, Numero, Titulo, Valor, campo, emMoeda, rotulo } from "@/components/ui";
 
 const ESTADO: Record<string, { texto: string; cor: "azul" | "verde" | "ambar" | "cinza" }> = {
@@ -33,6 +35,9 @@ export default async function Contacto({ params }: { params: { id: string } }) {
   const movimentos = t.movimentos.filter((m) => m.entidade_id === e.id).sort((a, b) => b.data.localeCompare(a.data));
   const conta = new Map(t.contas.map((c) => [c.id, c.nome]));
   const contratos = [...r.contratos].sort((a, b) => b.inicio.localeCompare(a.inicio));
+  // Arranque do cliente (se o SQL ainda não correu, a ficha avisa em vez de partir).
+  const { data: dadosArranque, error: erroArranque } = cliente ? await s.from("arranque_clientes").select("*").eq("entidade_id", e.id).maybeSingle() : { data: null, error: null };
+  const arranque = (dadosArranque ?? null) as Arranque | null;
 
   return (
     <>
@@ -47,6 +52,12 @@ export default async function Contacto({ params }: { params: { id: string } }) {
         {(fornecedor || r.pago > 0) && <Numero legenda={`Pago em ${hoje.slice(0, 4)}`} valor={r.pagoAno} nota={`${euros(r.pago)} no total`} />}
         <Numero legenda="Em aberto" valor={r.emAberto} nota={r.nEmAberto ? `${r.nEmAberto} ${r.nEmAberto === 1 ? "fatura" : "faturas"} sem pagamento no banco` : "Tudo pago"} sinal />
       </div>
+
+      {cliente && (erroArranque ? (
+        <p className="rounded-2xl bg-ambar-fundo px-4 py-3 text-sm text-ambar-texto">A tabela do arranque ainda não existe. Corre o ficheiro supabase/migration_arranque.sql no Supabase da Torre.</p>
+      ) : (
+        <ArranqueCliente entidadeId={e.id} a={arranque} />
+      ))}
 
       {cliente && (
         <Cartao titulo="Contratos">

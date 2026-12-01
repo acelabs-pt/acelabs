@@ -38,6 +38,14 @@ Foram retirados o funil, os canais, a calculadora "E se...", o simulador do plan
 `/comercial/leads/<id>` e o `npm run plano`. A página **Leads** (`/leads`) mantém-se, sem a ficha individual. As tabelas `leads`,
 `investimentos` e `plano_comercial` continuam na base de dados, com os dados (`supabase/migration_comercial.sql`); não se apagou nada lá.
 
+## Arranque do cliente (2026-12-01)
+
+Na ficha de cada cliente (`/contactos/<id>`) há o cartão **Arranque do cliente**, com o passo a passo a tratar depois de fechar um agente:
+1. minuta do contrato; 2. tabela de compradores; 3. tabela de proprietários; 4. tabela de angariações (cada um marca-se à mão);
+5. metas: angariações no ano, reuniões de angariação em média por angariação, valor médio de venda dos imóveis e visitas em média por
+transação (fica feito quando os quatro estão preenchidos). Na lista de clientes aparece "Arranque N de 5". Tabela `arranque_clientes`
+(`supabase/migration_arranque.sql`, aplicada a 2026-12-01).
+
 ## Acessos (2026-11-10)
 
 Registo de todos os serviços e contas da Ace Labs (GitHub, Vercel, Supabase, Resend, domínio, lojas de apps, IA...) e de

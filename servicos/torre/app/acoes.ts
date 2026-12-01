@@ -12,6 +12,7 @@ import { aplicarRegras, chaveDescricao, reembolsavelPorOmissao } from "@/lib/cal
 import { normalizar } from "@/lib/texto";
 import { TAMANHO_PIN, problemaDoPin, senhaDoPin } from "@/lib/pin";
 import { lerAcesso } from "@/lib/acessos";
+import { PASSOS_MANUAIS } from "@/lib/arranque";
 import { marcarFeedback } from "@/lib/feedback";
 import { criarAcesso as criarContaCockpit, novaPassword as novaPasswordConta, reenviarAcesso as reenviarLinkCockpit } from "@/lib/cockpitAcessos";
 import type { Conta, Movimento, Periodicidade, Regra } from "@/lib/tipos";
@@ -750,6 +751,53 @@ export async function apagarCustoMarketing(f: FormData) {
   const { s } = await exigirSocio();
   const { error } = await s.from("marketing_custos").delete().eq("id", txt(f, "id"));
   if (!error) atualizar();
+}
+
+// Arranque dos clientes -----------------------------------------------------------------------------------------------
+
+/** Marca ou desfaz um dos passos manuais (minuta, tabelas de compradores, proprietários e angariações). */
+export async function marcarPassoArranque(f: FormData) {
+  const { s } = await exigirSocio();
+  const passo = txt(f, "passo");
+  const id = txt(f, "entidade_id");
+  if (!id || !(PASSOS_MANUAIS as readonly string[]).includes(passo)) return;
+  const { error } = await s.from("arranque_clientes").upsert({ entidade_id: id, [passo]: txt(f, "valor") === "1", atualizado_em: new Date().toISOString() });
+  if (!error) atualizar();
+}
+
+/** Número escrito à mão (aceita vírgula); vazio = sem valor; null se não for um número válido. */
+function numeroOpc(f: FormData, k: string): number | null | undefined {
+  const t = txt(f, k).replace(",", ".");
+  if (!t) return null;
+  const n = Number(t);
+  return Number.isFinite(n) && n >= 0 ? n : undefined;
+}
+
+export async function guardarMetasArranque(_: Resposta, f: FormData): Promise<Resposta> {
+  const { s } = await exigirSocio();
+  const id = txt(f, "entidade_id");
+  if (!id) return { erro: "Falta o cliente." };
+  const angariacoes = numeroOpc(f, "meta_angariacoes");
+  const reunioes = numeroOpc(f, "reunioes_por_angariacao");
+  const visitas = numeroOpc(f, "visitas_por_transacao");
+  if (angariacoes === undefined || (angariacoes !== null && !Number.isInteger(angariacoes))) return { erro: "A meta de angariações tem de ser um número inteiro, 0 ou mais." };
+  if (reunioes === undefined) return { erro: "As reuniões por angariação têm de ser um número, 0 ou mais." };
+  if (visitas === undefined) return { erro: "As visitas por transação têm de ser um número, 0 ou mais." };
+  const valorTxt = txt(f, "valor_medio_venda");
+  const valor = valorTxt ? paraCentimos(valorTxt) : null;
+  if (valor !== null && valor < 0) return { erro: "O valor médio de venda não é válido." };
+  if (valorTxt && valor === null) return { erro: "O valor médio de venda não é válido." };
+  const { error } = await s.from("arranque_clientes").upsert({
+    entidade_id: id,
+    meta_angariacoes: angariacoes,
+    reunioes_por_angariacao: reunioes,
+    valor_medio_venda: valor,
+    visitas_por_transacao: visitas,
+    atualizado_em: new Date().toISOString(),
+  });
+  if (error) return erroDe(error)!;
+  atualizar();
+  return { ok: true, aviso: "Metas guardadas." };
 }
 
 // Objetivos mensais -------------------------------------------------------------------------------------------------

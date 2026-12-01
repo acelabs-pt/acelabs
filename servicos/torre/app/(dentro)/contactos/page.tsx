@@ -7,6 +7,7 @@ import { resumirEntidades } from "@/lib/entidades";
 import { criarEntidade, criarTester } from "../../acoes";
 import { ROTULO_TESTER, type Tester } from "@/lib/tipos";
 import { Formulario } from "@/components/Formulario";
+import { passosFeitos, TOTAL_PASSOS, type Arranque } from "@/lib/arranque";
 import { Cartao, Etiqueta, Numero, Segmentos, Titulo, Vazio, campo, rotulo } from "@/components/ui";
 
 type Ver = "clientes" | "testers";
@@ -27,6 +28,10 @@ export default async function Contactos({ searchParams }: { searchParams: { ver?
   const { data: dadosTesters, error: erroTesters } = await s.from("testers").select("*").order("fim").order("nome");
   const testers = (dadosTesters ?? []) as Tester[];
   const ativos = testers.filter((x) => x.estado === "convidado" || x.estado === "a_testar" || x.estado === "a_avaliar");
+
+  // Arranque de cada cliente (sem a tabela, não mostra nada).
+  const { data: dadosArranque, error: erroArranque } = await s.from("arranque_clientes").select("*");
+  const arranques = new Map(((dadosArranque ?? []) as Arranque[]).map((x) => [x.entidade_id, x]));
 
   const soma = (rs: typeof resumos, f: (r: (typeof resumos)[number]) => number) => rs.reduce((x, r) => x + f(r), 0);
 
@@ -179,6 +184,7 @@ export default async function Contactos({ searchParams }: { searchParams: { ver?
                             Cockpit: {c.estado === "ativo" ? "ativo" : c.estado === "proposta" ? "proposta" : c.estado === "pausado" ? "pausado" : "terminado"}
                           </Etiqueta>
                         ))}
+                        {!erroArranque && <Etiqueta cor={passosFeitos(arranques.get(r.entidade.id)) === TOTAL_PASSOS ? "verde" : "azul"}>Arranque {passosFeitos(arranques.get(r.entidade.id))} de {TOTAL_PASSOS}</Etiqueta>}
                         {r.mrr > 0 && <Etiqueta cor="verde">{euros(r.mrr)} por mês</Etiqueta>}
                         {r.contratos.length > 0 && r.mrr === 0 && cockpit.length === 0 && <Etiqueta cor="cinza">{r.contratos.length} {r.contratos.length === 1 ? "contrato" : "contratos"}</Etiqueta>}
                         {r.nEmAberto > 0 && <Etiqueta cor="ambar">{r.nEmAberto} {r.nEmAberto === 1 ? "fatura em aberto" : "faturas em aberto"}</Etiqueta>}
