@@ -224,7 +224,7 @@ create table if not exists public.chamadas (
   consultor text not null,                  -- com quem se falou (ou tentou falar)
   marca text,                               -- Remax, Century 21, ERA...
   contacto text,                            -- telemóvel ou email
-  atendeu boolean not null default false,
+  atendeu boolean,                          -- true atendeu, false não atendeu, vazio por ligar
   observacoes text,
   data date not null default (now() at time zone 'Europe/Lisbon')::date,
   criado_por uuid default auth.uid(),

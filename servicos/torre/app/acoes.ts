@@ -756,20 +756,44 @@ export async function apagarCustoMarketing(f: FormData) {
 
 const CHAVES_OBJETIVOS = ["criativos_meta", "chamadas", "reunioes", "clientes_fechados"] as const;
 
-export async function registarChamada(_: Resposta, f: FormData): Promise<Resposta> {
-  const { s } = await exigirSocio();
+/** Os campos de um contacto: "atendeu" vem de dois botões; sem nenhum escolhido fica por ligar (vazio). */
+function camposChamada(f: FormData) {
   const consultor = txt(f, "consultor");
-  if (!consultor) return { erro: "Diz qual é o consultor." };
-  const { error } = await s.from("chamadas").insert({
+  if (!consultor) return { erro: "Diz qual é o consultor." } as const;
+  const escolha = txt(f, "atendeu");
+  return {
     consultor,
     marca: opc(f, "marca"),
     contacto: opc(f, "contacto"),
-    atendeu: txt(f, "atendeu") === "sim",
+    atendeu: escolha === "sim" ? true : escolha === "nao" ? false : null,
     observacoes: opc(f, "observacoes"),
-  });
+  } as const;
+}
+
+export async function registarChamada(_: Resposta, f: FormData): Promise<Resposta> {
+  const { s } = await exigirSocio();
+  const c = camposChamada(f);
+  if ("erro" in c) return { erro: c.erro };
+  const { error } = await s.from("chamadas").insert(c);
   if (error) return erroDe(error)!;
   atualizar();
-  return { ok: true, aviso: "Chamada registada." };
+  return { ok: true, aviso: "Contacto guardado." };
+}
+
+export async function editarChamada(_: Resposta, f: FormData): Promise<Resposta> {
+  const { s } = await exigirSocio();
+  const c = camposChamada(f);
+  if ("erro" in c) return { erro: c.erro };
+  const { error } = await s.from("chamadas").update(c).eq("id", txt(f, "id"));
+  if (error) return erroDe(error)!;
+  atualizar();
+  return { ok: true, aviso: "Contacto atualizado." };
+}
+
+export async function apagarChamada(f: FormData) {
+  const { s } = await exigirSocio();
+  const { error } = await s.from("chamadas").delete().eq("id", txt(f, "id"));
+  if (!error) atualizar();
 }
 
 export async function guardarObjetivos(_: Resposta, f: FormData): Promise<Resposta> {

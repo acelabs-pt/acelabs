@@ -1,8 +1,9 @@
 import { exigirSocio } from "@/lib/sessao";
-import { guardarObjetivos, registarChamada } from "../../acoes";
+import { apagarChamada, editarChamada, guardarObjetivos, registarChamada } from "../../acoes";
 import { data as dataCurta, hojeLisboa } from "@/lib/texto";
 import { Formulario } from "@/components/Formulario";
-import { Cartao, Numero, Titulo, Vazio, campo, rotulo } from "@/components/ui";
+import BotaoConfirmar from "@/components/BotaoConfirmar";
+import { Cartao, Numero, Titulo, Vazio, botaoPrimario, campo, rotulo } from "@/components/ui";
 
 const CAMPOS = [
   { chave: "criativos_meta", texto: "Criativos a rodar por mês em Meta Ads" },
@@ -11,11 +12,49 @@ const CAMPOS = [
   { chave: "clientes_fechados", texto: "Clientes fechados por mês" },
 ] as const;
 
-type Chamada = { id: string; consultor: string; marca: string | null; contacto: string | null; atendeu: boolean; observacoes: string | null; data: string; criado_em: string };
+type Chamada = { id: string; consultor: string; marca: string | null; contacto: string | null; atendeu: boolean | null; observacoes: string | null; data: string; criado_em: string };
 
 const MARCAS = ["Remax", "Century 21", "ERA", "Keller Williams", "Zome", "Outra"];
 
 const pilula = "inline-flex min-h-[44px] cursor-pointer items-center rounded-full border border-linha bg-white px-5 text-base font-semibold text-tinta peer-checked:border-azul peer-checked:bg-azul peer-checked:text-white peer-focus-visible:ring-2 peer-focus-visible:ring-azul/30";
+
+/** Campos de um contacto (os mesmos ao adicionar e ao editar). Os dois botões começam desselecionados. */
+function CamposContacto({ c }: { c?: Chamada }) {
+  const id = c?.id ?? "novo";
+  return (
+    <div className="grid gap-4 sm:grid-cols-2 [&>*]:min-w-0">
+      <div>
+        <label htmlFor={`c-consultor-${id}`} className={rotulo}>Consultor</label>
+        <input id={`c-consultor-${id}`} name="consultor" required autoComplete="off" defaultValue={c?.consultor ?? ""} className={campo} />
+      </div>
+      <div>
+        <label htmlFor={`c-marca-${id}`} className={rotulo}>Marca</label>
+        <input id={`c-marca-${id}`} name="marca" list="c-marcas" autoComplete="off" defaultValue={c?.marca ?? ""} className={campo} />
+      </div>
+      <div>
+        <label htmlFor={`c-contacto-${id}`} className={rotulo}>Contacto (telemóvel ou email)</label>
+        <input id={`c-contacto-${id}`} name="contacto" autoComplete="off" defaultValue={c?.contacto ?? ""} className={campo} />
+      </div>
+      <fieldset>
+        <legend className={rotulo}>A chamada</legend>
+        <div className="flex flex-wrap gap-2">
+          <label>
+            <input type="radio" name="atendeu" value="sim" defaultChecked={c?.atendeu === true} className="peer sr-only" />
+            <span className={pilula}>Atendeu</span>
+          </label>
+          <label>
+            <input type="radio" name="atendeu" value="nao" defaultChecked={c?.atendeu === false} className="peer sr-only" />
+            <span className={pilula}>Não atendeu</span>
+          </label>
+        </div>
+      </fieldset>
+      <div className="sm:col-span-2">
+        <label htmlFor={`c-obs-${id}`} className={rotulo}>Observações</label>
+        <textarea id={`c-obs-${id}`} name="observacoes" rows={2} defaultValue={c?.observacoes ?? ""} className={campo} />
+      </div>
+    </div>
+  );
+}
 
 export default async function Objetivos() {
   const { s } = await exigirSocio();
@@ -31,7 +70,10 @@ export default async function Objetivos() {
     .gte("data", `${mes}-01`)
     .order("criado_em", { ascending: false });
   const chamadas = (dadosChamadas ?? []) as Chamada[];
-  const atenderam = chamadas.filter((c) => c.atendeu).length;
+  // Só conta como chamada feita o contacto marcado "Atendeu".
+  const atenderam = chamadas.filter((c) => c.atendeu === true).length;
+  const naoAtenderam = chamadas.filter((c) => c.atendeu === false).length;
+  const porLigar = chamadas.filter((c) => c.atendeu === null).length;
   const objetivoChamadas = v["chamadas"] ?? 0;
 
   return (
@@ -60,71 +102,65 @@ export default async function Objetivos() {
           </Cartao>
 
           <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-            <Numero legenda="Chamadas este mês" valor={erroChamadas ? "-" : `${chamadas.length}${objetivoChamadas ? ` de ${objetivoChamadas}` : ""}`} />
-            <Numero legenda="Atenderam" valor={erroChamadas ? "-" : String(atenderam)} nota={chamadas.length ? `${Math.round((atenderam / chamadas.length) * 100)}% das chamadas` : undefined} />
+            <Numero legenda="Chamadas este mês" valor={erroChamadas ? "-" : `${atenderam}${objetivoChamadas ? ` de ${objetivoChamadas}` : ""}`} nota="Só contam os que atenderam" />
+            <Numero legenda="Contactos adicionados" valor={erroChamadas ? "-" : String(chamadas.length)} nota={chamadas.length ? `${naoAtenderam} não atenderam, ${porLigar} por ligar` : undefined} />
           </div>
 
           {erroChamadas ? (
             <Vazio texto="A tabela das chamadas ainda não existe. Corre o ficheiro supabase/migration_chamadas.sql no Supabase da Torre." />
           ) : (
             <>
-              <Cartao titulo="Adicionar chamada">
-                <Formulario acao={registarChamada} botao="Adicionar">
-                  <div className="grid gap-4 sm:grid-cols-2 [&>*]:min-w-0">
-                    <div>
-                      <label htmlFor="c-consultor" className={rotulo}>Consultor</label>
-                      <input id="c-consultor" name="consultor" required autoComplete="off" className={campo} />
-                    </div>
-                    <div>
-                      <label htmlFor="c-marca" className={rotulo}>Marca</label>
-                      <input id="c-marca" name="marca" list="c-marcas" autoComplete="off" className={campo} />
-                      <datalist id="c-marcas">
-                        {MARCAS.map((m) => (
-                          <option key={m} value={m} />
-                        ))}
-                      </datalist>
-                    </div>
-                    <div>
-                      <label htmlFor="c-contacto" className={rotulo}>Contacto (telemóvel ou email)</label>
-                      <input id="c-contacto" name="contacto" autoComplete="off" className={campo} />
-                    </div>
-                    <fieldset>
-                      <legend className={rotulo}>A chamada</legend>
-                      <div className="flex flex-wrap gap-2">
-                        <label>
-                          <input type="radio" name="atendeu" value="sim" className="peer sr-only" />
-                          <span className={pilula}>Atendeu</span>
-                        </label>
-                        <label>
-                          <input type="radio" name="atendeu" value="nao" defaultChecked className="peer sr-only" />
-                          <span className={pilula}>Não atendeu</span>
-                        </label>
-                      </div>
-                    </fieldset>
-                    <div className="sm:col-span-2">
-                      <label htmlFor="c-obs" className={rotulo}>Observações</label>
-                      <textarea id="c-obs" name="observacoes" rows={2} className={campo} />
-                    </div>
-                  </div>
-                </Formulario>
-              </Cartao>
+              <datalist id="c-marcas">
+                {MARCAS.map((m) => (
+                  <option key={m} value={m} />
+                ))}
+              </datalist>
+              <details className="group">
+                <summary className={`${botaoPrimario} cursor-pointer list-none [&::-webkit-details-marker]:hidden`}>Adicionar contacto</summary>
+                <Cartao className="mt-3">
+                  <Formulario acao={registarChamada} botao="Adicionar">
+                    <CamposContacto />
+                  </Formulario>
+                </Cartao>
+              </details>
 
-              <Cartao titulo={`Chamadas deste mês (${chamadas.length})`}>
+              <Cartao titulo={`Contactos deste mês (${chamadas.length})`}>
                 {chamadas.length ? (
                   <ul className="divide-y divide-linha">
                     {chamadas.map((c) => (
-                      <li key={c.id} className="flex items-start justify-between gap-3 py-3">
-                        <div className="min-w-0">
-                          <p className="truncate text-base font-medium text-tinta">{c.consultor}</p>
-                          <p className="truncate text-sm text-secundario">{[c.marca, c.contacto, dataCurta(c.data)].filter(Boolean).join(" · ")}</p>
-                          {c.observacoes && <p className="mt-1 whitespace-pre-line text-sm text-tinta">{c.observacoes}</p>}
+                      <li key={c.id} className="py-3">
+                        <div className="flex items-start justify-between gap-3">
+                          <div className="min-w-0">
+                            <p className="truncate text-base font-medium text-tinta">{c.consultor}</p>
+                            <p className="truncate text-sm text-secundario">{[c.marca, c.contacto, dataCurta(c.data)].filter(Boolean).join(" · ")}</p>
+                            {c.observacoes && <p className="mt-1 whitespace-pre-line text-sm text-tinta">{c.observacoes}</p>}
+                          </div>
+                          <span
+                            className={`shrink-0 rounded-full px-3 py-1 text-sm font-semibold ${c.atendeu === true ? "bg-verde-suave text-tinta" : c.atendeu === false ? "bg-black/5 text-secundario" : "bg-ambar-fundo text-ambar-texto"}`}
+                          >
+                            {c.atendeu === true ? "Atendeu" : c.atendeu === false ? "Não atendeu" : "Por ligar"}
+                          </span>
                         </div>
-                        <span className={`shrink-0 rounded-full px-3 py-1 text-sm font-semibold ${c.atendeu ? "bg-verde-suave text-tinta" : "bg-black/5 text-secundario"}`}>{c.atendeu ? "Atendeu" : "Não atendeu"}</span>
+                        <div className="mt-1 flex items-center gap-1">
+                          <details className="w-full">
+                            <summary className="inline-flex min-h-[44px] cursor-pointer list-none items-center rounded-full px-4 text-sm font-semibold text-azul hover:bg-azul-suave [&::-webkit-details-marker]:hidden">Editar</summary>
+                            <div className="mt-2 rounded-2xl border border-linha p-4">
+                              <Formulario acao={editarChamada} botao="Guardar" limpar={false}>
+                                <input type="hidden" name="id" value={c.id} />
+                                <CamposContacto c={c} />
+                              </Formulario>
+                            </div>
+                          </details>
+                          <form action={apagarChamada} className="shrink-0">
+                            <input type="hidden" name="id" value={c.id} />
+                            <BotaoConfirmar texto="Apagar" pergunta="Apagar este contacto?" />
+                          </form>
+                        </div>
                       </li>
                     ))}
                   </ul>
                 ) : (
-                  <Vazio texto="Ainda não há chamadas este mês." />
+                  <Vazio texto="Ainda não há contactos este mês." />
                 )}
               </Cartao>
             </>
