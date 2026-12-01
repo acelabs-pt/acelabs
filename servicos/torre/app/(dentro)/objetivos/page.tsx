@@ -1,5 +1,5 @@
 import { exigirSocio } from "@/lib/sessao";
-import { apagarChamada, editarChamada, guardarObjetivos, registarChamada } from "../../acoes";
+import { apagarChamada, editarChamada, registarChamada } from "../../acoes";
 import { data as dataCurta, hojeLisboa } from "@/lib/texto";
 import { Formulario } from "@/components/Formulario";
 import BotaoConfirmar from "@/components/BotaoConfirmar";
@@ -88,18 +88,6 @@ export default async function Objetivos() {
               <Numero key={c.chave} legenda={c.texto} valor={String(v[c.chave] ?? 0)} />
             ))}
           </div>
-          <Cartao titulo="Definir objetivos">
-            <Formulario acao={guardarObjetivos} botao="Guardar objetivos" limpar={false}>
-              <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4 [&>*]:min-w-0">
-                {CAMPOS.map((c) => (
-                  <div key={c.chave}>
-                    <label htmlFor={`o-${c.chave}`} className={rotulo}>{c.texto}</label>
-                    <input id={`o-${c.chave}`} name={c.chave} type="number" min={0} step={1} inputMode="numeric" defaultValue={v[c.chave] ?? 0} className={`${campo} numero`} />
-                  </div>
-                ))}
-              </div>
-            </Formulario>
-          </Cartao>
 
           <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
             <Numero legenda="Chamadas este mês" valor={erroChamadas ? "-" : `${atenderam}${objetivoChamadas ? ` de ${objetivoChamadas}` : ""}`} nota="Só contam os que atenderam" />
