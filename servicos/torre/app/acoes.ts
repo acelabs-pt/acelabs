@@ -756,6 +756,22 @@ export async function apagarCustoMarketing(f: FormData) {
 
 const CHAVES_OBJETIVOS = ["criativos_meta", "chamadas", "reunioes", "clientes_fechados"] as const;
 
+export async function registarChamada(_: Resposta, f: FormData): Promise<Resposta> {
+  const { s } = await exigirSocio();
+  const consultor = txt(f, "consultor");
+  if (!consultor) return { erro: "Diz qual é o consultor." };
+  const { error } = await s.from("chamadas").insert({
+    consultor,
+    marca: opc(f, "marca"),
+    contacto: opc(f, "contacto"),
+    atendeu: txt(f, "atendeu") === "sim",
+    observacoes: opc(f, "observacoes"),
+  });
+  if (error) return erroDe(error)!;
+  atualizar();
+  return { ok: true, aviso: "Chamada registada." };
+}
+
 export async function guardarObjetivos(_: Resposta, f: FormData): Promise<Resposta> {
   const { s } = await exigirSocio();
   const linhas = [];
