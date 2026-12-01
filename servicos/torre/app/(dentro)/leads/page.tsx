@@ -114,19 +114,33 @@ export default async function Leads({ searchParams }: { searchParams: { novo?: s
       </div>
 
       <Cartao titulo="Funil">
-        <ol className="space-y-3">
+        {/* Funil horizontal: as etapas da esquerda para a direita, e a altura de cada uma acompanha o número de leads. */}
+        <svg viewBox="0 0 300 100" preserveAspectRatio="none" className="h-32 w-full sm:h-40" role="img" aria-label={`Funil: ${ETAPAS.map((e, i) => `${e.texto} ${niveis[i]}`).join(", ")}`}>
+          {ETAPAS.map((e, i) => {
+            const altura = (n: number) => (niveis[0] ? Math.max(niveis[n] ? 6 : 2, (niveis[n] / niveis[0]) * 100) : 2);
+            const hl = altura(i);
+            const hr = i < ETAPAS.length - 1 ? altura(i + 1) : hl;
+            const x0 = i * 100;
+            const x1 = x0 + 100;
+            return (
+              <polygon
+                key={e.chave}
+                points={`${x0},${50 - hl / 2} ${x1},${50 - hr / 2} ${x1},${50 + hr / 2} ${x0},${50 + hl / 2}`}
+                className="fill-azul"
+                fillOpacity={1 - i * 0.25}
+                stroke="#fff"
+                strokeWidth={2}
+                vectorEffect="non-scaling-stroke"
+              />
+            );
+          })}
+        </svg>
+        <ol className="mt-3 grid grid-cols-3 gap-2 text-center">
           {ETAPAS.map((e, i) => (
             <li key={e.chave}>
-              <div className="mb-1 flex items-baseline justify-between gap-3 text-base">
-                <span className="font-medium text-tinta">{e.texto}</span>
-                <span className="text-secundario">
-                  <span className="numero font-semibold text-tinta">{niveis[i]}</span>
-                  {i > 0 && <span className="ml-2 text-sm">({pct(niveis[i], niveis[i - 1])} da etapa anterior)</span>}
-                </span>
-              </div>
-              <div className="h-8 overflow-hidden rounded-xl bg-black/5">
-                <div className="h-full rounded-xl bg-azul" style={{ width: `${niveis[0] ? Math.max(niveis[i] ? 3 : 0, (niveis[i] / niveis[0]) * 100) : 0}%` }} />
-              </div>
+              <p className="text-sm font-medium text-tinta sm:text-base">{e.texto}</p>
+              <p className="numero text-2xl font-bold text-tinta">{niveis[i]}</p>
+              {i > 0 && <p className="text-xs text-secundario sm:text-sm">{pct(niveis[i], niveis[i - 1])} da etapa anterior</p>}
             </li>
           ))}
         </ol>
