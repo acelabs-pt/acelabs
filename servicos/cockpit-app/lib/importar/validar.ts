@@ -400,8 +400,8 @@ export function validar(e: Entidade, linhas: string[][], mapa: Mapeamento, exist
       if (!out.zonas.length) avisos.push("Sem zona: não gera alertas de imóveis");
     } else if (e === "proprietarios") {
       const estRaw = get("estado");
-      const estado = estRaw ? lerEstado(estRaw, ESTADOS_P) : "fsbo";
-      if (!estado) avisos.push(`Fase "${estRaw}" não reconhecida, entra como ${ESTADOS_P.find((x) => x.id === "fsbo")?.label ?? "a primeira fase"}`);
+      const estado = estRaw ? lerEstado(estRaw, ESTADOS_P) : "reuniao_marcada";
+      if (!estado) avisos.push(`Fase "${estRaw}" não reconhecida, entra como ${ESTADOS_P.find((x) => x.id === "reuniao_marcada")?.label ?? "a primeira fase"}`);
       const link = get("link_imovel");
       if (link && !/^https?:\/\//i.test(link)) avisos.push("O link não começa por http, guardado como está");
       out.dados = {
@@ -410,7 +410,7 @@ export function validar(e: Entidade, linhas: string[][], mapa: Mapeamento, exist
         tipo_imovel: tipo,
         tipologia,
         valor: numero("valor", "Preço"),
-        estado: (estado ?? "fsbo") as EstadoProprietario,
+        estado: (estado ?? "reuniao_marcada") as EstadoProprietario,
         distrito: out.zonas[0]?.distrito ?? null,
         concelho: out.zonas[0]?.concelho || null,
         freguesia: out.zonas[0]?.freguesia || null,

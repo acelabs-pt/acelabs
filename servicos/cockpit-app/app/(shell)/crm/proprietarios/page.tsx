@@ -48,7 +48,7 @@ export default function ListaProprietarios() {
   useEffect(() => {
     ultimosContactos().then(setUltimos);
   }, []);
-  // Fase vinda de um toque no Dashboard (?fase=fsbo)
+  // Fase vinda de um toque no Dashboard (?fase=follow_up)
   const [fase, setFase] = useState("");
   useEffect(() => {
     setFase(new URLSearchParams(window.location.search).get("fase") ?? "");

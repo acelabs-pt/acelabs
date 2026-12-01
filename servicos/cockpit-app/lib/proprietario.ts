@@ -1,25 +1,19 @@
 import { sbBrowser } from "@/lib/supabase-browser";
 
 export type EstadoProprietario =
-  | "fsbo"
   | "reuniao_marcada"
   | "reuniao_angariacao"
   | "dossier_enviado"
-  | "imovel_vendido_enviado"
-  | "follow_up_1"
-  | "follow_up_2"
+  | "follow_up"
   | "angariado"
   | "perdido";
 
 // Funil do desenho. "perdido" fica fora do funil.
 export const FUNIL_PROP: { id: EstadoProprietario; label: string }[] = [
-  { id: "fsbo", label: "FSBO" },
   { id: "reuniao_marcada", label: "Marcação de reunião" },
   { id: "reuniao_angariacao", label: "Reunião de angariação" },
-  { id: "dossier_enviado", label: "Dossier + Instagram" },
-  { id: "imovel_vendido_enviado", label: "Imóvel vendido" },
-  { id: "follow_up_1", label: "Chamada follow up 1" },
-  { id: "follow_up_2", label: "Chamada follow up 2" },
+  { id: "dossier_enviado", label: "Envio de dossiê digital" },
+  { id: "follow_up", label: "Em processo de follow-up" },
   { id: "angariado", label: "Angariado" },
 ];
 
@@ -143,9 +137,7 @@ export async function agendarFollowUps(
 const TAREFAS_POR_ESTADO: Partial<Record<EstadoProprietario, string[]>> = {
   reuniao_angariacao: ["reuniao"],
   dossier_enviado: ["dossier"],
-  imovel_vendido_enviado: ["vendido"],
-  follow_up_1: ["fu1"],
-  follow_up_2: ["fu2"],
+  follow_up: ["vendido"],
 };
 
 // Quando o proprietário fica angariado, o plano de follow-up deixa de fazer sentido: as automações que ainda estão por fazer
@@ -183,9 +175,9 @@ export async function concluirTarefasDaFase(propId: string, estado: EstadoPropri
 export const ESTADO_POR_TAREFA: Record<string, EstadoProprietario> = {
   reuniao: "reuniao_angariacao",
   dossier: "dossier_enviado",
-  vendido: "imovel_vendido_enviado",
-  fu1: "follow_up_1",
-  fu2: "follow_up_2",
+  vendido: "follow_up",
+  fu1: "follow_up",
+  fu2: "follow_up",
   angariar: "angariado",
 };
 

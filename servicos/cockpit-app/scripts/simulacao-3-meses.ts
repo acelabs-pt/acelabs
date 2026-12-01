@@ -144,13 +144,13 @@ type ProprietarioDemo = {
 };
 
 const PROPRIETARIOS: ProprietarioDemo[] = [
-  { nome: "Manuel Oliveira", canal: "Placa", estado: "fsbo", desde: -3, tipo: "Apartamento", tipologia: "T2", valor: 215000, zona: ["Braga", "Guimarães", "Creixomil"], notas: "Anúncio próprio no OLX há 2 meses. Aberto a conversar." },
-  { nome: "Fernanda Costa", canal: "Idealista", estado: "fsbo", desde: -8, tipo: "Moradia", tipologia: "T4", valor: 395000, zona: ["Braga", "Braga", "Esporões"] },
-  { nome: "Cláudia Mota", canal: "Meta", estado: "fsbo", desde: -14, tipo: null, tipologia: null, valor: null, zona: ["Braga", "Barcelos", null], notas: "Sem tipologia nem valor de propósito, para testar os vazios." },
+  { nome: "Manuel Oliveira", canal: "Placa", estado: "reuniao_marcada", desde: -3, tipo: "Apartamento", tipologia: "T2", valor: 215000, zona: ["Braga", "Guimarães", "Creixomil"], notas: "Anúncio próprio no OLX há 2 meses. Aberto a conversar." },
+  { nome: "Fernanda Costa", canal: "Idealista", estado: "reuniao_marcada", desde: -8, tipo: "Moradia", tipologia: "T4", valor: 395000, zona: ["Braga", "Braga", "Esporões"] },
+  { nome: "Cláudia Mota", canal: "Meta", estado: "reuniao_marcada", desde: -14, tipo: null, tipologia: null, valor: null, zona: ["Braga", "Barcelos", null], notas: "Sem tipologia nem valor de propósito, para testar os vazios." },
   { nome: "Alberto Ramos", canal: "Referência", estado: "reuniao_marcada", desde: -2, tipo: "Apartamento", tipologia: "T3", valor: 275000, zona: ["Braga", "Guimarães", "Azurém"], reuniao: 1 },
   { nome: "Joaquim Pereira", canal: "Placa", estado: "reuniao_angariacao", desde: -1, tipo: "Moradia", tipologia: "T3", valor: 340000, zona: ["Braga", "Braga", "Adaúfe"], reuniao: -1 },
   { nome: "Lurdes Martins", canal: "Idealista", estado: "dossier_enviado", desde: -4, tipo: "Apartamento", tipologia: "T3", valor: 305000, zona: ["Porto", "Matosinhos", "Leça da Palmeira"], reuniao: -6 },
-  { nome: "Isabel Meireles", canal: "Site da imobiliária", estado: "follow_up_1", desde: -17, criado: -30, tipo: "Apartamento", tipologia: "T2", valor: 225000, zona: ["Braga", "Braga", "Gualtar"], reuniao: -17 },
+  { nome: "Isabel Meireles", canal: "Site da imobiliária", estado: "follow_up", desde: -17, criado: -30, tipo: "Apartamento", tipologia: "T2", valor: 225000, zona: ["Braga", "Braga", "Gualtar"], reuniao: -17 },
   { nome: "Armindo Costa", canal: "Meta", estado: "perdido", desde: -60, criado: -85, tipo: "Moradia", tipologia: "T4", valor: 480000, zona: ["Braga", "Guimarães", "Caldelas"], notas: "Preferiu outra agência (comissão mais baixa)." },
   { nome: "Carlos Vieira", canal: "Placa", estado: "angariado", desde: -12, tipo: "Apartamento", tipologia: "T3", valor: 285000, zona: ["Braga", "Guimarães", "Azurém"], ang: "a1" },
   { nome: "Teresa Mendes", canal: "Meta", estado: "angariado", desde: -47, tipo: "Moradia", tipologia: "T4", valor: 410000, zona: ["Braga", "Vila Nova de Famalicão", "Brufe"], ang: "a2" },

@@ -114,9 +114,8 @@ create table proprietarios (
   tipologia text,
   valor numeric(12,2),
 
-  estado text not null default 'fsbo' check (estado in (
-    'fsbo', 'reuniao_marcada', 'reuniao_angariacao', 'dossier_enviado',
-    'imovel_vendido_enviado', 'follow_up_1', 'follow_up_2', 'angariado', 'perdido'
+  estado text not null default 'reuniao_marcada' check (estado in (
+    'reuniao_marcada', 'reuniao_angariacao', 'dossier_enviado', 'follow_up', 'angariado', 'perdido'
   )),
   estado_desde timestamptz not null default now(),
   reuniao_em timestamptz,    -- base de todos os follow-ups automáticos (2h, 2d, 7d, 14d, 22d, 30d)

@@ -170,8 +170,8 @@ type ProprietarioDemo = {
 };
 
 const PROPRIETARIOS: ProprietarioDemo[] = [
-  { nome: "Manuel Oliveira", canal: "Placa", estado: "fsbo", desde: -3, tipo: "Apartamento", tipologia: "T2", valor: 215000, zona: ["Braga", "Guimarães", "Creixomil"], notas: "Anúncio próprio no OLX há 2 meses. Aberto a conversar." },
-  { nome: "Fernanda Costa", canal: "Idealista", estado: "fsbo", desde: -8, tipo: "Moradia", tipologia: "T4", valor: 395000, zona: ["Braga", "Braga", "Esporões"] },
+  { nome: "Manuel Oliveira", canal: "Placa", estado: "reuniao_marcada", desde: -3, tipo: "Apartamento", tipologia: "T2", valor: 215000, zona: ["Braga", "Guimarães", "Creixomil"], notas: "Anúncio próprio no OLX há 2 meses. Aberto a conversar." },
+  { nome: "Fernanda Costa", canal: "Idealista", estado: "reuniao_marcada", desde: -8, tipo: "Moradia", tipologia: "T4", valor: 395000, zona: ["Braga", "Braga", "Esporões"] },
   { nome: "Alberto Ramos", canal: "Referência", estado: "reuniao_marcada", desde: -2, tipo: "Apartamento", tipologia: "T3", valor: 275000, zona: ["Braga", "Guimarães", "Azurém"], reuniao: 1 },
   { nome: "Lurdes Martins", canal: "Idealista", estado: "dossier_enviado", desde: -4, tipo: "Apartamento", tipologia: "T3", valor: 305000, zona: ["Porto", "Matosinhos", "Leça da Palmeira"], reuniao: -6 },
   { nome: "Carlos Vieira", canal: "Placa", estado: "angariado", desde: -12, tipo: "Apartamento", tipologia: "T3", valor: 285000, zona: ["Braga", "Guimarães", "Azurém"], angariacao: { titulo: "Apartamento T3 em Azurém, Guimarães", inicioHa: 12, regime: "exclusivo" } },

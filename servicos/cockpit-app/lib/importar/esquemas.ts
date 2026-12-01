@@ -61,7 +61,7 @@ export const ESQUEMAS: Record<Entidade, { titulo: string; singular: string; colu
       { chave: "tipologia", rotulo: "Tipologia", apelidos: ["tipologia", "quartos"], exemplo: "T3" },
       { chave: "valor", rotulo: "Preço pedido (EUR)", apelidos: ["valor", "preco", "preco pedido", "pedido", "valor pedido", "preco de venda", "valor de venda", "pvp"], exemplo: "320000" },
       { chave: "link_imovel", rotulo: "Link do anúncio", apelidos: ["link", "anuncio", "url", "link imovel", "link do anuncio"], exemplo: "https://www.idealista.pt/imovel/123" },
-      { chave: "estado", rotulo: "Fase do funil", apelidos: ["estado", "fase", "funil", "etapa"], exemplo: "FSBO", ajuda: FUNIL_PROP.map((f) => f.label).join(", ") + ". Em branco = FSBO" },
+      { chave: "estado", rotulo: "Fase do funil", apelidos: ["estado", "fase", "funil", "etapa"], exemplo: "Marcação de reunião", ajuda: FUNIL_PROP.map((f) => f.label).join(", ") + ". Em branco = Marcação de reunião" },
     ],
   },
   angariacoes: {
