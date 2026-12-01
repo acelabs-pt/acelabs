@@ -82,11 +82,12 @@ export default async function Leads({ searchParams }: { searchParams: { novo?: s
         </section>
       )}
 
-      <div className="grid gap-4 lg:grid-cols-2 xl:grid-cols-4">
+      {/* Colunas lado a lado (da esquerda para a direita); em ecrãs estreitos desliza-se na horizontal. */}
+      <div className="flex items-start gap-4 overflow-x-auto pb-2">
         {ETAPAS.map((e) => {
           const doEstagio = leads.filter((l) => e.estados.includes(l.estado));
           return (
-            <Cartao key={e.chave} titulo={`${e.texto} (${doEstagio.length})`}>
+            <Cartao key={e.chave} titulo={`${e.texto} (${doEstagio.length})`} className="min-w-[260px] flex-1 shrink-0">
               {doEstagio.length ? (
                 <ul className="divide-y divide-linha">
                   {doEstagio.map((l) => (
