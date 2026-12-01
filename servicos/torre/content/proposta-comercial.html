@@ -1,0 +1,1293 @@
+<!doctype html>
+<html lang="pt-PT">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cockpit - Apresentação comercial</title>
+<style>
+:root{
+  --bg:#ffffff; --bg2:#f5f5f7; --bege:#EDEBE5; --ink:#1d1d1f; --ink2:#6e6e73;
+  --azul:#0071e3; --azul-esc:#0059b3; --noite:#0a1620; --verde:#1fae5a;
+  --ambar:#ff9f0a; --ambar-bg:#fff4e5; --ambar-tx:#9a5b00; --linha:rgba(0,0,0,.09);
+  --font:-apple-system,BlinkMacSystemFont,'SF Pro Display','SF Pro Text','Inter','Segoe UI',Roboto,sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-snap-type:y mandatory;scroll-behavior:smooth;background:var(--bg2)}
+body{font-family:var(--font);color:var(--ink);-webkit-font-smoothing:antialiased;line-height:1.45}
+.slide{min-height:100vh;min-height:100dvh;scroll-snap-align:start;display:flex;flex-direction:column;justify-content:center;
+  padding:clamp(28px,5vw,72px) clamp(20px,7vw,120px);position:relative;background:var(--bg)}
+.slide.alt{background:var(--bg2)}
+.slide.noite{background:var(--noite);color:#fff}
+.inner{max-width:1120px;width:100%;margin:0 auto}
+.num{position:absolute;top:26px;right:clamp(20px,4vw,48px);font-size:13px;color:var(--ink2);font-weight:500}
+.noite .num{color:rgba(255,255,255,.5)}
+.tag{display:inline-block;font-size:14px;font-weight:600;color:var(--azul);margin-bottom:14px}
+.noite .tag{color:#6cb4ff}
+h1{font-size:clamp(40px,7vw,84px);line-height:1.05;letter-spacing:-.03em;font-weight:700}
+h2{font-size:clamp(28px,4vw,48px);line-height:1.1;letter-spacing:-.025em;font-weight:700;max-width:20em}
+h3{font-size:clamp(17px,1.8vw,21px);letter-spacing:-.01em;font-weight:650;margin-bottom:6px}
+p.lead{font-size:clamp(17px,1.8vw,22px);color:var(--ink2);max-width:34em;margin-top:16px}
+.noite p.lead{color:rgba(255,255,255,.72)}
+.azul{color:var(--azul)} .noite .azul{color:#6cb4ff}
+.grid{display:grid;gap:18px;margin-top:36px}
+.g3{grid-template-columns:repeat(3,1fr)}
+.g4{grid-template-columns:repeat(4,1fr)}
+.card{background:#fff;border-radius:20px;padding:24px;box-shadow:0 1px 2px rgba(0,0,0,.04),0 8px 28px rgba(0,0,0,.05)}
+.card p{color:var(--ink2);font-size:16px}
+.noite .card{background:rgba(255,255,255,.07);box-shadow:none}
+.noite .card p{color:rgba(255,255,255,.7)}
+.btn{display:inline-block;background:var(--azul);color:#fff;font-weight:600;font-size:19px;padding:15px 30px;border-radius:999px;margin-top:32px;text-decoration:none}
+.nota{font-size:13px;color:var(--ink2);margin-top:20px}
+.noite .nota{color:rgba(255,255,255,.5)}
+
+/* ----- ilustrações da app (dados fictícios) ----- */
+.duo{display:grid;grid-template-columns:.8fr 1.2fr;gap:clamp(24px,4vw,56px);align-items:center}
+.duo.inv{grid-template-columns:1.2fr .8fr}
+.ui{background:#f5f5f7;border-radius:20px;padding:16px;font-size:13px;color:var(--ink);box-shadow:0 20px 50px rgba(0,0,0,.10);border:1px solid var(--linha)}
+.alt .ui{background:#fff}
+.ui h4{font-size:13px;font-weight:650;margin-bottom:10px}
+.cx{background:#fff;border-radius:14px;padding:12px 14px;margin-bottom:10px}
+.alt .cx{background:#f5f5f7}
+.cx:last-child{margin-bottom:0}
+.lin{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px solid var(--linha)}
+.lin:last-child{border-bottom:0}
+.lin b{font-weight:600;display:block}
+.lin small{color:var(--ink2);font-size:11.5px}
+.pill{font-size:11px;font-weight:600;padding:3px 9px;border-radius:999px;white-space:nowrap}
+.p-am{background:var(--ambar-bg);color:var(--ambar-tx)}
+.p-az{background:#e6f1fd;color:var(--azul-esc)}
+.p-vd{background:#e5f6ec;color:#12713a}
+.p-cz{background:#eee;color:#555}
+.funil{display:flex;flex-direction:column;gap:6px}
+.funil span{display:flex;justify-content:space-between;background:#fff;border-radius:10px;padding:7px 11px;font-size:12.5px;color:var(--ink2)}
+.alt .funil span{background:#f5f5f7}
+.funil span.on{background:var(--azul);color:#fff;font-weight:600}
+.funil span.feito{color:var(--ink);}
+.barra{height:7px;border-radius:99px;background:#e5e5ea;overflow:hidden;margin-top:5px}
+.barra i{display:block;height:100%;background:var(--azul);border-radius:99px}
+.barra i.v{background:var(--verde)}
+.met{display:flex;justify-content:space-between;font-size:12px}
+.met+.barra{margin-bottom:12px}
+.fict{font-size:12px;color:var(--ink2);margin-top:12px}
+
+/* linha do tempo */
+.tl{display:grid;grid-template-columns:repeat(7,1fr);gap:0;margin-top:40px;position:relative}
+.tl::before{content:"";position:absolute;left:7%;right:7%;top:14px;height:2px;background:#d2d2d7}
+.tl div{text-align:center;position:relative;padding:0 6px}
+.tl div::before{content:"";display:block;width:12px;height:12px;border-radius:50%;background:var(--azul);margin:9px auto 14px;position:relative;box-shadow:0 0 0 5px var(--bg2)}
+.tl b{display:block;font-size:13px;color:var(--azul-esc);margin-bottom:4px}
+.tl span{font-size:13.5px;line-height:1.3;display:block}
+
+/* grelha do plano (igual à app) */
+.plano{position:relative}
+.gr{overflow-x:auto;min-width:0}
+.gr table{border-collapse:separate;border-spacing:2px 3px;font-size:10px;width:100%}
+.gr th{font-weight:500;color:var(--ink2);text-align:center;padding:0}
+.gr th.ph{background:var(--ambar-bg);color:var(--ambar-tx);border-radius:7px;font-weight:600;padding:3px 0}
+.gr th.d3{background:rgba(0,0,0,.05);border-radius:7px;padding:3px 0}
+.gr th.b{height:16px;border-radius:5px;font-size:9.5px}
+.gr th.b.hj{background:var(--azul);color:#fff}
+.gr td.n{white-space:nowrap;padding-right:8px;color:var(--ink);font-size:10.5px;font-weight:650}
+.gr td.c{width:5%;height:25px;border-radius:7px;padding:0;text-align:center;vertical-align:middle}
+.gr td.v{background:transparent}
+.gr td.p{background:rgba(31,174,90,.10)}
+.gr td.p::after{content:"";display:inline-block;width:9px;height:9px;border-radius:50%;border:1px solid rgba(31,174,90,.6);background:#fff;vertical-align:middle}
+.gr td.f{background:var(--verde);color:#fff}
+.gr td.fl{background:#fdecec}
+.gr td.fl.f{background:var(--verde)}
+.gr td.a{background:var(--ambar-bg);box-shadow:inset 0 0 0 1px var(--ambar)}
+.gr td svg{width:12px;height:12px;vertical-align:middle}
+.gr td.alvo{box-shadow:0 0 0 2px var(--azul);transition:background .3s}
+.bd{width:12px;height:12px;vertical-align:-2px;margin-right:5px}
+.leg{display:flex;gap:16px;flex-wrap:wrap;font-size:11.5px;color:var(--ink2);margin-top:10px}
+.leg i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+.folha{position:absolute;z-index:3;left:50%;top:50%;width:min(340px,90%);margin:-110px 0 0 -170px;background:#fff;border-radius:22px;padding:16px;box-shadow:0 0 0 100vmax rgba(10,22,32,.0),0 24px 60px rgba(0,0,0,.28);opacity:0;transform:translateY(14px) scale(.97);transition:opacity .45s,transform .45s;font-size:13px}
+.plano.s-sheet .folha{opacity:1;transform:none}
+.fh b{display:block;font-size:16px;letter-spacing:-.01em}
+.fh small{display:block;color:var(--ink2);font-size:11.5px}
+.fa{display:flex;gap:10px;align-items:flex-start;background:#f5f5f7;border-radius:12px;padding:10px 12px;margin-top:10px;transition:background .4s}
+.fa b{display:block;font-size:13.5px}.fa small{display:block;color:var(--ink2);font-size:11px}
+.ck{flex:none;width:20px;height:20px;border-radius:50%;border:2px solid #c7c7cc;margin-top:1px;position:relative;transition:all .3s}
+.fa.ok{background:#e5f6ec}
+.fa.ok .ck{background:var(--verde);border-color:var(--verde)}
+.fa.ok .ck::after{content:"";position:absolute;left:5px;top:1px;width:5px;height:10px;border:solid #fff;border-width:0 2.5px 2.5px 0;transform:rotate(45deg)}
+.fb{margin-top:12px;text-align:center;font-weight:600;font-size:14px;padding:11px;border-radius:12px;background:var(--verde);color:#fff;transition:background .3s}
+.fb.ok{background:#e5f6ec;color:#12713a}
+.avrel{position:absolute;z-index:5;left:50%;bottom:14px;transform:translate(-50%,12px);background:var(--noite);color:#fff;font-size:14px;padding:11px 18px;border-radius:999px;box-shadow:0 12px 30px rgba(0,0,0,.28);opacity:0;transition:opacity .45s,transform .45s;white-space:nowrap}
+.avrel b{color:#6cb4ff}
+.avrel.on{opacity:1;transform:translate(-50%,0)}
+@media(max-width:900px){.avrel{display:none}}
+@media print{.avrel{display:none}}
+.cur{position:absolute;left:0;top:0;pointer-events:none;z-index:4;opacity:0;transition:transform 1s cubic-bezier(.4,0,.2,1),opacity .4s;filter:drop-shadow(0 2px 3px rgba(0,0,0,.3))}
+.cur.on{opacity:1}
+.cur.clique{animation:clique .35s}
+@keyframes clique{50%{scale:.8}}
+@media(max-width:900px){.cur{display:none}.folha{position:static;margin:14px 0 0;width:auto;opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){.cur{display:none}.folha{position:static;margin:14px 0 0;width:auto;opacity:1;transform:none}}
+@media print{.cur{display:none}.folha{position:static;margin:14px 0 0;width:auto;opacity:1;transform:none}}
+/* folha A4 */
+.a4{background:#fff;width:min(360px,100%);aspect-ratio:210/297;margin:0 auto;border-radius:6px;padding:26px 24px;box-shadow:0 24px 60px rgba(0,0,0,.18);font-size:10.5px;overflow:hidden}
+.a4 .k{font-size:9px;color:var(--azul);font-weight:600}
+.a4 h5{font-size:17px;line-height:1.15;margin:4px 0 4px;font-weight:650}
+.a4 .m{color:var(--ink2);font-size:9.5px;padding-bottom:10px;border-bottom:1px solid var(--linha)}
+.a4 p{line-height:1.5;margin:10px 0}
+.a4 h6{font-size:12px;font-weight:650;margin-top:12px;padding-top:10px;border-top:1px solid var(--linha)}
+.a4 h6 small{color:var(--ink2);font-weight:400;margin-left:5px}
+.a4 li{list-style:none;border-left:2px solid var(--azul);padding-left:8px;margin-top:8px}
+.a4 li b{display:block;font-weight:600}
+.a4 li small{color:var(--ink2);font-size:9px}
+
+.per{display:flex;gap:6px;margin-bottom:10px}
+.per span{flex:1;text-align:center;background:#f5f5f7;border-radius:10px;padding:6px 0;font-size:12px;color:var(--ink2);font-weight:500}
+.per span.on{color:var(--azul);box-shadow:0 0 0 2px var(--azul);font-weight:600}
+.dp{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px}
+.dp.tres{grid-template-columns:repeat(3,1fr);margin-bottom:0}
+.gd{background:#f5f5f7;border-radius:12px;padding:10px 12px}
+.gd>b{display:block;font-size:24px;letter-spacing:-.02em;margin:2px 0}
+.gd small{color:var(--ink2);font-size:11.5px;display:block}
+.gd.p{padding:9px 12px}
+.amb{background:var(--ambar-bg);color:var(--ambar-tx);border-radius:9px;padding:7px 10px;font-size:12.5px;margin-top:8px}
+.flow{display:grid;grid-template-columns:minmax(230px,290px) 1fr;gap:0;align-items:center;margin-top:26px}
+.tel{text-align:center}
+.iph{width:240px;margin:0 auto;background:#fff;color:var(--ink);border-radius:40px;border:8px solid #2a2f35;padding:30px 12px 14px;position:relative;box-shadow:0 0 0 1px rgba(255,255,255,.12),0 0 70px rgba(0,113,227,.35)}
+.iph{text-align:left}.ilha{position:absolute;top:9px;left:50%;transform:translateX(-50%);width:68px;height:19px;border-radius:99px;background:#111}
+.ec-t{font-weight:700;font-size:16px;letter-spacing:-.02em;margin:0 2px 8px}
+.cp{background:#f5f5f7;border-radius:10px;padding:5px 9px;margin-bottom:5px}
+.cp small{display:block;color:var(--ink2);font-size:9px}
+.cp b{font-size:11.5px;font-weight:600}
+.cp2{display:grid;grid-template-columns:1fr 1fr;gap:5px}
+.gb{background:var(--azul);color:#fff;text-align:center;font-weight:600;font-size:12px;padding:9px;border-radius:12px;margin-top:8px;animation:pulsa 2.4s ease-in-out infinite}
+@keyframes pulsa{0%,100%{box-shadow:0 0 0 0 rgba(0,113,227,.55)}50%{box-shadow:0 0 0 9px rgba(0,113,227,0)}}
+.noite .fict{color:rgba(255,255,255,.5);text-align:center}
+.saida{position:relative;padding-left:64px;display:grid;gap:10px}
+.saida::before{content:"";position:absolute;left:0;top:50%;width:34px;height:2px;background:linear-gradient(90deg,transparent,#6cb4ff);transform:scaleX(0);transform-origin:left;transition:transform .6s ease}
+.saida::after{content:"";position:absolute;left:34px;top:6%;bottom:6%;width:2px;background:#6cb4ff;opacity:.5;transform:scaleY(0);transform-origin:top;transition:transform 1.2s ease .3s}
+.auto{position:relative;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.12);border-radius:16px;padding:11px 16px;opacity:0;transform:translateX(-18px);transition:opacity .6s ease var(--d),transform .6s ease var(--d)}
+.auto::before{content:"";position:absolute;left:-30px;top:50%;width:30px;height:2px;background:#6cb4ff;opacity:.5;transform:scaleX(0);transform-origin:left;transition:transform .5s ease var(--d)}
+.auto::after{content:"";position:absolute;left:-34px;top:50%;margin-top:-4px;width:8px;height:8px;border-radius:50%;background:#6cb4ff}
+.auto .at{display:inline-block;font-size:11px;font-weight:600;color:#6cb4ff;margin-bottom:2px}
+.auto b{display:block;font-size:16px;font-weight:650}
+.auto small{display:block;color:rgba(255,255,255,.65);font-size:12.5px}
+.auto.am .at{color:#ffc460}.auto.am{border-color:rgba(255,159,10,.4)}
+.on-view .saida::before{transform:scaleX(1)}
+.on-view .saida::after{transform:scaleY(1)}
+.on-view .auto{opacity:1;transform:none}
+.on-view .auto::before{transform:scaleX(1)}
+.fn{display:flex;gap:6px;margin-top:26px}
+.fn span{flex:1;text-align:center;font-size:12px;padding:9px 4px;border-radius:10px;background:rgba(255,255,255,.07);color:rgba(255,255,255,.65);transition:background .5s,color .5s}
+.fn span.on{background:var(--azul);color:#fff;font-weight:600}
+@media(max-width:900px){.flow{grid-template-columns:1fr;gap:26px}.saida{padding-left:0}.saida::before,.saida::after,.auto::before,.auto::after{display:none}.fn{flex-wrap:wrap}.fn span{flex:1 1 45%}}
+@media(prefers-reduced-motion:reduce){.auto,.saida::before,.saida::after,.auto::before{transition:none}.gb{animation:none}}
+@media print{.auto{opacity:1;transform:none}.saida::before,.saida::after,.auto::before{transform:none}}
+.kan{display:grid;grid-template-columns:repeat(7,minmax(128px,1fr));gap:8px;overflow-x:auto;padding-bottom:4px}
+.kcol{background:#e9e9ee;border-radius:12px;padding:8px;min-height:230px}
+.kcol h4{font-size:11px;font-weight:650;color:var(--ink2);margin:2px 2px 8px;display:flex;justify-content:space-between;gap:4px}
+.kcol h4 span{align-self:flex-start;flex:none;background:#fff;border-radius:99px;padding:0 7px;color:var(--ink)}
+.kc{background:#fff;border-radius:10px;padding:8px 9px;margin-bottom:7px;font-size:12px;box-shadow:0 1px 2px rgba(0,0,0,.06)}
+.kc b{display:block;font-weight:600}
+.kc small{display:block;color:var(--ink2);font-size:10.5px;margin-bottom:5px}
+.kc .pill{font-size:9.5px;padding:2px 7px;white-space:normal;display:inline-block;line-height:1.3}
+.kc.al{box-shadow:0 0 0 1.5px var(--ambar)}
+.lf{background:#fff;border-radius:20px;padding:16px 18px;box-shadow:0 20px 50px rgba(0,0,0,.10);margin-left:36px;display:grid;gap:5px;align-content:center}
+.lf h4{font-size:13px;font-weight:650;margin-bottom:6px}
+.lr{display:grid;grid-template-columns:170px 1fr;gap:10px;align-items:center;background:#f5f5f7;border-radius:10px;padding:7px 10px;min-height:38px}
+.ln{font-size:12.5px;color:var(--ink2);font-weight:500}
+.lp{display:flex;gap:6px;flex-wrap:wrap}
+.lp i{font-style:normal;font-size:12px;font-weight:600;background:#fff;border-radius:99px;padding:3px 10px;box-shadow:0 1px 2px rgba(0,0,0,.08)}
+.lp i.novo{background:var(--azul);color:#fff;opacity:0;transform:translateX(-30px) scale(.9);transition:opacity .6s ease 1s,transform .6s ease 1s}
+.on-view .lp i.novo{opacity:1;transform:none;animation:pulsa 2.4s ease-in-out 1.8s infinite}
+.saida.compacta{gap:7px}
+.saida.compacta .auto{padding:8px 14px}
+.saida.compacta .auto b{font-size:14.5px}
+.flow2 .saida::before{display:block}
+@media(max-width:900px){.lf{margin-left:0}.lr{grid-template-columns:1fr}}
+@media print{.lp i.novo{opacity:1;transform:none}}
+.hf{background:#fff;border-radius:20px;padding:16px 14px;box-shadow:0 20px 50px rgba(0,0,0,.10);margin-left:22px;min-width:0}
+.hf h4{font-size:13px;font-weight:650;margin:0 4px 12px}
+.hrow{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:4px;align-items:start}
+.hh{font-size:10.5px;font-weight:600;line-height:1.2;color:var(--ink2);background:#e9e9ee;padding:9px 6px 9px 10px;margin-bottom:8px;min-height:48px;display:flex;align-items:center;
+  clip-path:polygon(0 0,86% 0,100% 50%,86% 100%,0 100%,10% 50%)}
+.hc:first-child .hh{clip-path:polygon(0 0,86% 0,100% 50%,86% 100%,0 100%)}
+.hc:last-child .hh{background:#e5f6ec;color:#12713a}
+.hc i{display:block;font-style:normal;font-size:11px;font-weight:600;background:#f5f5f7;border-radius:9px;padding:6px 7px;margin:0 0 6px;line-height:1.25;word-break:break-word}
+.hc i.novo{background:var(--azul);color:#fff;opacity:0;transform:translateX(-24px) scale(.92);transition:opacity .6s ease 1s,transform .6s ease 1s}
+.on-view .hc i.novo{opacity:1;transform:none;animation:pulsa 2.4s ease-in-out 1.8s infinite}
+#flow5{grid-template-columns:250px minmax(0,1fr)}
+@media(max-width:900px){.hf{margin-left:0;overflow-x:auto}.hrow{grid-template-columns:repeat(8,96px)}#flow5{grid-template-columns:1fr}}
+@media print{.hc i.novo{opacity:1;transform:none}}
+.hf.grande{margin-left:0;padding:20px 16px;margin-top:24px}
+.hf.grande .hrow{gap:6px}
+.hf.grande .hh{font-size:12.5px;min-height:62px;padding:10px 8px 10px 14px;margin-bottom:10px}
+.hf.grande .hc i{font-size:13px;padding:9px 10px;margin-bottom:8px}
+.hf.grande .hc i b{display:block;font-weight:650}
+.hf.grande .hc i small{display:block;font-size:10.5px;font-weight:500;color:var(--ink2);margin-top:2px;line-height:1.25}
+.hf.grande .hc i.al{box-shadow:0 0 0 1.5px var(--ambar);background:var(--ambar-bg)}
+.hf.grande .hc i.al small{color:var(--ambar-tx)}
+.hf.grande .hc i.novo small{color:rgba(255,255,255,.85)}
+#flow5{display:block}
+.rel{display:grid;grid-template-columns:.7fr 1.3fr;gap:clamp(20px,4vw,56px);align-items:center}
+.a4.grande{--w:min(450px,calc((100vh - 130px)*.707));width:var(--w);font-size:calc(var(--w)*.026);padding:calc(var(--w)*.05) calc(var(--w)*.06);margin:0 auto;border-radius:4px}
+.a4.grande .k{font-size:calc(var(--w)*.026)}
+.a4.grande h5{font-size:calc(var(--w)*.06);margin:calc(var(--w)*.01) 0}
+.a4.grande .m{font-size:calc(var(--w)*.026);padding-bottom:calc(var(--w)*.03)}
+.a4.grande p.in{margin:calc(var(--w)*.035) 0;line-height:1.45;font-size:calc(var(--w)*.029)}
+.a4.grande .rel-gr{overflow:visible}
+.a4.grande .gr table{table-layout:fixed;width:100%}
+.a4.grande .gr tr:first-child th:first-child{width:34%}
+.a4.grande .gr td.c{width:auto}
+.a4.grande .gr table{font-size:calc(var(--w)*.019);border-spacing:calc(var(--w)*.004) calc(var(--w)*.0065)}
+.a4.grande .gr td.n{font-size:calc(var(--w)*.02);padding-right:calc(var(--w)*.012)}
+.a4.grande .gr td.c{height:calc(var(--w)*.03);border-radius:calc(var(--w)*.01)}
+.a4.grande .gr td.p::after{width:calc(var(--w)*.016);height:calc(var(--w)*.016)}
+.a4.grande .gr td svg{width:calc(var(--w)*.026);height:calc(var(--w)*.026)}
+.a4.grande .gr th.ph,.a4.grande .gr th.d3{border-radius:calc(var(--w)*.01);padding:calc(var(--w)*.005) 0}
+.a4.grande .gr th.b{height:calc(var(--w)*.032);font-size:calc(var(--w)*.019)}
+.a4.grande .leg{font-size:calc(var(--w)*.024);gap:calc(var(--w)*.03);margin-top:calc(var(--w)*.025)}
+.a4.grande .leg i{width:calc(var(--w)*.022);height:calc(var(--w)*.022)}
+.a4.grande .bd{width:calc(var(--w)*.026);height:calc(var(--w)*.026)}
+.rdash{display:grid;grid-template-columns:1fr 1fr;gap:calc(var(--w)*.025);margin-bottom:calc(var(--w)*.035)}
+.rdash div{background:#f5f5f7;border-radius:calc(var(--w)*.02);padding:calc(var(--w)*.015) calc(var(--w)*.03);display:flex;align-items:center;gap:calc(var(--w)*.025)}
+.rdash b{display:block;font-size:calc(var(--w)*.05);letter-spacing:-.02em;line-height:1}
+.rdash span{display:block;color:var(--ink2);font-size:calc(var(--w)*.024)}
+.desp{margin-top:calc(var(--w)*.03);padding-top:calc(var(--w)*.025);border-top:1px solid var(--linha);font-size:calc(var(--w)*.03);line-height:1.5}
+.desp span{display:block;color:var(--ink)}
+.desp em small{display:block;font-weight:400;color:var(--ink2);margin-top:calc(var(--w)*.008)}
+.desp em{display:block;font-style:normal;font-weight:600;margin-top:calc(var(--w)*.035)}
+@media(max-width:900px){.rel{grid-template-columns:1fr}.a4.grande{--w:min(520px,90vw)}}
+.rel{grid-template-columns:.62fr 1.38fr!important;gap:28px}
+.rel h2{font-size:clamp(26px,3vw,40px)}
+.rel .lead{font-size:clamp(15px,1.4vw,18px)}
+.pgs{display:flex;gap:18px;justify-content:center;align-items:flex-start}
+.pgs .a4.grande{--w:min(360px,calc((100vh - 130px)*.707));margin:0;position:relative;flex:none}
+.pg{position:absolute;bottom:calc(var(--w)*.03);right:calc(var(--w)*.05);font-size:calc(var(--w)*.022);color:var(--ink2)}
+.a4.grande .fbh{font-size:calc(var(--w)*.04);margin-top:calc(var(--w)*.045);padding-top:calc(var(--w)*.03);border-top:1px solid var(--linha)}
+.a4.grande .fbh small{font-size:calc(var(--w)*.026);color:var(--ink2);font-weight:400;margin-left:calc(var(--w)*.015)}
+.fbl{list-style:none;padding:0;margin:calc(var(--w)*.02) 0 0}
+.fbl li{border-left:calc(var(--w)*.006) solid var(--azul);padding-left:calc(var(--w)*.025);margin-top:calc(var(--w)*.025);font-size:calc(var(--w)*.03);line-height:1.4}
+.fbl li b{display:block;font-size:calc(var(--w)*.03)}
+.fbl li span{display:block;color:var(--ink2);font-size:calc(var(--w)*.029)}
+@media(max-width:900px){.rel{grid-template-columns:1fr!important}.pgs{flex-direction:column;align-items:center}.pgs .a4.grande{--w:min(340px,90vw)}}
+/* relatório: escala tipográfica única, mais pequena */
+.pgs .a4.grande{--w:min(380px,calc((100vh - 230px)*.707));font-size:calc(var(--w)*.022)}
+.pgs .a4.grande h5{font-size:calc(var(--w)*.045)}
+.pgs .a4.grande p.in{font-size:calc(var(--w)*.023);margin:calc(var(--w)*.025) 0}
+.pgs .rdash b{font-size:calc(var(--w)*.04)}
+.pgs .rdash span{font-size:calc(var(--w)*.02)}
+.pgs .a4.grande .gr table{font-size:calc(var(--w)*.015)}
+.pgs .a4.grande .gr td.n{font-size:calc(var(--w)*.017)}
+.pgs .a4.grande .gr th.b{font-size:calc(var(--w)*.015)}
+.pgs .a4.grande .leg{font-size:calc(var(--w)*.019)}
+.pgs .desp{font-size:calc(var(--w)*.023)}
+.pgs .desp em small{font-size:calc(var(--w)*.021)}
+.pgs .a4.grande .fbh{font-size:calc(var(--w)*.032)}
+.pgs .a4.grande .fbh small{font-size:calc(var(--w)*.021)}
+.pgs .fbl li,.pgs .fbl li b{font-size:calc(var(--w)*.023)}
+.pgs .fbl li span{font-size:calc(var(--w)*.022)}
+.pgs .pg{font-size:calc(var(--w)*.019)}
+/* título e texto em cima, esticados na horizontal */
+.rel{grid-template-columns:1fr!important;gap:18px}
+.relt h2{font-size:clamp(22px,2.4vw,32px);max-width:none}
+.relt .lead{font-size:clamp(14px,1.25vw,16px);max-width:none;margin-top:8px}
+.relt .fict{margin-top:6px}
+@media(max-width:900px){.pgs{flex-direction:column;align-items:center}.pgs .a4.grande{--w:min(340px,82vw)}}
+
+/* ----- secções: compradores, proprietários, calendário e dashboard ----- */
+.bt{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.bt span{font-size:11px;font-weight:600;padding:4px 10px;border-radius:99px;background:#e9e9ee;color:var(--ink2)}
+.bt span.on{background:var(--verde);color:#fff}
+.bt span.sem{background:#fdecec;color:#b42318}
+.vis{margin-top:8px;font-size:11.5px;background:#f5f5f7;border-radius:10px;padding:7px 10px;color:var(--ink2)}
+.alt .vis{background:#fff}
+.trio{display:grid;grid-template-columns:1fr auto 1fr auto 1fr;gap:12px;align-items:stretch;margin-top:30px}
+.trio .seta{align-self:center;text-align:center;font-size:28px;line-height:1;font-weight:700;color:var(--azul)}
+.trio .seta small{display:block;font-size:11px;font-weight:600;color:var(--ink2);margin-top:6px;max-width:86px}
+.trio .tit{display:block;font-size:12px;font-weight:650;color:var(--azul-esc);margin-bottom:10px}
+.ck2{display:inline-block;width:13px;height:13px;border-radius:50%;border:2px solid #c7c7cc;vertical-align:-2px;margin-right:7px;flex:none}
+.ck2.f{background:var(--verde);border-color:var(--verde)}
+.tf{display:flex;gap:6px;align-items:flex-start;padding:7px 0;border-bottom:1px solid var(--linha);font-size:12.5px}
+.tf:last-child{border-bottom:0}
+.tf small{display:block;color:var(--ink2);font-size:11px}
+.tf.at small{color:var(--ambar-tx)}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+.chips span{font-size:11.5px;font-weight:600;padding:5px 11px;border-radius:99px;background:#e9e9ee;color:var(--ink2)}
+.chips span.on{background:#dbeafc;color:var(--azul-esc);box-shadow:0 0 0 1px rgba(0,113,227,.3)}
+.sg{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--linha)}
+.sg:last-child{border-bottom:0}
+.sg>div{flex:1;min-width:0;display:flex;flex-wrap:wrap;align-items:center;gap:3px 7px}
+.sg b{font-weight:600;white-space:nowrap}
+.sg small{flex-basis:100%;color:var(--ink2);font-size:11.5px}
+.sg .go{font-size:11px;font-weight:600;color:var(--azul-esc);background:#e6f1fd;border-radius:99px;padding:4px 11px;white-space:nowrap}
+.regras{display:grid;gap:12px;margin-top:22px}
+.regras .card{padding:16px 20px}
+.regras .card h3{font-size:16px;margin-bottom:3px}
+.regras .card p{font-size:14.5px}
+.g4 .card{padding:18px}
+.g4 .card h3{font-size:16px}
+.g4 .card p{font-size:14px}
+@media(max-width:900px){.trio{grid-template-columns:1fr}.trio .seta{transform:rotate(90deg);margin:2px 0}.trio .seta small{display:none}.hrow.sete{grid-template-columns:repeat(7,150px)!important}}
+/* ecrã do problema: pouco texto, letra grande */
+.h1p{font-size:clamp(40px,6.4vw,92px);max-width:13em}
+.perdas{display:grid;grid-template-columns:repeat(3,1fr);margin-top:clamp(28px,5vh,60px);border-top:2px solid var(--ink)}
+.perdas div{padding:22px 24px 0 0;font-size:clamp(24px,3vw,40px);line-height:1.12;letter-spacing:-.025em;font-weight:700}
+.perdas div+div{padding-left:26px;border-left:1px solid var(--linha)}
+.perdas span{display:block;color:var(--ink2);font-weight:500;font-size:.62em;letter-spacing:-.01em;margin-bottom:6px}
+.fecho2{margin-top:clamp(26px,5vh,56px);font-size:clamp(22px,2.8vw,38px);line-height:1.2;font-weight:700;letter-spacing:-.025em}
+@media(max-width:900px){.perdas{grid-template-columns:1fr}.perdas div+div{padding-left:0;border-left:0;border-top:1px solid var(--linha);margin-top:18px}}
+/* ecrã-resumo da plataforma */
+.mapa{display:grid;grid-template-columns:1.25fr auto 1fr auto 1fr;gap:14px;align-items:center;margin-top:clamp(26px,5vh,52px)}
+.mcol{display:grid;gap:12px}
+.mod{display:flex;gap:14px;align-items:center;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.14);border-radius:18px;padding:16px 18px;opacity:0;transform:translateY(14px);transition:opacity .6s ease var(--d),transform .6s ease var(--d)}
+.mod svg{flex:none;color:#6cb4ff}
+.mod b{display:block;font-size:clamp(16px,1.6vw,20px);font-weight:650;letter-spacing:-.01em}
+.mod small{display:block;color:rgba(255,255,255,.65);font-size:13px;line-height:1.35;margin-top:3px}
+.mod.grande{flex-direction:column;align-items:flex-start;text-align:left;padding:24px 22px;min-height:230px;justify-content:center}
+.mod.grande svg{width:40px;height:40px}
+.mod.az{background:var(--azul);border-color:transparent;box-shadow:0 0 60px rgba(0,113,227,.45)}
+.mod.az svg{color:#fff}.mod.az small{color:rgba(255,255,255,.85)}
+.mset{text-align:center;font-size:30px;line-height:1;color:#6cb4ff;font-weight:700;opacity:0;transition:opacity .6s ease var(--d)}
+.mset span{display:block;font-size:11px;font-weight:600;color:rgba(255,255,255,.55);margin-bottom:6px;letter-spacing:0}
+.mfecho{margin-top:clamp(22px,4vh,40px);font-size:clamp(20px,2.4vw,32px);font-weight:700;letter-spacing:-.02em;color:#fff}
+.on-view .mod,.on-view .mset{opacity:1;transform:none}
+@media(max-width:900px){.mapa{grid-template-columns:1fr}.mset{transform:rotate(90deg);margin:2px 0}.mset span{transform:rotate(-90deg)}.mod.grande{min-height:0}}
+@media print{.mod,.mset{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){.mod,.mset{opacity:1;transform:none;transition:none}}
+/* dashboard (ecrã 4): cada cartão com o seu fundo, como na app */
+#s10 .ui{background:#ececf0}
+#s10 .ui>.cx,#s10 .ui .cx{background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.08),0 8px 24px rgba(0,0,0,.06)}
+#s10 .gd{background:linear-gradient(180deg,#e8f2ff 0%,#fff 100%);border:1px solid rgba(0,113,227,.16);box-shadow:0 1px 3px rgba(0,113,227,.10)}
+#s10 .per span{background:#f0f0f3}
+#s10 .per span.on{background:#fff}
+#s10 .barra{background:#dfe3ea}
+/* ecrã dos seguimentos: o dashboard completo, com o sítio dos seguimentos destacado */
+.app5{display:grid;grid-template-columns:minmax(0,1.9fr) minmax(0,.8fr);gap:clamp(16px,2.4vw,32px);align-items:center;margin-top:24px}
+.app{display:grid;grid-template-columns:132px 1fr;background:#f5f5f7;border-radius:20px;overflow:hidden;border:1px solid var(--linha);box-shadow:0 20px 50px rgba(0,0,0,.10);font-size:12px;min-width:0}
+.app-nav{background:#fff;padding:14px 9px;border-right:1px solid var(--linha)}
+.app-nav .l{display:block;font-size:14px;margin:2px 8px 12px}
+.app-nav>span{display:flex;align-items:center;gap:7px;padding:7px 8px;border-radius:9px;color:var(--ink2);font-size:11.5px;margin-bottom:2px}
+.app-nav>span.on{background:#e6f1fd;color:var(--azul);font-weight:600}
+.app-main{padding:14px 16px;min-width:0}
+.app-h b{display:block;font-size:17px;letter-spacing:-.02em}
+.app-h small{color:var(--ink2);font-size:11px}
+.app-card{background:#fff;border-radius:14px;padding:12px;margin-top:10px;box-shadow:0 1px 3px rgba(0,0,0,.08)}
+.mini{opacity:.5;padding-bottom:12px;margin-bottom:12px;border-bottom:1px solid var(--linha)}
+.mini-t{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:8px;font-size:11px}
+.mini-t span{color:var(--ink2);font-size:10.5px}
+.mm{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+.mm span{background:linear-gradient(180deg,#e8f2ff,#fff);border:1px solid rgba(0,113,227,.16);border-radius:9px;padding:6px 8px;font-size:9.5px;color:var(--ink2)}
+.mm b{display:block;font-size:13px;color:var(--ink);margin-top:2px}
+.destaque{position:relative;border-radius:12px;padding:10px 12px;box-shadow:0 0 0 2px var(--azul),0 0 0 8px rgba(0,113,227,.14);animation:pulsaa 2.6s ease-in-out infinite}
+@keyframes pulsaa{50%{box-shadow:0 0 0 2px var(--azul),0 0 0 12px rgba(0,113,227,.05)}}
+.dt{margin-bottom:8px;font-size:12.5px}
+.vt{font-size:11px;color:var(--ink2);text-decoration:underline;margin-top:8px}
+.lado{margin-top:0}
+.rev{opacity:0;transform:translateX(16px);transition:opacity .6s ease var(--d),transform .6s ease var(--d)}
+.on-view .rev{opacity:1;transform:none}
+@media(max-width:900px){.app5{grid-template-columns:1fr}.app{grid-template-columns:1fr}.app-nav{display:none}.mm{grid-template-columns:repeat(3,1fr)}}
+@media print{.rev{opacity:1;transform:none}.destaque{animation:none}}
+@media(prefers-reduced-motion:reduce){.rev{opacity:1;transform:none;transition:none}.destaque{animation:none}}
+.notas{display:none;margin-top:28px;padding:16px 20px;border-left:4px solid var(--ambar);background:var(--ambar-bg);color:var(--ambar-tx);border-radius:0 14px 14px 0;font-size:14px;max-width:760px}
+body.ver-notas .notas{display:block}
+.dica{position:fixed;left:16px;bottom:14px;font-size:12px;color:var(--ink2);background:rgba(255,255,255,.85);backdrop-filter:blur(8px);padding:6px 12px;border-radius:999px;z-index:5}
+
+@media(max-width:900px){
+  .g3,.g4,.duo,.duo.inv,.dp{grid-template-columns:1fr!important}
+  .tl{grid-template-columns:1fr;gap:18px}.tl::before{display:none}.tl div{text-align:left;display:flex;gap:12px;align-items:flex-start}
+  .tl div::before{margin:4px 0 0;flex:none}.tl b{min-width:70px}
+  .dica{display:none}
+}
+@media print{
+  @page{size:A4 landscape;margin:0}
+  html{scroll-snap-type:none}
+  .slide{min-height:auto;height:100vh;break-after:page;page-break-after:always}
+  .dica,.notas{display:none!important}
+}
+
+/* ECRÃS DA APP EM DARK MODE: todos os exemplos de utilização (telemóvel, dashboard, fichas, funis) aparecem como o utilizador os vê com o dark mode ligado. Os documentos A4 não são ecrãs da app e ficam claros. */
+.app,.iph,.hf,.ui,.lf{--ink:#f5f5f7;--ink2:#98989f;--linha:rgba(255,255,255,.10);--ambar-bg:rgba(255,159,10,.16);--ambar-tx:#ffc460;--azul-esc:#6cb4ff;color:var(--ink)}
+.iph{background:#0b0b0d;box-shadow:0 0 0 1px rgba(255,255,255,.12),0 0 70px rgba(0,113,227,.35)}
+.app{background:#000;border-color:rgba(255,255,255,.10);box-shadow:0 20px 50px rgba(0,0,0,.45)}
+.app-nav{background:#161618}
+.app-nav>span.on{background:rgba(0,113,227,.22);color:#6cb4ff}
+.app-card,.cx,.lf,.hf,.kc,.lp i{background:#1c1c1e}
+.ui,#s10 .ui,#s10 .ui>.cx,#s10 .ui .cx{box-shadow:0 20px 50px rgba(0,0,0,.35)}
+.ui,.alt .ui,#s10 .ui{background:#0b0b0d}
+.alt .ui .cx{background:#1c1c1e}
+#s10 .ui>.cx,#s10 .ui .cx{background:#1c1c1e;box-shadow:0 1px 3px rgba(0,0,0,.5)}
+#s10 .gd{background:linear-gradient(180deg,rgba(0,113,227,.22),#1c1c1e);border-color:rgba(0,113,227,.35);box-shadow:none}
+#s10 .per span{background:#2c2c2e}
+#s10 .per span.on{background:#3a3a3c;color:#6cb4ff}
+#s10 .barra{background:#2c2c2e}
+.p-vd{background:rgba(31,174,90,.2);color:#6ee09a}
+.amb{background:var(--ambar-bg);color:var(--ambar-tx)}
+.cp,.lr,.hc i,.vis{background:#2c2c2e}
+.kcol,.hh,.bt span,.chips span,.barra{background:#2c2c2e}
+.kcol h4 span{background:#1c1c1e}
+.hc:last-child .hh{background:rgba(31,174,90,.2);color:#6ee09a}
+.chips span.on{background:rgba(0,113,227,.25);color:#6cb4ff}
+.mm span{background:linear-gradient(180deg,rgba(0,113,227,.22),#1c1c1e);border-color:rgba(0,113,227,.35)}
+.p-az,.sg .go{background:rgba(0,113,227,.22);color:#6cb4ff}
+.p-cz{background:#3a3a3c;color:#d1d1d6}
+.bt span.sem{background:rgba(180,35,24,.28);color:#ff8a80}
+.bt span.on{background:var(--verde);color:#fff}
+.ck2{border-color:#636366}
+.ck2.f{border-color:var(--verde)}
+.hc i.novo,.lp i.novo{background:var(--azul);color:#fff}
+.hf.grande .hc i.al,.kc.al{background:var(--ambar-bg)}
+/* DIAPOSITIVO 2: o pulso da relação com o cliente (batimentos regulares, depois desorganização, depois linha plana) */
+.pistas{display:grid;gap:14px;margin-top:clamp(24px,4vh,48px)}
+.pista{display:grid;grid-template-columns:170px minmax(0,1fr) 260px;gap:clamp(12px,2vw,26px);align-items:center;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.10);border-radius:22px;padding:14px 22px;backdrop-filter:blur(6px)}
+.pp{display:flex;align-items:center;gap:12px;font-size:clamp(18px,1.9vw,24px);letter-spacing:-.02em}
+.pi{display:grid;place-items:center;width:44px;height:44px;border-radius:50%;background:rgba(0,113,227,.22);color:#6cb4ff;flex:none}
+.pw{position:relative;min-width:0}
+.pulso{display:block;width:100%;height:auto;max-height:124px;overflow:visible}
+.ecg{stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 0 5px rgba(77,163,255,.55));stroke-dasharray:1200;stroke-dashoffset:1200;animation:traca 2.6s ease-out .2s forwards}
+@keyframes traca{to{stroke-dashoffset:0}}
+.gl .gi{animation:deriva 4.2s ease-in-out infinite;animation-delay:var(--d);transform:rotate(var(--r))}
+.gb{fill:rgba(255,159,10,.10);stroke:rgba(255,176,46,.55);stroke-width:1.2;stroke-dasharray:3 3}
+.gs{fill:none;stroke:#ffc460;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+@keyframes deriva{0%,100%{transform:rotate(var(--r)) translate(0,0);opacity:.95}50%{transform:rotate(calc(var(--r) * -1)) translate(5px,-7px);opacity:.35}}
+.cli{fill:#fff;filter:drop-shadow(0 0 7px #6cb4ff)}
+.outro{fill:none;stroke:#ff8a80;stroke-width:2;stroke-dasharray:3 3}
+.pl{position:absolute;left:46%;bottom:-4px;font-size:12.5px;font-weight:650;color:#ffc460;background:rgba(255,159,10,.14);border:1px solid rgba(255,159,10,.3);border-radius:99px;padding:2px 11px}
+.ps{display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center;background:radial-gradient(120% 140% at 100% 50%,rgba(255,69,58,.22),rgba(255,69,58,.06) 60%);border:1px solid rgba(255,95,82,.35);color:#ff8a80;border-radius:18px;padding:10px 14px 12px;font-size:clamp(14.5px,1.45vw,18px);line-height:1.2;letter-spacing:-.015em}
+.pass{display:block;width:100%;max-width:230px;height:auto;overflow:visible}
+.eu{fill:none;stroke:#98989f;stroke-width:1.6;stroke-dasharray:3 3}
+.eug{fill:none;stroke:#98989f;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.fio{fill:none;stroke:#ff8a80;stroke-width:1.6;stroke-dasharray:4 5;opacity:.7;animation:fluxo 1s linear infinite}
+@keyframes fluxo{to{stroke-dashoffset:-9}}
+.ou{fill:rgba(255,95,82,.22);stroke:#ff8a80;stroke-width:1.8;filter:drop-shadow(0 0 8px rgba(255,95,82,.6))}
+.onda{fill:none;stroke:#ff8a80;stroke-width:1.5}
+.oug{fill:none;stroke:#ffd0cb;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.tk{fill:#fff;filter:drop-shadow(0 0 6px #fff)}
+@media(max-width:900px){.pista{grid-template-columns:1fr;gap:14px}}
+@media(prefers-reduced-motion:reduce){.ecg{animation:none;stroke-dashoffset:0}.gl .gi{animation:none}.cli animateMotion{display:none}.fio{animation:none}}
+/* DIAPOSITIVO DE ABERTURA: uma pergunta, tom claro e positivo */
+.slide.abre{background:radial-gradient(70% 90% at 85% 15%,rgba(0,113,227,.13),transparent 60%),radial-gradient(60% 80% at 10% 100%,rgba(255,159,10,.14),transparent 60%),var(--bege)}
+.pergunta{font-size:clamp(44px,7.4vw,104px);max-width:11em;line-height:1.02}
+.est{display:flex;align-items:center;gap:clamp(14px,2vw,26px);margin-top:clamp(18px,3vh,32px)}
+.est b{font-size:clamp(48px,6vw,84px);line-height:.9;letter-spacing:-.04em;color:#ffb02e;font-weight:800}
+.est span{font-size:clamp(17px,1.9vw,26px);line-height:1.2;letter-spacing:-.02em;max-width:22em;color:rgba(255,255,255,.88);font-weight:600}
+.est+.pistas{margin-top:clamp(16px,2.6vh,28px)}
+/* DIAPOSITIVO: objetivo. A plataforma em vista explodida (camadas em 3D): cada camada é uma parte do negócio; Desktop e Mobile mudam a forma */
+.obj{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:clamp(12px,3vw,40px);align-items:center}
+.obj .notas{grid-column:1/-1}
+.h2o{font-size:clamp(34px,4.2vw,62px);line-height:1.05;letter-spacing:-.035em;margin:12px 0 22px}
+.legl{display:grid;gap:8px}
+.lg{display:flex;align-items:center;gap:14px;text-align:left;font:inherit;color:#fff;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);border-radius:16px;padding:10px 14px;cursor:pointer;transition:background .35s,border-color .35s,transform .35s}
+.lgi{display:grid;place-items:center;flex:none;width:38px;height:38px;border-radius:11px;background:rgba(255,255,255,.08);color:#9aa7b3;transition:background .35s,color .35s}
+.lgt b{display:block;font-size:15px;font-weight:650;letter-spacing:-.01em;color:rgba(255,255,255,.7);transition:color .35s}
+.lgt small{display:block;max-height:0;overflow:hidden;opacity:0;font-size:13px;color:rgba(255,255,255,.7);transition:max-height .4s,opacity .4s,margin .4s}
+.lg.on{background:rgba(0,113,227,.2);border-color:rgba(108,180,255,.6);transform:translateX(8px)}
+.lg.on .lgi{background:var(--azul);color:#fff}.lg.on .lgt b{color:#fff}.lg.on .lgt small{max-height:40px;opacity:1;margin-top:2px}
+.cena{position:relative;min-width:0;padding-bottom:58px}
+.scene{perspective:1500px;height:clamp(380px,56vh,500px);display:grid;place-items:center}
+.resp{animation:respira 7s ease-in-out infinite}
+@keyframes respira{50%{transform:translateY(-10px)}}
+.stack{--w:430px;--h:270px;--gap:58px;--rx:58deg;--rz:-22deg;position:relative;width:var(--w);height:var(--h);transform-style:preserve-3d;transform:rotateX(var(--rx)) rotateZ(var(--rz));transition:transform .25s ease-out,width .8s cubic-bezier(.5,0,.2,1),height .8s cubic-bezier(.5,0,.2,1)}
+.stack.mob{--w:190px;--h:360px;--rx:52deg}
+.base{position:absolute;inset:-18%;border-radius:50%;background:radial-gradient(closest-side,rgba(0,113,227,.55),rgba(0,113,227,0));transform:translateZ(-50px);filter:blur(8px)}
+.lay{position:absolute;inset:0;transform-style:preserve-3d;transform:translateZ(calc(var(--i)*var(--gap) + var(--lift,0px)));transition:transform .55s cubic-bezier(.3,1.2,.5,1),opacity .4s;opacity:.62;cursor:pointer}
+.face{position:absolute;inset:0;border-radius:24px;background:linear-gradient(150deg,rgba(0,113,227,.32),rgba(12,28,42,.92) 70%);border:1px solid rgba(140,195,255,.4);box-shadow:0 0 0 1px rgba(0,0,0,.25) inset,0 0 30px rgba(0,113,227,.18);padding:18px;display:flex;flex-direction:column;justify-content:space-between;overflow:hidden;transition:box-shadow .4s,border-color .4s,background .4s}
+.lay.on{--lift:46px;opacity:1}
+.lay.on .face{border-color:#8cc3ff;background:linear-gradient(150deg,rgba(0,113,227,.7),rgba(12,28,42,.95) 75%);box-shadow:0 0 0 1px rgba(255,255,255,.12) inset,0 0 60px rgba(77,163,255,.6)}
+.sk{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}
+.sk i{display:block;height:34px;border-radius:9px;background:rgba(255,255,255,.12)}
+.sk i:nth-child(1){grid-column:span 2;background:rgba(255,255,255,.2)}.sk i:nth-child(4){background:rgba(255,176,46,.45)}
+.stack.mob .sk{grid-template-columns:1fr 1fr}.stack.mob .sk i:nth-child(1){grid-column:span 2}
+.fh{display:flex;align-items:center;gap:10px;font-size:18px;color:#fff;letter-spacing:-.02em}
+.fi{display:grid;place-items:center;width:34px;height:34px;border-radius:10px;background:rgba(255,255,255,.14)}
+.modo{position:absolute;left:50%;bottom:0;transform:translateX(-50%);display:flex;gap:2px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.14);border-radius:99px;padding:4px}
+.modo button{display:flex;align-items:center;gap:7px;border:0;background:none;border-radius:99px;padding:8px 16px;font:inherit;font-size:14px;font-weight:650;color:rgba(255,255,255,.65);cursor:pointer;transition:background .3s,color .3s}
+.modo button svg{stroke:currentColor}.modo button.on{background:var(--azul);color:#fff}
+@media(max-width:900px){.obj{grid-template-columns:1fr}.stack{--w:300px;--h:200px}.stack.mob{--w:150px;--h:280px}}
+@media(prefers-reduced-motion:reduce){.resp{animation:none}.lay,.stack,.lg{transition-duration:.01s}}
+</style>
+</head>
+<body>
+
+<!-- 1 CAPA -->
+<section class="slide abre" id="s0">
+  <span class="num">1 de 20</span>
+  <div class="inner">
+    <h1 class="pergunta">Como é que tu estruturas a <span class="azul">tua semana?</span></h1>
+    <div class="notas"><b>Fala:</b> Fazer a pergunta e esperar. Deixar o consultor responder com calma, sem sugerir respostas. A conversa que se segue serve de ponte para o resto da apresentação.</div>
+  </div>
+</section>
+
+<section class="slide noite" id="s1">
+  <span class="num">2 de 20</span>
+  <div class="inner">
+    <span class="tag">Ace Labs</span>
+    <h1>Cockpit.<br><span class="azul">Empower yourself.</span></h1>
+    <p class="lead">A aplicação do consultor imobiliário para seguir compradores, proprietários e angariações, todos os dias.</p>
+    <div class="notas"><b>Fala:</b> Apresentar o que é e para quem. Dizer que vai ser curto e que a parte principal é ver a aplicação.</div>
+  </div>
+</section>
+
+<!-- 2 ONDE SE PERDEM CLIENTES -->
+<section class="slide noite" id="s2">
+  <span class="num">3 de 20</span>
+  <div class="inner">
+    <span class="tag">O problema</span>
+    <h1 class="h1p">Perde-se um cliente por falta de contacto.</h1>
+    <div class="pistas">
+    <div class="pista">
+      <div class="pp"><span class="pi"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-7 8-7s8 3 8 7"/></svg></span><b>Comprador</b></div>
+      <div class="pw"><svg class="pulso" viewBox="0 0 640 120" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
+<defs><linearGradient id="gc" gradientUnits="userSpaceOnUse" x1="14" y1="0" x2="560" y2="0"><stop offset="0" stop-color="#4da3ff"/><stop offset=".34" stop-color="#4da3ff"/><stop offset=".4" stop-color="#ffb02e"/><stop offset=".7" stop-color="#ff9f0a"/><stop offset=".8" stop-color="#ff5f52"/><stop offset="1" stop-color="#ff5f52"/></linearGradient></defs>
+<path d="M14 60 L30 60 L35 34 L42 89 L48 47 L53 60 L76 60 L81 34 L88 89 L94 47 L99 60 L122 60 L127 34 L134 89 L140 47 L145 60 L168 60 L173 34 L180 89 L186 47 L191 60 L205 60 L214 60 L219 40 L226 82 L232 50 L237 60 L252 60 L262 60 L268 60 L273 51 L280 70 L286 56 L291 60 L300 60 L338 60 L344 60 L349 55 L356 66 L362 58 L367 60 L380 60 L440 60 L560 60" class="ecg" stroke="url(#gc)" fill="none"/>
+<g class="gl" style="--d:0.00s;--r:-14deg" transform="translate(214 24)"><g class="gi"><rect x="-17" y="-15" width="34" height="30" rx="8" class="gb"/><g class="gs" transform="scale(.9)"><rect x="-9" y="-6" width="18" height="12" rx="2"/><path d="M-9 -5l9 7 9-7"/></g></g></g><g class="gl" style="--d:0.45s;--r:12deg" transform="translate(246 96)"><g class="gi"><rect x="-17" y="-15" width="34" height="30" rx="8" class="gb"/><g class="gs" transform="scale(.9)"><rect x="-9" y="-8" width="18" height="16" rx="2"/><path d="M-9 -3h18M-4 -11v5M4 -11v5"/></g></g></g><g class="gl" style="--d:0.90s;--r:8deg" transform="translate(276 30)"><g class="gi"><rect x="-17" y="-15" width="34" height="30" rx="8" class="gb"/><g class="gs" transform="scale(.9)"><circle cx="0" cy="0" r="8"/><path d="M0 -4v4l3 2"/></g></g></g><g class="gl" style="--d:1.35s;--r:-10deg" transform="translate(306 92)"><g class="gi"><rect x="-17" y="-15" width="34" height="30" rx="8" class="gb"/><g class="gs" transform="scale(.9)"><path d="M-6 -8h12v16h-12z"/><path d="M-2 5h4"/></g></g></g><g class="gl" style="--d:1.80s;--r:16deg" transform="translate(338 22)"><g class="gi"><rect x="-17" y="-15" width="34" height="30" rx="8" class="gb"/><g class="gs" transform="scale(.9)"><rect x="-9" y="-6" width="18" height="12" rx="2"/><path d="M-9 -5l9 7 9-7"/></g></g></g><g class="gl" style="--d:2.25s;--r:-6deg" transform="translate(366 98)"><g class="gi"><rect x="-17" y="-15" width="34" height="30" rx="8" class="gb"/><g class="gs" transform="scale(.9)"><circle cx="0" cy="0" r="8"/><path d="M0 -4v4l3 2"/></g></g></g><g class="gl" style="--d:2.70s;--r:-18deg" transform="translate(398 34)"><g class="gi"><rect x="-17" y="-15" width="34" height="30" rx="8" class="gb"/><g class="gs" transform="scale(.9)"><rect x="-9" y="-8" width="18" height="16" rx="2"/><path d="M-9 -3h18M-4 -11v5M4 -11v5"/></g></g></g><g class="gl" style="--d:3.15s;--r:9deg" transform="translate(420 88)"><g class="gi"><rect x="-17" y="-15" width="34" height="30" rx="8" class="gb"/><g class="gs" transform="scale(.9)"><path d="M-6 -8h12v16h-12z"/><path d="M-2 5h4"/></g></g></g>
+<circle r="6.5" class="cli"><animateMotion dur="8s" repeatCount="indefinite" path="M14 60 L30 60 L35 34 L42 89 L48 47 L53 60 L76 60 L81 34 L88 89 L94 47 L99 60 L122 60 L127 34 L134 89 L140 47 L145 60 L168 60 L173 34 L180 89 L186 47 L191 60 L205 60 L214 60 L219 40 L226 82 L232 50 L237 60 L252 60 L262 60 L268 60 L273 51 L280 70 L286 56 L291 60 L300 60 L338 60 L344 60 L349 55 L356 66 L362 58 L367 60 L380 60 L440 60 L560 60 C 590 60 600 30 626 14" keyPoints="0;1" keyTimes="0;1" calcMode="linear"/><animate attributeName="opacity" values="0;1;1;0" keyTimes="0;.04;.9;1" dur="8s" repeatCount="indefinite"/></circle>
+<circle cx="626" cy="14" r="9" class="outro"/>
+</svg><span class="pl">sem organização</span></div>
+      <div class="ps"><svg class="pass" viewBox="0 0 220 64" aria-hidden="true">
+<circle cx="30" cy="32" r="17" class="eu"><animate attributeName="opacity" values="1;1;.25;.25;1" keyTimes="0;.2;.55;.9;1" dur="5s" repeatCount="indefinite"/></circle>
+<g class="eug" transform="translate(0 2)"><g transform="translate(30 30) scale(.85)"><circle cx="0" cy="-5" r="4"/><path d="M-9 9c0-5 4-7 9-7s9 2 9 7"/></g></g>
+<path d="M52 32H166" class="fio"/>
+<circle cx="190" cy="32" r="17" class="ou"/>
+<circle cx="190" cy="32" r="17" class="onda"><animate attributeName="r" values="17;30" dur="5s" begin="2s" repeatCount="indefinite"/><animate attributeName="opacity" values=".7;0" dur="5s" begin="2s" repeatCount="indefinite"/></circle>
+<g class="oug" transform="translate(190 32)"><circle cx="-5" cy="0" r="4.5"/><path d="M-0.5 0h11M7 0v4.5M10.5 0v3.2"/></g>
+<circle r="5.5" class="tk"><animateMotion dur="5s" repeatCount="indefinite" path="M30 32H190" keyPoints="0;0;1;1" keyTimes="0;.2;.55;1" calcMode="linear"/><animate attributeName="opacity" values="1;1;1;0;0" keyTimes="0;.2;.55;.6;1" dur="5s" repeatCount="indefinite"/></circle>
+</svg><b>Compra com outro consultor</b></div>
+    </div>
+    <div class="pista">
+      <div class="pp"><span class="pi"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/></svg></span><b>Proprietário</b></div>
+      <div class="pw"><svg class="pulso" viewBox="0 0 640 120" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
+<defs><linearGradient id="gp" gradientUnits="userSpaceOnUse" x1="14" y1="0" x2="560" y2="0"><stop offset="0" stop-color="#4da3ff"/><stop offset=".34" stop-color="#4da3ff"/><stop offset=".4" stop-color="#ffb02e"/><stop offset=".7" stop-color="#ff9f0a"/><stop offset=".8" stop-color="#ff5f52"/><stop offset="1" stop-color="#ff5f52"/></linearGradient></defs>
+<path d="M14 60 L30 60 L35 34 L42 89 L48 47 L53 60 L76 60 L81 34 L88 89 L94 47 L99 60 L122 60 L127 34 L134 89 L140 47 L145 60 L168 60 L173 34 L180 89 L186 47 L191 60 L205 60 L214 60 L219 40 L226 82 L232 50 L237 60 L252 60 L262 60 L268 60 L273 51 L280 70 L286 56 L291 60 L300 60 L338 60 L344 60 L349 55 L356 66 L362 58 L367 60 L380 60 L440 60 L560 60" class="ecg" stroke="url(#gp)" fill="none"/>
+<g class="gl" style="--d:0.00s;--r:-14deg" transform="translate(214 24)"><g class="gi"><rect x="-17" y="-15" width="34" height="30" rx="8" class="gb"/><g class="gs" transform="scale(.9)"><rect x="-9" y="-6" width="18" height="12" rx="2"/><path d="M-9 -5l9 7 9-7"/></g></g></g><g class="gl" style="--d:0.45s;--r:12deg" transform="translate(246 96)"><g class="gi"><rect x="-17" y="-15" width="34" height="30" rx="8" class="gb"/><g class="gs" transform="scale(.9)"><rect x="-9" y="-8" width="18" height="16" rx="2"/><path d="M-9 -3h18M-4 -11v5M4 -11v5"/></g></g></g><g class="gl" style="--d:0.90s;--r:8deg" transform="translate(276 30)"><g class="gi"><rect x="-17" y="-15" width="34" height="30" rx="8" class="gb"/><g class="gs" transform="scale(.9)"><circle cx="0" cy="0" r="8"/><path d="M0 -4v4l3 2"/></g></g></g><g class="gl" style="--d:1.35s;--r:-10deg" transform="translate(306 92)"><g class="gi"><rect x="-17" y="-15" width="34" height="30" rx="8" class="gb"/><g class="gs" transform="scale(.9)"><path d="M-6 -8h12v16h-12z"/><path d="M-2 5h4"/></g></g></g><g class="gl" style="--d:1.80s;--r:16deg" transform="translate(338 22)"><g class="gi"><rect x="-17" y="-15" width="34" height="30" rx="8" class="gb"/><g class="gs" transform="scale(.9)"><rect x="-9" y="-6" width="18" height="12" rx="2"/><path d="M-9 -5l9 7 9-7"/></g></g></g><g class="gl" style="--d:2.25s;--r:-6deg" transform="translate(366 98)"><g class="gi"><rect x="-17" y="-15" width="34" height="30" rx="8" class="gb"/><g class="gs" transform="scale(.9)"><circle cx="0" cy="0" r="8"/><path d="M0 -4v4l3 2"/></g></g></g><g class="gl" style="--d:2.70s;--r:-18deg" transform="translate(398 34)"><g class="gi"><rect x="-17" y="-15" width="34" height="30" rx="8" class="gb"/><g class="gs" transform="scale(.9)"><rect x="-9" y="-8" width="18" height="16" rx="2"/><path d="M-9 -3h18M-4 -11v5M4 -11v5"/></g></g></g><g class="gl" style="--d:3.15s;--r:9deg" transform="translate(420 88)"><g class="gi"><rect x="-17" y="-15" width="34" height="30" rx="8" class="gb"/><g class="gs" transform="scale(.9)"><path d="M-6 -8h12v16h-12z"/><path d="M-2 5h4"/></g></g></g>
+<circle r="6.5" class="cli"><animateMotion dur="8s" repeatCount="indefinite" path="M14 60 L30 60 L35 34 L42 89 L48 47 L53 60 L76 60 L81 34 L88 89 L94 47 L99 60 L122 60 L127 34 L134 89 L140 47 L145 60 L168 60 L173 34 L180 89 L186 47 L191 60 L205 60 L214 60 L219 40 L226 82 L232 50 L237 60 L252 60 L262 60 L268 60 L273 51 L280 70 L286 56 L291 60 L300 60 L338 60 L344 60 L349 55 L356 66 L362 58 L367 60 L380 60 L440 60 L560 60 C 590 60 600 30 626 14" keyPoints="0;1" keyTimes="0;1" calcMode="linear"/><animate attributeName="opacity" values="0;1;1;0" keyTimes="0;.04;.9;1" dur="8s" repeatCount="indefinite"/></circle>
+<circle cx="626" cy="14" r="9" class="outro"/>
+</svg><span class="pl">sem organização</span></div>
+      <div class="ps"><svg class="pass" viewBox="0 0 220 64" aria-hidden="true">
+<circle cx="30" cy="32" r="17" class="eu"><animate attributeName="opacity" values="1;1;.25;.25;1" keyTimes="0;.2;.55;.9;1" dur="5s" repeatCount="indefinite"/></circle>
+<g class="eug" transform="translate(0 2)"><g transform="translate(30 30) scale(.85)"><circle cx="0" cy="-5" r="4"/><path d="M-9 9c0-5 4-7 9-7s9 2 9 7"/></g></g>
+<path d="M52 32H166" class="fio"/>
+<circle cx="190" cy="32" r="17" class="ou"/>
+<circle cx="190" cy="32" r="17" class="onda"><animate attributeName="r" values="17;30" dur="5s" begin="2s" repeatCount="indefinite"/><animate attributeName="opacity" values=".7;0" dur="5s" begin="2s" repeatCount="indefinite"/></circle>
+<g class="oug" transform="translate(190 32)"><path d="M-10 1l10-9 10 9M-7 0v10h14V0"/><path d="M-3.5 5l3 3 4.5-5.5"/></g>
+<circle r="5.5" class="tk"><animateMotion dur="5s" repeatCount="indefinite" path="M30 32H190" keyPoints="0;0;1;1" keyTimes="0;.2;.55;1" calcMode="linear"/><animate attributeName="opacity" values="1;1;1;0;0" keyTimes="0;.2;.55;.6;1" dur="5s" repeatCount="indefinite"/></circle>
+</svg><b>Dá a angariação a outro consultor</b></div>
+    </div>
+    </div>
+    <div class="notas"><b>Fala:</b> Dizer em tom calmo, como constatação, sem insistir. Se o consultor se identificar, deixar que o diga ele. Passar logo para a solução.</div>
+  </div>
+</section>
+
+<!-- 3 A PLATAFORMA NUMA PÁGINA -->
+<section class="slide noite" id="s3b">
+  <span class="num">4 de 20</span>
+  <div class="inner obj">
+    <div class="obt">
+      <span class="tag">O objetivo do Cockpit</span>
+      <h2 class="h2o">Todo o teu negócio, numa <span class="azul">só plataforma.</span></h2>
+      <div class="legl" id="legl"><button type="button" class="lg" data-i="4"><span class="lgi"><svg viewBox="-12 -12 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="-9" y="-9" width="7" height="9" rx="1.5"/><rect x="2" y="-9" width="7" height="5" rx="1.5"/><rect x="2" y="0" width="7" height="9" rx="1.5"/><rect x="-9" y="4" width="7" height="5" rx="1.5"/></svg></span><span class="lgt"><b>Dashboard</b><small>Seguimentos, metas e objetivos</small></span></button><button type="button" class="lg" data-i="3"><span class="lgi"><svg viewBox="-12 -12 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="-10" y="-9" width="20" height="18" rx="2.5"/><path d="M-10 -3h20M-5 -12v5M5 -12v5"/></svg></span><span class="lgt"><b>Calendário</b><small>Tudo o que há para fazer, criado pelas automações</small></span></button><button type="button" class="lg" data-i="2"><span class="lgi"><svg viewBox="-12 -12 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="-8" y="-10" width="16" height="20" rx="2"/><path d="M-4 -5h2M2 -5h2M-4 0h2M2 0h2M-2 10v-5h4v5"/></svg></span><span class="lgt"><b>Angariações</b><small>Plano de venda e relatório</small></span></button><button type="button" class="lg" data-i="1"><span class="lgi"><svg viewBox="-12 -12 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M-11 1l11-10 11 10"/><path d="M-8 0v10h16V0"/><path d="M-3 10v-6h6v6"/></svg></span><span class="lgt"><b>CRM de proprietários</b><small>Funil, reuniões e follow-ups</small></span></button><button type="button" class="lg" data-i="0"><span class="lgi"><svg viewBox="-12 -12 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="0" cy="-5" r="4.5"/><path d="M-9 10c0-5 4-8 9-8s9 3 9 8"/></svg></span><span class="lgt"><b>CRM de compradores</b><small>Funil, imóveis, visitas e propostas</small></span></button></div>
+    </div>
+    <div class="cena" id="cena">
+      <div class="scene" id="scene"><div class="resp"><div class="stack" id="stack"><div class="base"></div><div class="lay" data-i="0" style="--i:0"><div class="face"><div class="sk"><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="fh"><span class="fi"><svg viewBox="-12 -12 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="0" cy="-5" r="4.5"/><path d="M-9 10c0-5 4-8 9-8s9 3 9 8"/></svg></span><b>Compradores</b></div></div></div><div class="lay" data-i="1" style="--i:1"><div class="face"><div class="sk"><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="fh"><span class="fi"><svg viewBox="-12 -12 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M-11 1l11-10 11 10"/><path d="M-8 0v10h16V0"/><path d="M-3 10v-6h6v6"/></svg></span><b>Proprietários</b></div></div></div><div class="lay" data-i="2" style="--i:2"><div class="face"><div class="sk"><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="fh"><span class="fi"><svg viewBox="-12 -12 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="-8" y="-10" width="16" height="20" rx="2"/><path d="M-4 -5h2M2 -5h2M-4 0h2M2 0h2M-2 10v-5h4v5"/></svg></span><b>Angariações</b></div></div></div><div class="lay" data-i="3" style="--i:3"><div class="face"><div class="sk"><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="fh"><span class="fi"><svg viewBox="-12 -12 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="-10" y="-9" width="20" height="18" rx="2.5"/><path d="M-10 -3h20M-5 -12v5M5 -12v5"/></svg></span><b>Calendário</b></div></div></div><div class="lay" data-i="4" style="--i:4"><div class="face"><div class="sk"><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="fh"><span class="fi"><svg viewBox="-12 -12 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="-9" y="-9" width="7" height="9" rx="1.5"/><rect x="2" y="-9" width="7" height="5" rx="1.5"/><rect x="2" y="0" width="7" height="9" rx="1.5"/><rect x="-9" y="4" width="7" height="5" rx="1.5"/></svg></span><b>Dashboard</b></div></div></div></div></div></div>
+      <div class="modo" id="modo"><button type="button" class="on" data-m="desk"><svg viewBox="-12 -12 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="-13" y="-9" width="26" height="17" rx="2.5"/><path d="M-17 12h34"/></svg>Desktop</button><button type="button" data-m="mob"><svg viewBox="-12 -12 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="-7" y="-11" width="14" height="22" rx="3"/><path d="M-2 7h4"/></svg>Mobile</button></div>
+    </div>
+    <div class="notas"><b>Fala:</b> O objetivo do Cockpit é centralizar todo o negócio de um consultor numa só plataforma, no computador e no telemóvel. Cada camada é uma parte do negócio: compradores, proprietários, angariações, calendário e dashboard. Passar o rato (ou tocar) numa camada ou na lista para a destacar. O botão Desktop e Mobile mostra que é a mesma plataforma nos dois.</div>
+  </div>
+</section>
+
+<section class="slide noite" id="sm">
+  <span class="num">5 de 20</span>
+  <div class="inner">
+    <span class="tag">A plataforma</span>
+    <h2>O Cockpit, numa página.</h2>
+    <div class="mapa flow2" id="mapa">
+      <div class="mcol">
+        <div class="mod" style="--d:.1s"><svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-7 8-7s8 3 8 7"/></svg><div><b>CRM de compradores</b><small>Funil, imóveis, visitas e propostas</small></div></div>
+        <div class="mod" style="--d:.25s"><svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/></svg><div><b>CRM de proprietários</b><small>Funil, reuniões e follow-ups</small></div></div>
+        <div class="mod" style="--d:.4s"><svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h2M14 8h2M8 12h2M14 12h2M10 21v-4h4v4"/></svg><div><b>Angariações</b><small>Plano de venda e relatório</small></div></div>
+      </div>
+      <div class="mset" style="--d:.55s"><span>tarefas</span>&rarr;</div>
+      <div class="mod grande" style="--d:.7s"><svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg><div><b>Calendário</b><small>Tudo o que há para fazer, criado pelas automações</small></div></div>
+      <div class="mset" style="--d:.85s"><span>seguimentos</span>&rarr;</div>
+      <div class="mod grande az" style="--d:1s"><svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg><div><b>Dashboard</b><small>Seguimentos, metas e objetivos</small></div></div>
+    </div>
+    <p class="mfecho">Registas num sítio. O resto aparece sozinho nos outros.</p>
+    <div class="notas"><b>Fala:</b> Dar a visão geral antes de entrar em cada parte. Três áreas onde o consultor trabalha (compradores, proprietários e angariações) criam as tarefas; o calendário junta-as; o dashboard mostra o que fazer esta semana e como vão as metas. A seguir, a apresentação percorre cada área, começando pelo dashboard.</div>
+  </div>
+</section>
+
+<!-- DASHBOARD: METAS E OBJETIVOS -->
+<section class="slide alt" id="s10">
+  <span class="num">6 de 20</span>
+  <div class="inner">
+    <span class="tag">Dashboard · metas</span>
+    <h2>Sabes como vai a semana e o ano.</h2>
+    <p class="lead" style="margin-top:12px">Defines as metas do ano (angariações, faturação, visitas, reuniões e transações) e o Cockpit mostra o objetivo da semana, do mês, do trimestre e do ano.</p>
+    <div class="ui" id="dsh" style="margin-top:20px;max-width:880px">
+      <div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:12px">
+        <div><b style="font-size:20px">Dashboard</b><div style="color:var(--ink2);font-size:12px">Segunda-feira, 8 de dezembro</div></div>
+      </div>
+      <div class="cx">
+        <div style="display:flex;justify-content:space-between;margin-bottom:10px"><b>Metas</b><span style="color:var(--azul);font-weight:600;font-size:12px">Editar metas</span></div>
+        <div class="per" id="dsh-tabs"><span class="on" data-p="semana">Semana</span><span data-p="mes">Mês</span><span data-p="trimestre">Trimestre</span><span data-p="ano">Ano</span></div>
+        <div class="amb" id="dsh-ban" style="margin:0 0 10px">Pôr as metas desta semana no calendário? (4 visitas, 2 reuniões) &nbsp;<b>Sim, pôr</b> &middot; Semana de folga</div>
+        <div class="dp">
+          <div class="gd"><small>Angariações</small><b id="d-a">1</b><small id="d-ao">objetivo: 0,5</small><div class="barra"><i id="d-ab" style="width:100%"></i></div></div>
+          <div class="gd"><small>Faturação</small><b id="d-f">3.200 €</b><small>negócios fechados <b id="d-fe" style="font-size:12px;display:inline">7.500 €</b></small><small id="d-fo" style="visibility:hidden">objetivo: 0 €</small><div class="barra" id="d-fbw" style="visibility:hidden"><i id="d-fb" style="width:0"></i></div></div>
+        </div>
+        <div class="dp tres">
+          <div class="gd p"><div class="met"><span>Visitas</span><span><b id="d-vn">4</b> / <span id="d-vm">3</span></span></div><div class="barra"><i id="d-vb" style="width:100%"></i></div></div>
+          <div class="gd p"><div class="met"><span>Reuniões de angariação</span><span><b id="d-rn">1</b> / <span id="d-rm">1,3</span></span></div><div class="barra"><i id="d-rb" style="width:77%"></i></div></div>
+          <div class="gd p"><div class="met"><span>Transações</span><span><b id="d-tn">0</b> / <span id="d-tm">0,3</span></span></div><div class="barra"><i id="d-tb" style="width:0"></i></div></div>
+        </div>
+      </div>
+      <p class="fict">Ilustração com dados fictícios. A vista muda sozinha: semana, mês, trimestre e ano. Na semana, a faturação mostra só o valor; nas outras mostra também o objetivo.</p>
+    </div>
+    <div class="notas"><b>Fala:</b> A ilustração percorre sozinha a semana, o mês, o trimestre e o ano: os números e as barras adaptam-se ao período (também podes tocar num separador). Mostrar o dashboard na app real. As metas são definidas pelo consultor. A semana começa com uma pergunta: pôr as metas no calendário? Se disser que sim, aparece uma tarefa "Metas da semana" no calendário. A faturação só conta comissões já recebidas; os negócios fechados mostram também as que ainda não foram recebidas.</div>
+  </div>
+</section>
+
+<!-- DASHBOARD: SEGUIMENTOS -->
+<section class="slide" id="sd2">
+  <span class="num">7 de 20</span>
+  <div class="inner">
+    <span class="tag">Dashboard · seguimentos</span>
+    <h2>Os seguimentos, logo por baixo das metas.</h2>
+    <div class="app5 flow2" id="app5">
+      <div class="app">
+        <div class="app-nav"><b class="l">Cockpit<span style="color:var(--azul)">.</span></b><span class="on"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg>Dashboard</span><span><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-7 8-7s8 3 8 7"/></svg>CRM</span><span><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h2M14 8h2M8 12h2M14 12h2M10 21v-4h4v4"/></svg>Angariações</span><span><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>Calendário</span><span><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="10" r="3"/><path d="M6 19c1.5-3 4-4 6-4s4.5 1 6 4"/></svg>Conta</span></div>
+        <div class="app-main">
+          <div class="app-h"><b>Dashboard</b><small>Segunda-feira, 8 de dezembro</small></div>
+          <div class="app-card">
+            <div class="mini">
+              <div class="mini-t"><b>Metas</b><span>Semana &middot; Mês &middot; Trimestre &middot; Ano</span></div>
+              <div class="mm"><span>Angariações<b>1</b></span><span>Faturação<b>3.200 €</b></span><span>Visitas<b>4</b></span><span>Reuniões<b>1</b></span><span>Transações<b>0</b></span></div>
+            </div>
+            <div class="destaque">
+              <div class="dt"><b id="sg-tit">Seguimentos da semana (34)</b></div>
+              <div class="chips" id="sg-chips"><span class="on" data-g="c">Compradores (34)</span><span data-g="p">Proprietários (14)</span></div>
+              <div id="sg-c" class="sgl"><div class="sg"><div><b>Ana Ribeiro</b><span class="pill p-am">Enviar opções</span><svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="color:var(--ink2);flex:none"><path d="M6 9l6 6 6-6"/></svg></div><span class="go">Abrir ficha</span></div><div class="sg"><div><b>Carlos Matos</b><span class="pill p-az">Propor visita</span><svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="color:var(--ink2);flex:none"><path d="M6 9l6 6 6-6"/></svg></div><span class="go">Abrir ficha</span></div><div class="sg"><div><b>Marta Sousa</b><span class="pill p-az">Enviar opções</span><svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="color:var(--ink2);flex:none"><path d="M6 9l6 6 6-6"/></svg></div><span class="go">Abrir ficha</span></div><div class="sg"><div><b>Inês Lopes</b><span class="pill p-az">Propor visita</span><svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="color:var(--ink2);flex:none"><path d="M6 9l6 6 6-6"/></svg></div><span class="go">Abrir ficha</span></div></div>
+              <div id="sg-p" class="sgl" style="display:none"><div class="sg"><div><b>Graça Fonseca</b><span class="pill p-am">Follow up</span><svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="color:var(--ink2);flex:none"><path d="M6 9l6 6 6-6"/></svg><small>T2 · Creixomil · Guimarães</small></div><span class="go">Abrir ficha</span></div><div class="sg"><div><b>Família Almeida</b><span class="pill p-az">Enviar dossier</span><svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="color:var(--ink2);flex:none"><path d="M6 9l6 6 6-6"/></svg><small>T3 · Gualtar · Braga</small></div><span class="go">Abrir ficha</span></div><div class="sg"><div><b>Fernando Rocha</b><span class="pill p-az">Follow up</span><svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="color:var(--ink2);flex:none"><path d="M6 9l6 6 6-6"/></svg><small>T3 · Azurém · Guimarães</small></div><span class="go">Abrir ficha</span></div><div class="sg"><div><b>Rui Pinto</b><span class="pill p-az">Ligar e marcar reunião</span><svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="color:var(--ink2);flex:none"><path d="M6 9l6 6 6-6"/></svg><small>T2 · Fraião · Braga</small></div><span class="go">Abrir ficha</span></div></div>
+              <p class="vt" id="sg-vt">Ver todos (34)</p>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="regras lado">
+        <div class="card rev" style="--d:.3s"><h3>Os atrasados vêm primeiro</h3><p>A etiqueta fica a âmbar.</p></div>
+        <div class="card rev" style="--d:.7s"><h3>Compradores ou proprietários</h3><p>Dois botões. Nos proprietários vês o imóvel.</p></div>
+        <div class="card rev" style="--d:1.1s"><h3>Abrir ficha</h3><p>Um toque leva ao cliente. A seta mostra a data.</p></div>
+      </div>
+    </div>
+    <p class="fict">Ilustração com dados fictícios. O Dashboard completo: as metas em cima, os seguimentos por baixo.</p>
+    <div class="notas"><b>Fala:</b> Mostrar o dashboard na app real, a meio do ecrã. As metas ficam em cima e os seguimentos logo por baixo, no mesmo cartão: o consultor começa o dia a descer pelo ecrã. Cada linha é uma tarefa criada por uma automação ou marcada à mão.</div>
+  </div>
+</section>
+
+<!-- 3 COMPRADORES: DO TELEMÓVEL ÀS AUTOMAÇÕES -->
+<section class="slide noite" id="s3">
+  <span class="num">8 de 20</span>
+  <div class="inner">
+    <span class="tag">Compradores · registo</span>
+    <h2>Registas um comprador. O acompanhamento começa sozinho.</h2>
+    <div class="flow" id="flow">
+      <div class="tel">
+        <div class="iph">
+          <div class="ilha"></div>
+          <div class="ec">
+            <div class="ec-t">Novo comprador</div>
+            <div class="cp"><small>Nome</small><b>Carlos Matos</b></div>
+            <div class="cp"><small>Origem</small><b>Idealista</b></div>
+            <div class="cp2"><div class="cp"><small>Tipo</small><b>Apartamento</b></div><div class="cp"><small>Tipologia mínima</small><b>T2</b></div></div>
+            <div class="cp"><small>Localização</small><b>Braga · Gualtar</b></div>
+            <div class="cp"><small>Valor que procura</small><b>220.000 €</b></div>
+            <div class="cp"><small>Financiamento</small><b>Crédito pré-aprovado</b></div>
+            <div class="gb">Guardar comprador</div>
+          </div>
+        </div>
+        <p class="fict">Ilustração com dados fictícios</p>
+      </div>
+      <div class="saida">
+        <div class="auto" style="--d:.2s"><span class="at">Logo</span><b>Entra no funil</b><small>Lead qualificada, com data de entrada</small></div>
+        <div class="auto" style="--d:.5s"><span class="at">Todas as semanas</span><b>Enviar opções de imóveis</b><small>Tarefa criada no calendário, até aos 10 envios</small></div>
+        <div class="auto" style="--d:.8s"><span class="at">Todas as semanas</span><b>Propor visita</b><small>Depois dos envios, até às 5 visitas</small></div>
+        <div class="auto am" style="--d:1.1s"><span class="at">10 dias parado</span><b>Alerta de falta de seguimento</b><small>Aparece no dashboard e na ficha</small></div>
+        <div class="auto" style="--d:1.4s"><span class="at">Sempre que há imóvel novo</span><b>Alerta de compatibilidade</b><small>Cruza zona, tipologia e valor com as tuas angariações</small></div>
+      </div>
+    </div>
+    <div class="fn" id="fn">
+      <span class="on">Lead qualificada</span><span>Imóveis enviados</span><span>Visitas realizadas</span><span>Propostas efetuadas</span><span>CPCV</span><span>Escritura</span><span>Negócio concluído</span>
+    </div>
+    <div class="notas"><b>Fala:</b> Mostrar o registo de um comprador no telemóvel, em direto se possível. Mensagem: o consultor só regista, tudo o resto aparece sozinho no calendário e no dashboard. O funil em baixo é o caminho do comprador até ao negócio concluído.</div>
+  </div>
+</section>
+
+<!-- COMPRADORES: AUTOMAÇÕES POR ETAPA -->
+<section class="slide alt" id="sc1">
+  <span class="num">9 de 20</span>
+  <div class="inner">
+    <span class="tag">Compradores · etapas</span>
+    <h2>Em cada etapa do comprador, o Cockpit sabe o que falta fazer.</h2>
+    <p class="lead">O comprador avança no funil e a automação muda com ele. Tudo o que é para fazer vai para o calendário e para os seguimentos do dashboard.</p>
+    <div class="flow2" id="flowC">
+      <div class="hf grande">
+        <div class="hrow sete" style="grid-template-columns:repeat(7,minmax(0,1fr))">
+        <div class="hc"><div class="hh">Lead qualificada</div><i class="novo"><b>Todas as semanas</b><small>Enviar opções de imóveis</small></i><i class="al"><b>10 dias parado</b><small>Alerta a âmbar na ficha e no dashboard</small></i></div>
+        <div class="hc"><div class="hh">Imóveis enviados</div><i><b>Todas as semanas</b><small>Enviar opções, até aos 10 envios</small></i><i><b>Imóvel novo na carteira</b><small>Alerta de compatibilidade</small></i></div>
+        <div class="hc"><div class="hh">Visitas realizadas</div><i><b>Todas as semanas</b><small>Propor visita, até às 5 visitas</small></i></div>
+        <div class="hc"><div class="hh">Propostas efetuadas</div><i><b>Proposta registada</b><small>Com data e observações. Objetivo: 3</small></i></div>
+        <div class="hc"><div class="hh">CPCV</div><i><b>CPCV fechado</b><small>Data do CPCV e prazo da escritura</small></i><i><b>Documentos</b><small>Lista do que falta entregar</small></i></div>
+        <div class="hc"><div class="hh">Escritura</div><i><b>Escritura agendada</b><small>Contagem de dias até à data</small></i><i class="al"><b>Prazo a chegar</b><small>Alerta a âmbar</small></i></div>
+        <div class="hc"><div class="hh">Negócio concluído</div><i><b>6 meses depois</b><small>Ligar ao cliente</small></i></div>
+        </div>
+      </div>
+    </div>
+    <p class="fict">Ilustração com dados fictícios. A âmbar, o que precisa de atenção.</p>
+    <div class="notas"><b>Fala:</b> Percorrer as etapas da esquerda para a direita. As tarefas semanais ("Enviar opções" e "Propor visita") nascem sozinhas e fecham quando o consultor regista o envio ou a visita. Não há nada para configurar: o consultor só muda a etapa na ficha.</div>
+  </div>
+</section>
+
+<!-- COMPRADORES: IMÓVEIS DO COMPRADOR -->
+<section class="slide" id="sc2">
+  <span class="num">10 de 20</span>
+  <div class="inner duo inv">
+    <div class="ui">
+      <h4>Imóveis do Carlos Matos</h4>
+      <div class="met"><span>Enviados</span><span><b>6</b> / 10</span></div><div class="barra"><i style="width:60%"></i></div>
+      <div class="met"><span>Visitas</span><span><b>3</b> / 5</span></div><div class="barra"><i style="width:60%"></i></div>
+      <div class="met"><span>Propostas</span><span><b>1</b> / 3</span></div><div class="barra"><i style="width:33%"></i></div>
+      <div class="cx" style="margin-top:12px">
+        <b>T2 com varanda em Creixomil</b>
+        <div class="bt"><span class="on">Enviado</span><span class="on">Visitado</span><span>Proposta</span><span>Sem interesse</span></div>
+        <div class="vis">Visita a 18 dez · Gostou da luz. Acha o preço alto.</div>
+      </div>
+      <div class="cx">
+        <b>T3, Guimarães, Azurém</b> <span class="pill p-az">Angariação minha</span>
+        <div class="bt"><span class="on">Enviado</span><span class="on">Visitado</span><span class="on">Proposta</span><span>Sem interesse</span></div>
+        <div class="vis">Proposta a 12 jan · Proposta de 255.000 €, aguarda resposta.</div>
+      </div>
+      <div class="cx">
+        <b>T2 junto ao rio em Barcelos</b>
+        <div class="bt"><span class="on">Enviado</span><span>Visitado</span><span>Proposta</span><span class="sem">Sem interesse</span></div>
+      </div>
+      <p class="fict">Ilustração com dados fictícios</p>
+    </div>
+    <div>
+      <span class="tag">Compradores · imóveis</span>
+      <h2>Cada imóvel enviado fica registado, com o que aconteceu a seguir.</h2>
+      <div class="regras">
+        <div class="card"><h3>Juntas o imóvel</h3><p>Colas o link ou escreves a descrição. Se for uma das tuas angariações, ligas à própria angariação.</p></div>
+        <div class="card"><h3>Marcas o que aconteceu</h3><p>Enviado, visitado, com proposta ou sem interesse. Cada visita e cada proposta levam data e observações.</p></div>
+        <div class="card"><h3>A tarefa fecha sozinha</h3><p>Marcas o envio e fecha "Enviar opções". Marcas a visita e fecha "Propor visita". As barras mostram quanto falta até ao objetivo.</p></div>
+      </div>
+    </div>
+  </div>
+  <div class="inner"><div class="notas"><b>Fala:</b> Abrir a ficha de um comprador. Mostrar a lista de imóveis e os quatro botões. A visita registada aqui aparece também na página da angariação e no relatório do proprietário, é o mesmo registo. "Sem interesse" tira o imóvel das propostas sem o apagar.</div></div>
+</section>
+
+<!-- COMPRADORES: CALENDÁRIO E DASHBOARD -->
+<section class="slide alt" id="sc3">
+  <span class="num">11 de 20</span>
+  <div class="inner">
+    <span class="tag">Compradores · calendário e dashboard</span>
+    <h2>A tarefa do comprador aparece onde tu já olhas.</h2>
+    <div class="trio">
+      <div class="ui">
+        <span class="tit">Ficha do comprador</span>
+        <div class="tf at"><span class="ck2"></span><div><b>Enviar opções de imóveis a Ana Ribeiro</b><small>quarta, 09:00, em atraso</small></div></div>
+        <div class="tf"><span class="ck2"></span><div><b>Propor visita a Carlos Matos</b><small>hoje, 09:00</small></div></div>
+      </div>
+      <div class="seta">&rarr;<small>A automação cria a tarefa</small></div>
+      <div class="ui">
+        <span class="tit">Calendário · Hoje</span>
+        <div class="lin"><div><b>09:00 · Propor visita a Carlos Matos</b><small>Comprador</small></div><span class="pill p-az">Seguimento</span></div>
+        <div class="lin"><div><b>Enviar opções a Ana Ribeiro</b><small>Comprador</small></div><span class="pill p-am">Atraso</span></div>
+      </div>
+      <div class="seta">&rarr;<small>E vai para os seguimentos</small></div>
+      <div class="ui">
+        <span class="tit">Dashboard · Seguimentos da semana</span>
+        <div class="sg"><div><b>Ana Ribeiro</b><span class="pill p-am">Enviar opções</span></div><span class="go">Abrir ficha</span></div>
+        <div class="sg"><div><b>Carlos Matos</b><span class="pill p-az">Propor visita</span></div><span class="go">Abrir ficha</span></div>
+      </div>
+    </div>
+    <p class="lead" style="margin-top:26px">Registas o envio ou a visita na ficha e a tarefa fecha nos três sítios. Se um comprador deixa de ser atendido, aparece a âmbar.</p>
+    <p class="fict">Ilustração com dados fictícios</p>
+    <div class="notas"><b>Fala:</b> Mostrar a mesma tarefa em três ecrãs: a ficha, o calendário e o dashboard. O consultor não preenche nada três vezes: marca na ficha e o resto acompanha.</div>
+  </div>
+</section>
+
+<!-- 4 FUNIL DE COMPRADORES -->
+<section class="slide" id="s4">
+  <span class="num">12 de 20</span>
+  <div class="inner">
+    <span class="tag">Compradores · funil</span>
+    <h2>Todos os compradores, etapa a etapa.</h2>
+    <p class="lead">Vês de uma vez onde está cada comprador e quem precisa de atenção. Quando um comprador passa à etapa seguinte, mudas o estado na ficha.</p>
+    <div class="ui" style="margin-top:26px">
+      <div class="kan">
+        <div class="kcol"><h4>Lead qualificada <span>2</span></h4><div class="kc al"><b>Ana Ribeiro</b><small>T2 · Braga</small><span class="pill p-am">12 dias sem enviar imóveis</span></div><div class="kc"><b>Hugo Pires</b><small>T1 · Guimarães</small></div></div>
+        <div class="kcol"><h4>Imóveis enviados <span>2</span></h4><div class="kc"><b>Marta Sousa</b><small>Moradia · Ferreiros</small><span class="pill p-az">6 de 10 enviados</span></div><div class="kc"><b>Tiago Reis</b><small>T3 · Braga</small><span class="pill p-az">2 de 10 enviados</span></div></div>
+        <div class="kcol"><h4>Visitas realizadas <span>2</span></h4><div class="kc"><b>Carlos Matos</b><small>T2 · Gualtar</small><span class="pill p-az">3 de 5 visitas</span></div><div class="kc"><b>Inês Lopes</b><small>T2 · Braga</small><span class="pill p-az">1 de 5 visitas</span></div></div>
+        <div class="kcol"><h4>Propostas efetuadas <span>1</span></h4><div class="kc"><b>Paulo Faria</b><small>T3 · Braga</small><span class="pill p-az">1 proposta</span></div></div>
+        <div class="kcol"><h4>CPCV <span>1</span></h4><div class="kc al"><b>Rita Gomes</b><small>T2 · Gualtar</small><span class="pill p-am">Escritura em 9 dias</span></div></div>
+        <div class="kcol"><h4>Escritura <span>1</span></h4><div class="kc"><b>Nuno Pinto</b><small>Moradia · Lamaçães</small><span class="pill p-vd">Escritura agendada</span></div></div>
+        <div class="kcol"><h4>Negócio concluído <span>1</span></h4><div class="kc"><b>Sara Dias</b><small>T1 · Braga</small><span class="pill p-vd">Concluído</span></div></div>
+      </div>
+      <p class="fict">Ilustração com dados fictícios. A âmbar, os compradores que precisam de atenção.</p>
+    </div>
+    <div class="notas"><b>Fala:</b> Mostrar a vista de funil na app real. Perguntar ao consultor em que etapa estão hoje os compradores dele. O alerta a âmbar aparece quando uma lead está há 10 dias sem receber imóveis, ou quando o prazo da escritura se aproxima.</div>
+  </div>
+</section>
+
+<!-- 6 REUNIÃO AGENDADA: SEGUIMENTOS -->
+<section class="slide noite" id="s5">
+  <span class="num">13 de 20</span>
+  <div class="inner">
+    <span class="tag">Proprietários · reunião</span>
+    <h2>Marcas a reunião. A lista de seguimentos aparece sozinha.</h2>
+    <div class="flow flow2" id="flow6">
+      <div class="tel">
+        <div class="iph">
+          <div class="ilha"></div>
+          <div class="ec">
+            <div class="ec-t">Marcar reunião</div>
+            <div class="cp"><small>Proprietário</small><b>Família Neves</b></div>
+            <div class="cp2"><div class="cp"><small>Data</small><b>12 dez</b></div><div class="cp"><small>Hora</small><b>15:00</b></div></div>
+            <div class="cp"><small>Imóvel</small><b>T3 · Gualtar · Braga</b></div>
+            <div class="cp"><small>Etapa do funil</small><b>Marcação de reunião</b></div>
+            <div class="gb">Marcar reunião</div>
+          </div>
+        </div>
+        <p class="fict">Ilustração com dados fictícios</p>
+      </div>
+      <div class="saida compacta">
+        <div class="auto" style="--d:.2s"><span class="at">Na hora</span><b>A reunião, no calendário</b></div>
+        <div class="auto" style="--d:.4s"><span class="at">5 horas depois</span><b>Mensagem de agradecimento</b></div>
+        <div class="auto" style="--d:.6s"><span class="at">Dia 2</span><b>Enviar dossier digital e página de Instagram</b></div>
+        <div class="auto" style="--d:.8s"><span class="at">Dia 7</span><b>Chamada de follow-up</b></div>
+        <div class="auto" style="--d:1s"><span class="at">Dia 14</span><b>Chamada de follow-up</b></div>
+        <div class="auto" style="--d:1.2s"><span class="at">Dia 22</span><b>Chamada de follow-up</b></div>
+        <div class="auto" style="--d:1.4s"><span class="at">Dia 30</span><b>Chamada de follow-up para fechar a angariação</b></div>
+      </div>
+    </div>
+    <div class="notas"><b>Fala:</b> Marcar a reunião de angariação na app e mostrar o calendário a encher-se com estes seguimentos. Ideia a transmitir: o consultor só tem de fazer, não de se lembrar. Se alterar a data da reunião, as tarefas por fazer mudam com ela.</div>
+  </div>
+</section>
+
+<!-- PROPRIETÁRIOS: TAREFAS E FUNIL -->
+<section class="slide" id="sp1">
+  <span class="num">14 de 20</span>
+  <div class="inner duo">
+    <div>
+      <span class="tag">Proprietários · etapas</span>
+      <h2>Cada tarefa feita faz avançar o proprietário.</h2>
+      <div class="regras">
+        <div class="card"><h3>Marcas a tarefa como feita</h3><p>O proprietário passa sozinho à etapa seguinte do funil. Só avança, nunca recua.</p></div>
+        <div class="card"><h3>Mudas a etapa à mão</h3><p>As tarefas das etapas que ficaram para trás passam a feitas.</p></div>
+        <div class="card"><h3>Quando fica angariado</h3><p>As tarefas que faltavam desaparecem, porque já não são precisas. O que já estava feito fica no histórico.</p></div>
+      </div>
+    </div>
+    <div class="ui">
+      <h4>Isabel Meireles</h4>
+      <div class="chips"><span>Reunião de angariação</span><span class="on">Dossier + Instagram</span><span>Imóvel vendido</span></div>
+      <div class="cx">
+        <div class="tf"><span class="ck2 f"></span><div><b style="text-decoration:line-through;color:var(--ink2)">Reunião de angariação</b><small>14 out, 18:30</small></div></div>
+        <div class="tf"><span class="ck2 f"></span><div><b style="text-decoration:line-through;color:var(--ink2)">Mensagem de agradecimento</b><small>14 out, 23:30</small></div></div>
+        <div class="tf"><span class="ck2"></span><div><b>Enviar dossier e página de Instagram</b><small>amanhã, 10:00</small><small style="margin-top:3px">&#9744; Google Calendar</small></div></div>
+        <div class="tf"><span class="ck2"></span><div><b>Chamada de follow-up</b><small>dia 7</small></div></div>
+      </div>
+      <p class="fict">Ilustração com dados fictícios</p>
+    </div>
+  </div>
+  <div class="inner"><div class="notas"><b>Fala:</b> Mostrar a ficha de um proprietário. Quem marca o dossier como feito vê o proprietário passar de etapa. A caixa "Google Calendar" é para as tarefas que o consultor considera importantes: abre o Google Calendar dele com a marcação preenchida. A chamada de angariação abre o formulário para fechar a angariação.</div></div>
+</section>
+
+<!-- PROPRIETÁRIOS: CALENDÁRIO E DASHBOARD -->
+<section class="slide alt" id="sp2">
+  <span class="num">15 de 20</span>
+  <div class="inner">
+    <span class="tag">Proprietários · calendário e dashboard</span>
+    <h2>O mesmo para os proprietários, com o imóvel à vista.</h2>
+    <div class="trio">
+      <div class="ui">
+        <span class="tit">Ficha do proprietário</span>
+        <div class="tf"><span class="ck2"></span><div><b>Enviar dossier e página de Instagram</b><small>amanhã, 10:00</small></div></div>
+        <div class="tf at"><span class="ck2"></span><div><b>Chamada: ponto de situação da venda</b><small>segunda, 09:00, em atraso</small></div></div>
+      </div>
+      <div class="seta">&rarr;<small>A reunião cria o plano</small></div>
+      <div class="ui">
+        <span class="tit">Calendário · Esta semana</span>
+        <div class="lin"><div><b>10:00 · Enviar dossier a Família Almeida</b><small>Proprietário</small></div><span class="pill p-az">Seguimento</span></div>
+        <div class="lin"><div><b>15:00 · Reunião de angariação: Família Neves</b><small>Proprietário</small></div><span class="pill p-cz">Evento</span></div>
+      </div>
+      <div class="seta">&rarr;<small>E vai para os seguimentos</small></div>
+      <div class="ui">
+        <span class="tit">Dashboard · Seguimentos da semana</span>
+        <div class="sg"><div><b>Ana Peixoto</b><span class="pill p-am">Follow up</span><small>T2 · Creixomil · Guimarães</small></div><span class="go">Abrir ficha</span></div>
+        <div class="sg"><div><b>Família Almeida</b><span class="pill p-az">Enviar dossier</span><small>T3 · Gualtar · Braga</small></div><span class="go">Abrir ficha</span></div>
+      </div>
+    </div>
+    <p class="lead" style="margin-top:26px">Nos seguimentos, cada proprietário traz o imóvel que tem: tipologia, freguesia e concelho. Os compradores mostram só o nome e o que há para fazer.</p>
+    <p class="fict">Ilustração com dados fictícios</p>
+    <div class="notas"><b>Fala:</b> Mostrar a mesma tarefa na ficha, no calendário e no dashboard. No dashboard o proprietário aparece com o imóvel por baixo do nome, para o consultor perceber de que casa se trata sem abrir a ficha.</div>
+  </div>
+</section>
+
+<!-- PROPRIETÁRIOS: FUNIL -->
+<section class="slide alt" id="s6">
+  <span class="num">16 de 20</span>
+  <div class="inner">
+    <span class="tag">Proprietários · funil</span>
+    <h2>Todos os proprietários, etapa a etapa.</h2>
+    <p class="lead">Do particular que vende sozinho até à angariação. Cada proprietário tem a sua etapa e o seu próximo passo.</p>
+    <div class="flow2" id="flow5">
+      <div class="hf grande">
+        <div class="hrow">
+        <div class="hc"><div class="hh">FSBO</div><i class="novo"><b>Rui Pinto</b><small>Ligar e marcar reunião</small></i><i><b>Elisa Barros</b><small>Ligar hoje, 09:00</small></i><i><b>Alberto Neto</b><small>Marcar reunião, sexta</small></i><i><b>Cristina Lima</b><small>Segundo contacto, quarta</small></i><i class="al"><b>Vasco Rego</b><small>Sem contacto há 8 dias</small></i></div>
+        <div class="hc"><div class="hh">Marcação de reunião</div><i><b>Família Neves</b><small>Reunião quinta, 15:00</small></i><i><b>Paula Brito</b><small>Confirmar reunião, amanhã</small></i><i><b>Sérgio Cunha</b><small>Reunião sexta, 10:00</small></i></div>
+        <div class="hc"><div class="hh">Reunião de angariação</div><i><b>Joana Cunha</b><small>Agradecer, hoje 17:00</small></i><i><b>Luís Matos</b><small>Agradecer, hoje 12:00</small></i><i class="al"><b>Família Sá</b><small>Mensagem em atraso</small></i></div>
+        <div class="hc"><div class="hh">Dossier + Instagram</div><i><b>Família Almeida</b><small>Enviar dossier, amanhã</small></i><i><b>Bruno Faria</b><small>Enviar dossier, hoje</small></i></div>
+        <div class="hc"><div class="hh">Imóvel vendido</div><i><b>Teresa Gil</b><small>Chamada de follow-up, quarta</small></i><i><b>Rosa Martins</b><small>Chamada de follow-up, sexta</small></i></div>
+        <div class="hc"><div class="hh">Chamada follow up 1</div><i><b>Fernando Rocha</b><small>Ligar hoje, 09:00</small></i><i class="al"><b>Ana Peixoto</b><small>Chamada em atraso 2 dias</small></i></div>
+        <div class="hc"><div class="hh">Chamada follow up 2</div><i><b>Manuel Vaz</b><small>Ligar quarta, 09:00</small></i></div>
+        <div class="hc"><div class="hh">Angariado</div><i><b>Família Ferreira</b><small>Criar plano de angariação</small></i><i><b>Dora Veiga</b><small>Marcar fotografias</small></i></div>
+        </div>
+      </div>
+    </div>
+    <p class="fict">Ilustração com dados fictícios. Em cada cartão, a próxima ação do consultor. A âmbar, o que está em atraso.</p>
+    <div class="notas"><b>Fala:</b> Mostrar a vista de funil na app real. Cada etapa é um passo no caminho até à angariação. A âmbar, os proprietários que precisam de atenção. O proprietário novo entra em FSBO e avança à medida que o consultor muda o estado na ficha.</div>
+  </div>
+</section>
+
+<!-- PLANO DE ANGARIAÇÃO -->
+<section class="slide" id="s7">
+  <span class="num">17 de 20</span>
+  <div class="inner">
+    <span class="tag">Angariação · plano</span>
+    <h2>Depois da assinatura, há um plano para vender.</h2>
+    <p class="lead" style="margin-top:12px">Blocos de 10 dias, com as ações de marketing e as bandeiras de follow up ao proprietário. Toca numa bandeira e a app diz o que fazer.</p>
+    <div class="ui plano" id="plano" style="margin-top:20px">
+      <div class="gr"><table id="grelha" aria-label="Ilustração do plano de angariação"></table>
+        <div class="leg">
+          <span><svg class="bd" viewBox="0 0 24 24" fill="#d93025"><path d="M5 3v18h2v-7h11l-2-4 2-4H7V3z"/></svg>Follow up ao proprietário</span>
+          <span><i style="background:var(--verde)"></i>Feita</span>
+          <span><i style="background:var(--ambar)"></i>Em atraso</span>
+          <span>Cada coluna é um bloco de 10 dias</span>
+        </div>
+        <p class="fict">Animação ilustrativa com dados fictícios</p>
+      </div>
+      <div class="folha" id="folha">
+        <div class="fh"><b>Follow up com o proprietário</b><small>Apartamento T2, Gualtar</small><small>Dias 51 a 60 · prevista para quinta</small></div>
+        <div class="fa" id="fa1"><span class="ck"></span><div><b>Ligar ao proprietário</b><small>Ponto de situação da venda e visitas da semana</small></div></div>
+        <div class="fa" id="fa2"><span class="ck"></span><div><b>Enviar o relatório</b><small>Relatório de angariação em A4, com as ações realizadas</small></div></div>
+        <div class="fb" id="fb">Marcar como feita</div>
+      </div>
+      <div class="avrel" id="avrel"><b>O relatório</b> é explicado no slide seguinte, <b>18 de 20</b> <span>&#8595;</span></div>
+      <svg class="cur" id="cur" viewBox="0 0 24 24" width="26" height="26"><path d="M4 2l15 9-7 1.5L8.5 20z" fill="#1d1d1f" stroke="#fff" stroke-width="1.5" stroke-linejoin="round"/></svg>
+    </div>
+    <div class="notas"><b>Fala:</b> Seguir a animação: o consultor toca na bandeira, a app lembra-o de ligar ao proprietário e de enviar o relatório, e ele marca como feita. Este é o antídoto para o "prometeu muito e depois não fez nada".</div>
+  </div>
+</section>
+
+<!-- RELATÓRIO -->
+<section class="slide alt" id="s8">
+  <span class="num">18 de 20</span>
+  <div class="inner rel">
+    <div class="relt">
+      <span class="tag">Angariação · relatório</span>
+      <h2>O proprietário vê o trabalho feito.</h2>
+      <p class="lead">Página 1: cronograma da angariação, igual ao plano. Página 2: feedback das visitas e das propostas, quando existem. Pronto para enviar ou imprimir.</p>
+      <p class="fict">Ilustração com dados fictícios</p>
+    </div>
+    <div class="pgs">
+      <div class="a4 grande"><span class="pg">Página 1 de 2</span>
+      <h5>Senhora Maria Almeida</h5>
+      <p class="in">Este relatório resume o trabalho realizado na angariação deste imóvel até ao dia 60 de 180: a 1ª fase está concluída. Cada coluna é um bloco de 10 dias.</p>
+      <div class="rdash"><div><b>12</b><span>Visitas realizadas</span></div><div><b>2</b><span>Propostas efetuadas</span></div></div>
+      <div class="gr rel-gr"><table id="grelhaRel" aria-label="Cronograma da angariação"></table></div>
+      <div class="leg"><span><i style="background:var(--verde)"></i>Ação feita</span></div>
+      <div class="desp"><span>Com os melhores cumprimentos,</span><span>Não hesite em contactar-nos para qualquer esclarecimento.</span><em>Miguel Figueiredo<small>miguel@acelabs.pt<br>+351 900 000 000</small></em></div>
+    </div>
+      <div class="a4 grande"><span class="pg">Página 2 de 2</span>
+        <h5>Feedback</h5>
+        <h6 class="fbh">Visitas realizadas<small>12 visitas, com feedback de 5</small></h6>
+        <ul class="fbl"><li><b>18 dez</b><span>Gostaram da luz e da cozinha. Acharam o quarto principal pequeno.</span></li><li><b>18 dez</b><span>Interessados. Pediram uma segunda visita com o cônjuge.</span></li><li><b>21 dez</b><span>Gostaram da zona. Acharam o preço acima do esperado.</span></li><li><b>9 jan</b><span>Procuravam um T3. Não é o perfil pretendido.</span></li><li><b>21 fev</b><span>Muito interessados. Vão pensar numa proposta.</span></li></ul>
+        <h6 class="fbh">Propostas efetuadas<small>2 propostas</small></h6>
+        <ul class="fbl"><li><b>24 fev · 215.000 €</b><span>Recusada pelo proprietário, abaixo do valor mínimo acordado.</span></li><li><b>28 fev · 232.000 €</b><span>Em negociação. Contraproposta enviada ao comprador.</span></li></ul>
+      </div>
+    </div>
+  </div>
+  <div class="inner"><div class="notas"><b>Fala:</b> Abrir um relatório real na app. São duas páginas A4: a primeira com o cronograma e a despedida, a segunda com o feedback das visitas e das propostas. Esta segunda página só aparece quando há feedback registado. É a prova que o consultor mostra ao proprietário nas conversas de acompanhamento e na renovação.</div></div>
+</section>
+
+<!-- CALENDÁRIO -->
+<section class="slide" id="s9">
+  <span class="num">19 de 20</span>
+  <div class="inner duo">
+    <div>
+      <span class="tag">Calendário</span>
+      <h2>Geres tudo no calendário, sem criares tarefas à mão.</h2>
+      <p class="lead">O calendário junta o que as automações criaram: seguimentos a compradores, contactos a proprietários e ações dos planos de angariação. Filtras por tipo de cliente e vês o dia, a semana ou o mês.</p>
+    </div>
+    <div class="ui">
+      <div class="per"><span>Tarefas</span><span>Dia</span><span class="on">Semana</span><span>Mês</span></div>
+      <div class="chips"><span class="on">Todos</span><span>Compradores</span><span>Proprietários</span><span>Angariações</span></div>
+      <div class="cx">
+        <div class="lin"><div><b>09:00 · Propor visita a Carlos Matos</b><small>Comprador</small></div><span class="pill p-az">Seguimento</span></div>
+        <div class="lin"><div><b>09:00 · Placa de venda: T2 Gualtar</b><small>Angariação</small></div><span class="pill p-vd">Ação</span></div>
+        <div class="lin"><div><b>11:00 · Reunião de angariação: Família Neves</b><small>Proprietário</small></div><span class="pill p-cz">Evento</span></div>
+        <div class="lin"><div><b>Follow up com o proprietário: Moradia Ferreiros</b><small>Angariação</small></div><span class="pill p-am">Atraso</span></div>
+      </div>
+      <p class="fict">Ilustração com dados fictícios</p>
+    </div>
+  </div>
+  <div class="inner">
+    <div class="grid g4" style="margin-top:26px">
+      <div class="card"><h3>Marcar como feita</h3><p>Um toque e a tarefa fecha. A ficha do cliente fica atualizada.</p></div>
+      <div class="card"><h3>Adiar ou arrastar</h3><p>Passas a tarefa para outro dia, com a mesma hora.</p></div>
+      <div class="card"><h3>Abrir a ficha</h3><p>De qualquer tarefa vais direto ao comprador ou ao proprietário.</p></div>
+      <div class="card"><h3>Levar para o teu calendário</h3><p>Pões a tarefa no telemóvel e, nas importantes, marcas "Google Calendar".</p></div>
+    </div>
+    <div class="notas"><b>Fala:</b> Mostrar o calendário da semana na app real. Reforçar que o consultor não cria estas tarefas à mão, vêm das automações. Também pode criar marcações e tarefas próprias com o botão de adicionar. O Google Calendar não fica cheio com tudo: só vão as tarefas que o consultor marcar.</div>
+  </div>
+</section>
+
+<!-- 10 PRÓXIMO PASSO -->
+<section class="slide noite" id="s11">
+  <span class="num">20 de 20</span>
+  <div class="inner">
+    <span class="tag">Próximo passo</span>
+    <h2>Vês o Cockpit a funcionar com a tua carteira?</h2>
+    <p class="lead">Uma demonstração de 30 minutos, sem custo. Vemos a tua rotina e como o Cockpit se encaixa nela. As condições são apresentadas na reunião.</p>
+    <a class="btn" href="mailto:miguel@acelabs.pt?subject=Cockpit">miguel@acelabs.pt</a>
+    <p class="nota">Ace Labs · Braga · acelabs.pt</p>
+    <div class="notas"><b>Fala:</b> Fechar com uma data concreta: "Consegues quinta ou sexta?". Não falar de preço no deck.</div>
+  </div>
+</section>
+
+<div class="dica">Setas ou espaço para avançar · N mostra as notas</div>
+
+<script>
+(function(){
+  // grelha do plano: ações e blocos reais do plano padrão (lib/angariacao.ts), 18 blocos de 10 dias
+  var acoes=[
+    ["Follow up",[2,3,5,6,8,9,10,12,14,15,16,17],true],
+    ["Fotografias/Vídeo",[1]],["Placa de Venda",[1]],["Inserção Portais/Site",[1,2,3]],
+    ["Propostas Múltiplas",[1,2,4,5,9,10,15,16]],["Distribuição Flyers",[2,8,14]],
+    ["Newsletter Base de Dados",[2,6,9,12,16]],["Campanha Social Media",[2,5,8,11,14,17]],
+    ["Campanha META",[2,5,12,16]],["Newsletter Agências",[2,6,9,12,16]],["Open House",[2,9]],
+    ["Refresh do Anúncio",[3,6,9,12,15,17]],["Parceria negócios na zona",[2,8,14]]
+  ];
+  var hoje=6, atraso={"Newsletter Base de Dados":[6]};
+  var FLAG='<svg viewBox="0 0 24 24" fill="currentColor"><path d="M5 3v18h2v-7h11l-2-4 2-4H7V3z"/></svg>';
+  var CHK='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M5 12l4 4 10-10"/></svg>';
+  var t=document.getElementById('grelha'), h='<tr><th></th>';
+  [0,1,2].forEach(function(f){ h+='<th class="ph" colspan="6">'+(f+1)+'ª fase</th>'; });
+  h+='</tr><tr><th></th>';
+  for(var g=1;g<=6;g++) h+='<th class="d3" colspan="3">'+(g*30)+' dias</th>';
+  h+='</tr><tr><th></th>';
+  for(var b=1;b<=18;b++) h+='<th class="b'+(b===hoje?' hj':'')+'">'+(b*10)+'</th>';
+  h+='</tr>';
+  acoes.forEach(function(a,ri){
+    h+='<tr><td class="n">'+a[0]+'</td>';
+    for(var b=1;b<=18;b++){
+      var tem=a[1].indexOf(b)>=0, c='c v', ic='', id='';
+      if(tem){
+        var feita=b<hoje, late=(atraso[a[0]]||[]).indexOf(b)>=0;
+        if(a[2]){
+          c='c fl'+(feita?' f':''); ic=feita?FLAG:'<span style="color:#d93025">'+FLAG+'</span>';
+          if(b===hoje){ id=' id="alvo"'; c+=' alvo'; }
+        } else if(late){ c='c a'; }
+        else if(feita){ c='c f'; ic=CHK; }
+        else c='c p';
+      }
+      h+='<td'+id+' class="'+c+'">'+ic+'</td>';
+    }
+    h+='</tr>';
+  });
+  t.innerHTML=h;
+  // cronograma do relatório: só a 1ª fase (blocos 1 a 6), tudo feito
+  (function(){
+    var r=document.getElementById('grelhaRel'); if(!r) return;
+    var x='<tr><th></th><th class="ph" colspan="6">1ª fase</th></tr><tr><th></th>';
+    for(var b=1;b<=6;b++) x+='<th class="b">'+(b*10)+'</th>';
+    x+='</tr>';
+    acoes.forEach(function(a){
+      x+='<tr><td class="n">'+a[0]+'</td>';
+      for(var b=1;b<=6;b++){
+        var tem=a[1].indexOf(b)>=0, c='c v', ic='';
+        if(tem){ if(a[2]){ c='c fl f'; ic=FLAG; } else { c='c f'; ic=CHK; } }
+        x+='<td class="'+c+'">'+ic+'</td>';
+      }
+      x+='</tr>';
+    });
+    r.innerHTML=x;
+  })();
+
+
+  // animação ilustrativa: toca na bandeira, a app lembra as duas ações e marca como feita
+  (function(){
+    var pl=document.getElementById('plano'), cur=document.getElementById('cur'), alvo=document.getElementById('alvo'),
+        fa1=document.getElementById('fa1'), fa2=document.getElementById('fa2'), fb=document.getElementById('fb'), av=document.getElementById('avrel'),
+        tm=[], ativo=false;
+    var reduz=window.matchMedia&&matchMedia('(prefers-reduced-motion:reduce)').matches;
+    function pos(el,dx,dy){ var r=el.getBoundingClientRect(), q=pl.getBoundingClientRect(); return 'translate('+(r.left-q.left+r.width*dx)+'px,'+(r.top-q.top+r.height*dy)+'px)'; }
+    function ao(ms,f){ tm.push(setTimeout(f,ms)); }
+    function limpa(){ tm.forEach(clearTimeout); tm=[]; }
+    function reset(){
+      pl.classList.remove('s-sheet'); av.classList.remove('on'); fa1.classList.remove('ok'); fa2.classList.remove('ok'); fb.classList.remove('ok'); fb.textContent='Marcar como feita';
+      alvo.classList.remove('f'); alvo.innerHTML='<span style="color:#d93025">'+FLAG+'</span>';
+      cur.style.transition='none'; cur.style.transform='translate('+(pl.clientWidth-90)+'px,'+(pl.clientHeight-30)+'px)'; cur.classList.remove('on');
+      void cur.offsetWidth; cur.style.transition='';
+    }
+    function clica(){ cur.classList.remove('clique'); void cur.offsetWidth; cur.classList.add('clique'); }
+    function ciclo(){
+      if(!ativo||reduz) return;
+      reset();
+      ao(500,function(){ cur.classList.add('on'); cur.style.transform=pos(alvo,.55,.6); });
+      ao(1700,function(){ clica(); });
+      ao(2000,function(){ pl.classList.add('s-sheet'); });
+      ao(3000,function(){ fa1.classList.add('ok'); });
+      ao(4000,function(){ fa2.classList.add('ok'); });
+      ao(5000,function(){ cur.style.transform=pos(fb,.6,.6); });
+      ao(6100,function(){ clica(); fb.classList.add('ok'); fb.textContent='Feita'; alvo.classList.add('f'); alvo.innerHTML=FLAG; });
+      ao(7600,function(){ pl.classList.remove('s-sheet'); cur.classList.remove('on'); });
+      ao(7000,function(){ av.classList.add('on'); });
+      ao(10200,ciclo);
+    }
+    if(reduz||!('IntersectionObserver' in window)){ pl.classList.add('s-sheet'); return; }
+    new IntersectionObserver(function(es){ es.forEach(function(e){
+      if(e.isIntersecting&&!ativo){ ativo=true; ciclo(); }
+      else if(!e.isIntersecting){ ativo=false; limpa(); reset(); }
+    }); },{threshold:.6}).observe(document.getElementById('s7'));
+  })();
+
+  var fl=document.getElementById('flow'), fn=[].slice.call(document.querySelectorAll('#fn span')), pos=0, tim=null;
+  function anda(){ fn.forEach(function(x,i){ x.classList.toggle('on',i===pos); }); pos=(pos+1)%fn.length; }
+  if('IntersectionObserver' in window){
+    new IntersectionObserver(function(es){ es.forEach(function(e){
+      if(e.isIntersecting){ fl.classList.add('on-view'); if(!tim){ pos=0; anda(); tim=setInterval(anda,1400); } }
+      else { fl.classList.remove('on-view'); clearInterval(tim); tim=null; }
+    }); },{threshold:.5}).observe(document.getElementById('s3'));
+  } else { fl.classList.add('on-view'); }
+
+  [].slice.call(document.querySelectorAll('.flow2')).forEach(function(f){
+    if('IntersectionObserver' in window){
+      new IntersectionObserver(function(es){ es.forEach(function(e){ f.classList.toggle('on-view',e.isIntersecting); }); },{threshold:.5}).observe(f.closest('.slide'));
+    } else { f.classList.add('on-view'); }
+  });
+
+
+  // dashboard (ecrã 4): a vista percorre semana, mês, trimestre e ano, com os números e as barras a adaptarem-se
+  (function(){
+    var sl=document.getElementById('s10'), tabs=[].slice.call(document.querySelectorAll('#dsh-tabs span'));
+    if(!sl||!tabs.length) return;
+    // metas anuais fictícias: angariações 24, faturação 75.000 €, visitas 140, reuniões 60, transações 14; 46 semanas úteis
+    var D={
+      semana:{a:[1,0.5],f:[3200,null],fe:7500,v:[4,3],r:[1,1.3],t:[0,0.3]},
+      mes:{a:[2,2],f:[5400,6250],fe:9800,v:[9,11.7],r:[4,5],t:[1,1.2]},
+      trimestre:{a:[5,6],f:[14100,18750],fe:21500,v:[31,35],r:[13,15],t:[3,3.5]},
+      ano:{a:[17,24],f:[52300,75000],fe:68000,v:[108,140],r:[47,60],t:[10,14]}
+    };
+    var ordem=['semana','mes','trimestre','ano'], iv=null, pos=0, manual=false;
+    var reduz=window.matchMedia&&matchMedia('(prefers-reduced-motion:reduce)').matches;
+    function $(i){ return document.getElementById(i); }
+    function pt(n){ return Number.isInteger(n)?String(n):n.toLocaleString('pt-PT',{maximumFractionDigits:1}); }
+    function eur(n){ return Math.round(n).toString().replace(/\B(?=(\d{3})+(?!\d))/g,'.')+' €'; }
+    function cor(f){ f=Math.min(1,Math.max(0,f)); var m=Math.sin(Math.PI*f); return 'hsl('+(f*120-10*m)+' '+(70+5*m)+'% '+(42+8*m)+'%)'; }
+    function barra(id,v,m){ var el=$(id), f=m>0?v/m:0; el.style.width=Math.min(100,f*100)+'%'; el.style.background=cor(f); el.style.opacity=f>0?1:0; el.style.transition='width .7s ease, background .7s ease'; }
+    function conta(id,para,fmt){
+      var el=$(id), de=el._v==null?para:el._v; el._v=para;
+      if(reduz||de===para){ el.textContent=fmt(para); return; }
+      var t0=null; function passo(t){ if(t0===null) t0=t; var k=Math.min(1,(t-t0)/650); el.textContent=fmt(de+(para-de)*(1-Math.pow(1-k,3))); if(k<1) requestAnimationFrame(passo); else el.textContent=fmt(para); }
+      requestAnimationFrame(passo);
+    }
+    function mostra(p){
+      var d=D[p];
+      tabs.forEach(function(t){ t.classList.toggle('on',t.getAttribute('data-p')===p); });
+      $('dsh-ban').style.display=p==='semana'?'':'none';
+      conta('d-a',d.a[0],function(x){ return String(Math.round(x)); }); $('d-ao').textContent='objetivo: '+pt(d.a[1]); barra('d-ab',d.a[0],d.a[1]);
+      conta('d-f',d.f[0],eur); conta('d-fe',d.fe,eur);
+      var fo=$('d-fo'), fbw=$('d-fbw');
+      if(d.f[1]==null){ fo.style.visibility='hidden'; fbw.style.visibility='hidden'; }
+      else { fo.textContent='objetivo: '+eur(d.f[1]); fo.style.visibility='visible'; fbw.style.visibility='visible'; barra('d-fb',d.f[0],d.f[1]); }
+      [['v','d-vn','d-vm','d-vb'],['r','d-rn','d-rm','d-rb'],['t','d-tn','d-tm','d-tb']].forEach(function(x){
+        conta(x[1],d[x[0]][0],function(n){ return String(Math.round(n)); }); $(x[2]).textContent=pt(d[x[0]][1]); barra(x[3],d[x[0]][0],d[x[0]][1]);
+      });
+    }
+    function para(){ clearInterval(iv); iv=null; }
+    function inicia(){ para(); if(reduz||manual) return; iv=setInterval(function(){ pos=(pos+1)%ordem.length; mostra(ordem[pos]); },3400); }
+    tabs.forEach(function(t){ t.style.cursor='pointer'; t.addEventListener('click',function(){ manual=true; para(); pos=ordem.indexOf(t.getAttribute('data-p')); mostra(ordem[pos]); }); });
+    mostra('semana');
+    if('IntersectionObserver' in window){
+      new IntersectionObserver(function(es){ es.forEach(function(e){
+        if(e.isIntersecting){ manual=false; pos=0; mostra('semana'); inicia(); } else { para(); }
+      }); },{threshold:.6}).observe(sl);
+    }
+  })();
+
+  // dashboard (ecrã 5): alterna sozinho entre compradores e proprietários; também se pode tocar nos botões
+  (function(){
+    var sl=document.getElementById('sd2'), chips=[].slice.call(document.querySelectorAll('#sg-chips span'));
+    if(!sl||!chips.length) return;
+    var N={c:34,p:14}, ordem=['c','p'], iv=null, pos=0, manual=false;
+    var reduz=window.matchMedia&&matchMedia('(prefers-reduced-motion:reduce)').matches;
+    function $(i){ return document.getElementById(i); }
+    function mostra(g){
+      chips.forEach(function(t){ t.classList.toggle('on',t.getAttribute('data-g')===g); });
+      $('sg-c').style.display=g==='c'?'':'none'; $('sg-p').style.display=g==='p'?'':'none';
+      $('sg-tit').textContent='Seguimentos da semana ('+(N.c+N.p)+')';
+      $('sg-vt').textContent='Ver todos ('+N[g]+')';
+      var el=$(g==='c'?'sg-c':'sg-p'); if(!reduz&&el.animate) el.animate([{opacity:0,transform:'translateY(6px)'},{opacity:1,transform:'none'}],{duration:350,easing:'ease'});
+    }
+    function para(){ clearInterval(iv); iv=null; }
+    function inicia(){ para(); if(reduz||manual) return; iv=setInterval(function(){ pos=(pos+1)%ordem.length; mostra(ordem[pos]); },3400); }
+    chips.forEach(function(t){ t.style.cursor='pointer'; t.addEventListener('click',function(){ manual=true; para(); pos=ordem.indexOf(t.getAttribute('data-g')); mostra(ordem[pos]); }); });
+    mostra('c');
+    if('IntersectionObserver' in window){
+      new IntersectionObserver(function(es){ es.forEach(function(e){
+        if(e.isIntersecting){ manual=false; pos=0; mostra('c'); inicia(); } else { para(); }
+      }); },{threshold:.6}).observe(sl);
+    }
+  })();
+
+  // diapositivo 4: vista explodida da plataforma. As camadas destacam-se sozinhas, ao passar o rato/tocar, e o rato inclina a cena
+  (function(){
+    var sl=document.getElementById('s3b'), stack=document.getElementById('stack'); if(!sl||!stack) return;
+    var lays=[].slice.call(stack.querySelectorAll('.lay')), lgs=[].slice.call(document.querySelectorAll('#legl .lg')), modo=document.getElementById('modo'), cena=document.getElementById('cena');
+    var reduz=window.matchMedia&&matchMedia('(prefers-reduced-motion:reduce)').matches, iv=null, atual=-1, mexeu=false;
+    function ativa(i){ atual=i; lays.forEach(function(l){ l.classList.toggle('on',+l.getAttribute('data-i')===i); }); lgs.forEach(function(g){ g.classList.toggle('on',+g.getAttribute('data-i')===i); }); }
+    function para(){ clearInterval(iv); iv=null; }
+    function auto(){ para(); if(reduz||mexeu) return; ativa(4); iv=setInterval(function(){ ativa(atual<=0?4:atual-1); },2800); }
+    function manual(i){ mexeu=true; para(); ativa(i); }
+    lays.concat(lgs).forEach(function(e){
+      var i=+e.getAttribute('data-i');
+      e.addEventListener('pointerenter',function(){ manual(i); });
+      e.addEventListener('click',function(){ manual(i); });
+    });
+    [].forEach.call(modo.querySelectorAll('button'),function(b){ b.addEventListener('click',function(){ mexeu=true; para(); stack.classList.toggle('mob',b.getAttribute('data-m')==='mob'); [].forEach.call(modo.querySelectorAll('button'),function(x){ x.classList.toggle('on',x===b); }); }); });
+    cena.addEventListener('pointermove',function(e){
+      if(reduz) return; var r=cena.getBoundingClientRect(), x=(e.clientX-r.left)/r.width-.5, y=(e.clientY-r.top)/r.height-.5;
+      stack.style.setProperty('--rz',(-22+x*18)+'deg'); stack.style.setProperty('--rx',((stack.classList.contains('mob')?52:58)-y*10)+'deg');
+    });
+    cena.addEventListener('pointerleave',function(){ stack.style.removeProperty('--rz'); stack.style.removeProperty('--rx'); });
+    if('IntersectionObserver' in window){
+      new IntersectionObserver(function(es){ es.forEach(function(e){
+        if(e.isIntersecting){ mexeu=false; stack.classList.remove('mob'); [].forEach.call(modo.querySelectorAll('button'),function(x,i){ x.classList.toggle('on',i===0); }); if(reduz) ativa(4); else auto(); } else { para(); }
+      }); },{threshold:.6}).observe(sl);
+    } else ativa(4);
+  })();
+
+  var slides=[].slice.call(document.querySelectorAll('.slide'));
+  function atual(){
+    var y=window.scrollY+window.innerHeight/2, i=0;
+    slides.forEach(function(s,n){ if(s.offsetTop<=y) i=n; });
+    return i;
+  }
+  document.addEventListener('keydown',function(e){
+    var k=e.key;
+    if(k==='n'||k==='N'){ document.body.classList.toggle('ver-notas'); return; }
+    var i=atual();
+    if(k==='ArrowRight'||k==='ArrowDown'||k==='PageDown'||k===' '){ e.preventDefault(); if(slides[i+1]) slides[i+1].scrollIntoView(); }
+    if(k==='ArrowLeft'||k==='ArrowUp'||k==='PageUp'){ e.preventDefault(); if(slides[i-1]) slides[i-1].scrollIntoView(); }
+  });
+})();
+</script>
+</body>
+</html>
