@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { Campo, CampoTelemovel, Escolha, Texto } from "@/components/crm/Campos";
+import { Campo, CampoTelemovel, Escolha, Euros, Texto } from "@/components/crm/Campos";
 import SeletorLocalizacao from "@/components/crm/SeletorLocalizacao";
 import { CANAIS_ORIGEM, PREFIXOS, TIPOLOGIAS, TIPOS_NEGOCIO, tiposImovelPara } from "@/lib/comprador";
 import type { Proprietario } from "@/lib/proprietario";
@@ -115,7 +115,7 @@ export default function FormProprietario({
             className="w-full rounded-lg border border-black/10 bg-white px-2.5 py-1.5 text-sm"
           />
         </div>
-        <Texto label="Valor pedido (EUR)" type="number" value={v.valor} onChange={set("valor")} />
+        <Euros label="Valor pedido" value={v.valor} onChange={set("valor")} />
         <Campo label="Observações adicionais">
           <textarea
             value={v.observacoes}

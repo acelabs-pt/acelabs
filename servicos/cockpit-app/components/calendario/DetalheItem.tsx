@@ -27,6 +27,7 @@ export default function DetalheItem({
   onAlternar,
   onApagar,
   onMudar,
+  semLigacao = false,
 }: {
   t: Tarefa;
   onFechar: () => void;
@@ -34,11 +35,13 @@ export default function DetalheItem({
   onApagar: () => void;
   /** Mudar o dia e a hora (no telemóvel não se arrasta na grelha). */
   onMudar?: (quando: Date) => void;
+  /** Aberto a partir da própria ficha: não mostra "Abrir ficha". */
+  semLigacao?: boolean;
 }) {
   const arrasto = useArrastarParaFechar(onFechar);
   const [mudar, setMudar] = useState(false);
   const [valor, setValor] = useState(() => (t.inicio ? isoParaLocal(t.inicio) : ""));
-  const l = ligacao(t);
+  const l = semLigacao ? null : ligacao(t);
   const ini = t.inicio ? new Date(t.inicio) : null;
   const hora = t.inicio ? formatarHora(t.inicio) : "";
   const fim = t.fim ? formatarHora(t.fim) : "";

@@ -2,6 +2,7 @@
 
 import { EsqueletoLista } from "@/components/Esqueleto";
 import { useEffect, useMemo, useState } from "react";
+import { InputEuros } from "@/components/crm/Campos";
 import Link from "next/link";
 import SeletorLocalizacao, { type Localizacao } from "@/components/crm/SeletorLocalizacao";
 import { sbBrowser } from "@/lib/supabase-browser";
@@ -10,7 +11,7 @@ import BarraPesquisaFiltros from "@/components/BarraPesquisaFiltros";
 import { combina } from "@/lib/pesquisa";
 import SeletorOrdem from "@/components/SeletorOrdem";
 import { useToast } from "@/components/Toast";
-import { apagarChamada, haQuanto, registarChamadaAgora, ultimosContactos } from "@/lib/contactos";
+import { apagarChamada, barraInatividade, haQuanto, registarChamadaAgora, ultimosContactos } from "@/lib/contactos";
 import SwipeLinha from "@/components/gestos/SwipeLinha";
 import { swipeContacto } from "@/components/gestos/contacto";
 import { contarNovasPorComprador } from "@/lib/oportunidades";
@@ -224,8 +225,8 @@ export default function ListaCompradores() {
             {[5, 6, 7, 8, 9, 10].map((n) => <option key={n} value={n}>{n === 10 ? "10" : `${n} ou mais`}</option>)}
           </select>
           <div className="col-span-2 flex gap-1 md:col-span-1">
-            <input value={valorMin} onChange={(e) => setValorMin(e.target.value)} type="number" inputMode="numeric" placeholder="Preço de" className={`${sel} w-1/2 min-w-0`} />
-            <input value={valorMax} onChange={(e) => setValorMax(e.target.value)} type="number" inputMode="numeric" placeholder="até" className={`${sel} w-1/2 min-w-0`} />
+            <div className="w-1/2 min-w-0"><InputEuros value={valorMin} onChange={setValorMin} placeholder="Preço de" className={`${sel} w-full`} /></div>
+            <div className="w-1/2 min-w-0"><InputEuros value={valorMax} onChange={setValorMax} placeholder="até" className={`${sel} w-full`} /></div>
           </div>
         </div>
         <div className="grid gap-2 sm:grid-cols-3">
@@ -318,7 +319,7 @@ export default function ListaCompradores() {
                     avisar("Chamada registada.", { rotulo: "Desfazer", onAcao: () => apagarChamada(id).then(() => ultimosContactos().then(setUltimos)) });
                   })}
                 >
-                <Link href={`/crm/compradores/${c.id}`} className="block rounded-2xl border border-linha bg-white p-4">
+                <Link href={`/crm/compradores/${c.id}`} className={`block rounded-2xl border border-linha bg-white p-4 ${c.estado === "negocio_concluido" || c.estado === "perdido" ? "" : barraInatividade(ultimos[c.contacto_id], c.created_at)}`}>
                   <div className="flex items-start justify-between gap-2">
                     <div className="min-w-0">
                       <div className="flex items-center gap-2">

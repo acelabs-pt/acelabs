@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import CampoData from "@/components/crm/CampoData";
+import { InputEuros } from "@/components/crm/Campos";
 import { hojeISO } from "@/lib/datas";
 
 export type DadosComissao = {
@@ -18,18 +19,17 @@ function CampoEuros({ label, value, onCommit }: { label: string; value: number |
   return (
     <label className="block text-xs text-secundario">
       {label}
-      <input
-        type="number"
-        inputMode="decimal"
-        min={0}
-        value={local}
-        onChange={(e) => setLocal(e.target.value)}
-        onBlur={() => {
-          const n = local.trim() === "" || Number(local) < 0 ? null : Number(local);
-          if (n !== value) onCommit(n);
-        }}
-        className="mt-1 block w-full rounded-xl border border-black/10 px-3 py-2.5 text-base text-tinta"
-      />
+      <div className="mt-1">
+        <InputEuros
+          value={local}
+          onChange={setLocal}
+          onBlur={() => {
+            const n = local === "" ? null : Number(local);
+            if (n !== value) onCommit(n);
+          }}
+          className="block w-full rounded-xl border border-black/10 px-3 py-2.5 text-base text-tinta"
+        />
+      </div>
     </label>
   );
 }
@@ -51,8 +51,8 @@ export default function Comissao({
     <div className="space-y-3">
       {!soRecebida && (
         <div className="grid gap-3 sm:grid-cols-2">
-          <CampoEuros label="Valor do negócio (€)" value={dados.valor_negocio} onCommit={(v) => onChange({ valor_negocio: v })} />
-          <CampoEuros label="Valor da comissão (€)" value={dados.comissao_valor} onCommit={(v) => onChange({ comissao_valor: v })} />
+          <CampoEuros label="Valor do negócio" value={dados.valor_negocio} onCommit={(v) => onChange({ valor_negocio: v })} />
+          <CampoEuros label="Valor da tua parte da comissão" value={dados.comissao_valor} onCommit={(v) => onChange({ comissao_valor: v })} />
         </div>
       )}
       {soRecebida && dados.comissao_valor != null && (

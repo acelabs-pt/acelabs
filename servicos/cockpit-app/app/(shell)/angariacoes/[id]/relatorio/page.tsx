@@ -61,6 +61,8 @@ export default function Relatorio() {
   const [copiado, setCopiado] = useState(false);
   const [nativa, setNativa] = useState(false);
   const [aGerar, setAGerar] = useState(false);
+  // Mensagem para o proprietário: começa com o texto gerado e pode ser editada antes de enviar (null = ainda não mexida).
+  const [mensagem, setMensagem] = useState<string | null>(null);
   useEffect(() => setNativa(naApp()), []);
 
   useEffect(() => {
@@ -122,22 +124,31 @@ export default function Relatorio() {
     porNome.set(nomeAcao(a), g);
   }
   const agora = new Date();
-  const resumo = [
-    `Ponto de situação: ${ang.titulo} (${formatarDia(agora)})`,
+  // Texto em tom de conversa, como se fosse escrito pelo consultor (pode ser editado antes de enviar).
+  const primeiroNome = proprietario?.split(" ")[0];
+  const paragrafos = [
+    `Olá${primeiroNome ? ` ${primeiroNome}` : ""}, tudo bem? Deixo-lhe um ponto de situação do seu imóvel (${ang.titulo}).`,
     ang.vendido_em
-      ? `Imóvel vendido a ${formatarDia(new Date(ang.vendido_em + "T00:00:00"))}.`
+      ? `O imóvel ficou vendido a ${formatarDia(new Date(ang.vendido_em + "T00:00:00"))}. Obrigado pela confiança!`
       : dia >= 1 && dia <= ang.duracao_dias
       ? `Estamos no dia ${dia} de ${ang.duracao_dias} do contrato.`
       : "",
-    feitas.length ? `Já fizemos ${feitas.length} ${feitas.length === 1 ? "ação" : "ações"} pelo seu imóvel:` : "Ainda não há ações realizadas para apresentar.",
-    ...[...porNome.entries()].map(([nome, g]) => `- ${nome}${g.vezes > 1 ? ` (${g.vezes} vezes, a última a ${curta(g.ultima)})` : ` (${curta(g.ultima)})`}`),
-    visitas.length ? `Visitas realizadas: ${visitas.length}.` : "",
-    propostas.length ? `Propostas recebidas: ${propostas.length}.` : "",
-    "",
-    "Qualquer dúvida, estou ao dispor.",
-  ]
-    .filter((l, i) => l !== "" || i > 2)
-    .join("\n");
+    feitas.length
+      ? [
+          `Até agora fizemos ${feitas.length} ${feitas.length === 1 ? "ação" : "ações"} pelo seu imóvel:`,
+          ...[...porNome.entries()].map(([nome, g]) => `- ${nome}${g.vezes > 1 ? ` (${g.vezes} vezes, a última a ${curta(g.ultima)})` : ` (${curta(g.ultima)})`}`),
+        ].join("\n")
+      : "Ainda estamos a arrancar com as primeiras ações, em breve dou mais notícias.",
+    [
+      visitas.length ? `Já houve ${visitas.length} ${visitas.length === 1 ? "visita" : "visitas"} ao imóvel.` : "",
+      propostas.length ? `Recebemos ${propostas.length} ${propostas.length === 1 ? "proposta" : "propostas"}.` : "",
+    ]
+      .filter(Boolean)
+      .join(" "),
+    "Se tiver alguma dúvida ou quiser falar sobre os próximos passos, diga-me.",
+  ];
+  const resumo = paragrafos.filter(Boolean).join("\n\n");
+  const texto = mensagem ?? resumo;
 
   const meta = `${proprietario ? `${proprietario} · ` : ""}${ang.regime ? `Contrato ${REGIME[ang.regime]} · ` : "Contrato "}${ang.duracao_dias} dias, de ${dataCurta(inicio)} a ${dataLonga(fim)}`;
   const intro =
@@ -194,11 +205,11 @@ export default function Relatorio() {
 
   async function copiar() {
     try {
-      await navigator.clipboard.writeText(resumo);
+      await navigator.clipboard.writeText(texto);
       setCopiado(true);
       setTimeout(() => setCopiado(false), 2500);
     } catch {
-      window.prompt("Copia o resumo:", resumo);
+      window.prompt("Copia o resumo:", texto);
     }
   }
 
@@ -218,12 +229,12 @@ export default function Relatorio() {
             {copiado ? "Copiado" : "Copiar resumo"}
           </button>
           {nativa && (
-            <button onClick={() => void partilhar({ titulo: ang.titulo, texto: resumo })} className="rounded-full bg-azul px-4 py-2 text-sm font-semibold text-white">
+            <button onClick={() => void partilhar({ titulo: ang.titulo, texto })} className="rounded-full bg-azul px-4 py-2 text-sm font-semibold text-white">
               Partilhar
             </button>
           )}
           {tel && (
-            <a href={linkWhatsapp(tel, resumo)} target="_blank" rel="noreferrer" className="rounded-full bg-verde px-4 py-2 text-sm font-semibold text-tinta">
+            <a href={linkWhatsapp(tel, texto)} target="_blank" rel="noreferrer" className="rounded-full bg-verde px-4 py-2 text-sm font-semibold text-tinta">
               Enviar por WhatsApp
             </a>
           )}
@@ -232,6 +243,32 @@ export default function Relatorio() {
           </button>
         </div>
       </div>
+
+      <section className="mx-auto mb-4 max-w-[210mm] space-y-2 rounded-2xl bg-white p-4 shadow-sm print:hidden">
+        {!tel && (
+          <p className="rounded-xl bg-ambar-fundo px-3 py-2 text-sm text-ambar-texto">
+            {proprietario ? `${proprietario} não tem telemóvel na ficha.` : "Esta angariação ainda não tem proprietário associado."}{" "}
+            <Link href={`/angariacoes/${ang.id}`} className="font-semibold underline">
+              {proprietario ? "Abrir a angariação" : "Associar proprietário"}
+            </Link>{" "}
+            para poder enviar por WhatsApp.
+          </p>
+        )}
+        <label className="block text-xs font-medium text-secundario">
+          Mensagem para o proprietário (podes alterar antes de enviar)
+          <textarea
+            value={texto}
+            onChange={(e) => setMensagem(e.target.value)}
+            rows={8}
+            className="mt-1 block w-full rounded-xl border border-black/10 px-3 py-2.5 text-sm text-tinta"
+          />
+        </label>
+        {mensagem !== null && mensagem !== resumo && (
+          <button type="button" onClick={() => setMensagem(null)} className="text-xs font-medium text-azul underline">
+            Voltar ao texto original
+          </button>
+        )}
+      </section>
 
       <article className="folha mx-auto max-w-[210mm] bg-white p-6 text-tinta shadow-sm sm:p-10 print:max-w-none print:p-0 print:shadow-none">
         <header className="border-b border-black/10 pb-5">

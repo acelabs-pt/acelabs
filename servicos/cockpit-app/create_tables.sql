@@ -45,6 +45,7 @@ create table compradores (
   freguesia text,
   tipologia_minima text,
   expectativa_valor numeric(12,2),
+  orcamentos jsonb not null default '[]'::jsonb,  -- orçamento por tipologia: [{ "tipologia": "T2", "valor": 250000 }]
   financiamento text,
   simulacao_credito text,
   precisa_vender boolean,

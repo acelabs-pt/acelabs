@@ -1,7 +1,8 @@
 "use client";
 
 import { alternarGoogleCalendar } from "@/lib/googleCalendar";
-import { reporTarefa } from "@/lib/tarefas";
+import { moverTarefaPara, reporTarefa } from "@/lib/tarefas";
+import DetalheItem from "@/components/calendario/DetalheItem";
 import { EsqueletoLista } from "@/components/Esqueleto";
 import { useCallback, useEffect, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
@@ -40,6 +41,8 @@ export default function FichaProprietario() {
   const router = useRouter();
   const [p, setP] = useState<Proprietario | null>(null);
   const [tarefas, setTarefas] = useState<Tarefa[]>([]);
+  // Tarefa aberta na janela (mudar dia e hora, apagar), a partir de "Próximos passos".
+  const [aberta, setAberta] = useState<string | null>(null);
   const [corresp, setCorresp] = useState<Correspondencia[]>([]);
   const [temAngariacao, setTemAngariacao] = useState(false);
   const [erro, setErro] = useState<string | null>(null);
@@ -350,9 +353,9 @@ export default function FichaProprietario() {
                   </div>
                 ) : (
                   <>
-                <label className="flex items-start gap-2 text-sm">
-                  <input type="checkbox" checked={t.feita} onChange={() => alternarTarefa(t)} className="mt-1" />
-                  <span className={t.feita ? "text-secundario line-through" : "text-tinta"}>
+                <div className="flex items-start gap-2 text-sm">
+                  <input type="checkbox" checked={t.feita} onChange={() => alternarTarefa(t)} aria-label={t.feita ? "Marcar como por fazer" : "Marcar como feita"} className="mt-1" />
+                  <button type="button" onClick={() => setAberta(t.id)} className={`min-w-0 text-left ${t.feita ? "text-secundario line-through" : "text-tinta"}`}>
                     {t.titulo}
                     {t.inicio && (
                       <span className={`block text-xs ${!t.feita && new Date(t.inicio) < new Date() ? "text-ambar-texto" : "text-secundario"}`}>
@@ -364,8 +367,8 @@ export default function FichaProprietario() {
                         )}
                       </span>
                     )}
-                  </span>
-                </label>
+                  </button>
+                </div>
                 {!t.feita && t.inicio && (
                   <label className="ml-6 mt-1 flex w-fit items-center gap-1.5 text-xs text-secundario">
                     <input type="checkbox" checked={!!t.google_calendar_em} onChange={() => alternarGoogle(t)} />
@@ -380,6 +383,34 @@ export default function FichaProprietario() {
         )}
         <AgendarTarefa origem="proprietario" clienteId={p.id} contactoId={p.contacto_id} aoCriar={carregar} />
       </section>
+
+      {(() => {
+        const t = aberta ? tarefas.find((x) => x.id === aberta) : undefined;
+        if (!t) return null;
+        return (
+          <DetalheItem
+            t={t}
+            semLigacao
+            onFechar={() => setAberta(null)}
+            onAlternar={async () => {
+              setAberta(null);
+              await alternarTarefa(t);
+            }}
+            onApagar={async () => {
+              if (!window.confirm(`Apagar "${t.titulo}"?`)) return;
+              setAberta(null);
+              await sbBrowser().from("tarefas").delete().eq("id", t.id);
+              await carregar();
+            }}
+            onMudar={async (quando) => {
+              setAberta(null);
+              const e = await moverTarefaPara(t, quando);
+              if (e) setErro(e);
+              await carregar();
+            }}
+          />
+        );
+      })()}
 
       <section className={cartao}>
         <h3 className="text-sm font-semibold text-tinta">Funil</h3>

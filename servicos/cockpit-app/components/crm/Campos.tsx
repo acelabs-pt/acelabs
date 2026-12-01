@@ -13,6 +13,52 @@ export function Campo({ label, children }: { label: string; children: React.Reac
   );
 }
 
+// Euros: só algarismos (pontos, vírgulas e espaços escritos são ignorados, para "595.000" não gravar 595).
+// À vista, os milhares separam-se com um espaço e o € fica dentro do campo. O valor guardado é só algarismos.
+export const soDigitos = (s: string) => {
+  const t = String(s ?? "").trim();
+  return /^\d+\.\d+$/.test(t) ? String(Math.round(Number(t))) : t.replace(/\D/g, "");
+};
+export const comEspacos = (s: string) => soDigitos(s).replace(/\B(?=(\d{3})+(?!\d))/g, " ");
+
+export function InputEuros({
+  value,
+  onChange,
+  onBlur,
+  placeholder,
+  className = BASE,
+}: {
+  value: string;
+  onChange: (v: string) => void;
+  onBlur?: () => void;
+  placeholder?: string;
+  className?: string;
+}) {
+  return (
+    <div className="relative">
+      <input
+        type="text"
+        inputMode="numeric"
+        autoComplete="off"
+        value={comEspacos(value)}
+        placeholder={placeholder}
+        onChange={(e) => onChange(e.target.value.replace(/\D/g, ""))}
+        onBlur={onBlur}
+        className={`${className} pr-7`}
+      />
+      <span className="pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2 text-sm text-secundario">€</span>
+    </div>
+  );
+}
+
+export function Euros({ label, value, onChange }: { label: string; value: string; onChange: (v: string) => void }) {
+  return (
+    <Campo label={label}>
+      <InputEuros value={value} onChange={onChange} />
+    </Campo>
+  );
+}
+
 export function Texto({
   label,
   value,
@@ -59,6 +105,8 @@ export function Escolha({
     <Campo label={label}>
       <select value={value} onChange={(e) => onChange(e.target.value)} className={BASE_ESCOLHA}>
         <option value="">-</option>
+        {/* um valor antigo que já não está na lista (por exemplo "Meta") continua visível, para não se perder ao guardar */}
+        {value && !opcoes.includes(value) && <option value={value}>{value}</option>}
         {opcoes.map((o) => (
           <option key={o} value={o}>
             {o}

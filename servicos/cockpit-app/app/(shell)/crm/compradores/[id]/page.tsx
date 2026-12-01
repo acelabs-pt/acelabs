@@ -2,6 +2,7 @@
 
 import { EsqueletoLista } from "@/components/Esqueleto";
 import { useCallback, useEffect, useState } from "react";
+import { InputEuros } from "@/components/crm/Campos";
 import { useParams, useRouter } from "next/navigation";
 import Link from "next/link";
 import { sbBrowser } from "@/lib/supabase-browser";
@@ -37,6 +38,8 @@ import type { Proprietario } from "@/lib/proprietario";
 const diaMes = (iso: string) => `${iso.slice(8, 10)}/${iso.slice(5, 7)}`;
 import BarraProgresso from "@/components/BarraProgresso";
 import EditorVisita from "@/components/crm/EditorVisita";
+import JuntarCalendario from "@/components/crm/JuntarCalendario";
+import type { Tarefa } from "@/lib/types";
 import CampoData from "@/components/crm/CampoData";
 import Comissao from "@/components/crm/Comissao";
 import { diasAte, formatarDia, hojeISO } from "@/lib/datas";
@@ -57,19 +60,15 @@ function ValorDocumento({ valor, onGuardar }: { valor: number | null; onGuardar:
   useEffect(() => setTexto(valor?.toString() ?? ""), [valor]);
   return (
     <label className="mt-1 ml-6 flex items-center gap-2 text-xs text-secundario">
-      Valor (EUR)
-      <input
-        type="number"
-        inputMode="decimal"
-        min={0}
-        step="0.01"
+      Valor
+      <InputEuros
         value={texto}
-        onChange={(e) => setTexto(e.target.value)}
+        onChange={setTexto}
         onBlur={() => {
-          const v = texto.trim() === "" ? null : Number(texto);
-          if (v !== valor && (v === null || !Number.isNaN(v))) onGuardar(v);
+          const v = texto === "" ? null : Number(texto);
+          if (v !== valor) onGuardar(v);
         }}
-        className="w-32 rounded-lg border border-black/10 bg-white px-2.5 py-1.5 text-sm text-tinta"
+        className="w-36 rounded-lg border border-black/10 bg-white px-2.5 py-1.5 text-sm text-tinta"
       />
     </label>
   );
@@ -96,6 +95,8 @@ export default function FichaComprador() {
   const [verTodosImoveis, setVerTodosImoveis] = useState(false);
   // Visita a agendar: só passa a "Visitado" quando se confirma com data, hora e observações.
   const [agendar, setAgendar] = useState<{ id: string; data: string; hora: string; obs: string } | null>(null);
+  // Visita acabada de agendar: pergunta se vai para o Google Calendar ou para o calendário do telemóvel.
+  const [juntarCal, setJuntarCal] = useState<Tarefa | null>(null);
 
   const carregar = useCallback(async () => {
     const sb = sbBrowser();
@@ -227,6 +228,16 @@ export default function FichaComprador() {
 
   const descricaoImovel = (i: ImovelComprador) =>
     (i.angariacao_id ? angs.find((a) => a.id === i.angariacao_id)?.titulo : null) || i.descricao || i.link || "imóvel";
+  // Descrição curta para a mensagem: o título da angariação ou a descrição escrita (sem repetir o link).
+  const descricaoCurta = (i: ImovelComprador) => {
+    const d = (i.angariacao_id ? angs.find((a) => a.id === i.angariacao_id)?.titulo : null) || i.descricao || "";
+    return d && d !== i.link ? d.trim() : "";
+  };
+  const mensagemImovel = (i: ImovelComprador) => {
+    const nome = c?.contactos.nome.split(" ")[0] ?? "";
+    const d = descricaoCurta(i);
+    return [`Olá ${nome}, envio-lhe este imóvel que pode ser do seu interesse${d ? `: ${d}` : "."}`, i.link ?? ""].filter(Boolean).join("\n\n");
+  };
 
   function abrirAgendar(i: ImovelComprador) {
     setAgendar({ id: i.id, data: hojeISO(), hora: "", obs: "" });
@@ -242,6 +253,10 @@ export default function FichaComprador() {
     setAgendar(null);
     const eCal = await sincronizarEventoVisita({ id: c.id, contacto_id: c.contacto_id, nome: c.contactos.nome }, i.id, descricaoImovel(i), agendar.data, agendar.hora);
     if (eCal) setErro(eCal);
+    else {
+      const { data: ev } = await sbBrowser().from("tarefas").select("*").eq("chave_automacao", `comprador:${c.id}:agendada:${i.id}`).maybeSingle();
+      if (ev) setJuntarCal(ev as Tarefa);
+    }
     // Marcar uma visita já conta como "propor visita" feito; o funil só passa a "Visitas realizadas" depois da hora da visita.
     await concluirTarefasSemanais(c.id, "visita");
     if (visitaJaFoi({ visitado_em: agendar.data, visita_hora: agendar.hora })) await avancarPara("visitas_realizadas", c.estado);
@@ -339,6 +354,7 @@ export default function FichaComprador() {
   return (
     <div className="space-y-4">
       <Link href="/crm/compradores" className="text-sm font-medium text-azul-escuro">&larr; Compradores</Link>
+      {juntarCal && <JuntarCalendario t={juntarCal} onFechar={() => setJuntarCal(null)} />}
       {erro && <p className="rounded-xl bg-red-50 px-4 py-3 text-sm text-red-700">{erro}</p>}
 
       <section className="space-y-4 rounded-3xl border border-linha bg-white p-5">
@@ -485,18 +501,18 @@ export default function FichaComprador() {
                   <p className="min-w-0 truncate text-sm text-tinta">{i.descricao}</p>
                 )}
                 <div className="flex shrink-0 items-center gap-2">
-                  {i.link && tel && (
-                    // mandar o link ao comprador sem copiar e colar; conta como enviado
+                  {tel && (i.link || descricaoCurta(i)) && (
+                    // mandar o imóvel ao comprador sem copiar e colar: uma pequena descrição e o link (nunca o ID); conta como enviado
                     <a
-                      href={linkWhatsapp(tel, `Olá ${c.contactos.nome.split(" ")[0]}, envio-lhe este imóvel que pode ser do seu interesse: ${i.link}`)}
+                      href={linkWhatsapp(tel, mensagemImovel(i))}
                       target="_blank"
                       rel="noreferrer"
                       onClick={() => {
                         if (!i.enviado_em) void alternarMarco(i, "enviado_em");
                       }}
-                      className="rounded-full bg-verde/15 px-3 py-1 text-xs font-semibold text-tinta"
+                      className="whitespace-nowrap rounded-full bg-verde/15 px-3 py-1 text-xs font-semibold text-tinta"
                     >
-                      WhatsApp
+                      Enviar pelo WhatsApp
                     </a>
                   )}
                   <button onClick={() => apagarImovel(i)} aria-label="Remover" className="text-secundario">&times;</button>

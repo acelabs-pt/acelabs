@@ -66,16 +66,20 @@ export default function Grelha({
   const hoje = new Date();
   const linhas = nomesDasLinhas(acoes);
   const blocos = Array.from({ length: ate - de + 1 }, (_, i) => de + i);
+  // Mês e Trimestre (poucos blocos): a grelha ocupa a largura toda e as caixas esticam para o espaço que há,
+  // com o conteúdo ao centro. No plano inteiro mantêm-se pequenas e quadradas, com deslize lateral.
+  const largo = blocos.length <= 9;
+  const caixa = largo ? "h-11 w-full md:h-14" : "h-9 w-9";
   const blocoVendido = ang.vendido_em
     ? Math.min(n, Math.max(1, Math.ceil(((new Date(ang.vendido_em + "T00:00:00").getTime() - new Date(ang.inicio + "T00:00:00").getTime()) / 86400000 + 1) / 10)))
     : null;
 
   return (
     <div className="-mx-4 overflow-x-auto px-4 pb-2 md:mx-0 md:px-0">
-      <table className="border-separate border-spacing-x-0.5 border-spacing-y-1 text-xs">
+      <table className={`border-separate border-spacing-x-0.5 border-spacing-y-1 text-xs ${largo ? "w-full table-fixed" : ""}`}>
         <thead>
           <tr>
-            <th className="sticky left-0 z-10 bg-background" />
+            <th className={`sticky left-0 z-10 bg-background ${largo ? "w-28 md:w-40" : ""}`} />
             {agrupar(blocos, 6).map((g) => (
               <th key={g.chave} colSpan={g.span} className="rounded-lg bg-ambar-fundo px-2 py-1 text-center font-semibold text-ambar-texto">
                 {FASES[g.chave]}
@@ -83,7 +87,7 @@ export default function Grelha({
             ))}
           </tr>
           <tr>
-            <th className="sticky left-0 z-10 bg-background" />
+            <th className={`sticky left-0 z-10 bg-background ${largo ? "w-28 md:w-40" : ""}`} />
             {agrupar(blocos, 3).map((g) => (
               <th key={g.chave} colSpan={g.span} className="rounded-lg bg-black/5 px-2 py-1 text-center font-medium text-secundario">
                 {(g.chave + 1) * 30} dias
@@ -91,7 +95,7 @@ export default function Grelha({
             ))}
           </tr>
           <tr>
-            <th className="sticky left-0 z-10 bg-background" />
+            <th className={`sticky left-0 z-10 bg-background ${largo ? "w-28 md:w-40" : ""}`} />
             {blocos.map((b) => (
               <th key={b} className={`h-5 min-w-9 rounded text-[0.625rem] font-medium ${b === atual ? "bg-azul text-white" : "text-secundario"}`}>
                 {b === blocoVendido ? "Vendido" : b * 10}
@@ -106,7 +110,9 @@ export default function Grelha({
                 {nome}
               </th>
               {blocos.map((b) => {
-                const a = acoes.find((x) => x.nome === nome && blocoDeDia(x.dia) === b);
+                // com follow ups semanais pode haver dois no mesmo bloco: mostra o primeiro por fazer e quantos são
+                const doBloco = acoes.filter((x) => x.nome === nome && blocoDeDia(x.dia) === b).sort((x, y) => x.dia - y.dia);
+                const a = doBloco.find((x) => !x.feita) ?? doBloco[0];
                 if (!a) {
                   const alvo = arrastada !== null && arrastada.nome === nome;
                   return (
@@ -125,26 +131,31 @@ export default function Grelha({
                         <button
                           onClick={() => onVazia(nome, b)}
                           aria-label={`Adicionar ${nome} ao bloco ${b}`}
-                          className="h-9 w-9 rounded-lg border border-dashed border-black/20 text-secundario"
+                          className={`${caixa} rounded-lg border border-dashed border-black/20 text-secundario`}
                         >
                           +
                         </button>
                       ) : (
-                        <div className="h-9 w-9" />
+                        <div className={caixa} />
                       )}
                     </td>
                   );
                 }
                 const atrasada = emAtraso(ang, a, hoje);
                 return (
-                  <td key={b} className="p-0">
+                  <td key={b} className="relative p-0">
+                    {doBloco.length > 1 && (
+                      <span className="pointer-events-none absolute -right-0.5 -top-0.5 z-10 flex h-4 min-w-4 items-center justify-center rounded-full bg-tinta px-1 text-[0.5625rem] font-bold text-white">
+                        {doBloco.length}
+                      </span>
+                    )}
                     <button
                       draggable={!a.feita}
                       onDragStart={() => setArrastada(a)}
                       onDragEnd={() => setArrastada(null)}
                       onClick={() => onAbrir(a)}
                       aria-label={`${a.nome}, bloco ${b}${a.feita ? ", feita" : ""}`}
-                      className={`flex h-9 w-9 items-center justify-center rounded-lg ${
+                      className={`flex ${caixa} items-center justify-center rounded-lg ${
                         a.feita
                           ? "bg-verde text-tinta"
                           : atrasada

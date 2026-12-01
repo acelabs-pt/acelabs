@@ -13,7 +13,7 @@ import { atualizarPorAngariacao } from "@/lib/oportunidades";
 import { blocoAtual, diaDeHoje, type Angariacao } from "@/lib/angariacao";
 import { carregarResumo, type ResumoAng } from "@/lib/resumoAngariacoes";
 import { hojeISO } from "@/lib/datas";
-import { CampoTelemovel, Escolha, Texto } from "@/components/crm/Campos";
+import { CampoTelemovel, Escolha, Euros, Texto } from "@/components/crm/Campos";
 import SeletorLocalizacao from "@/components/crm/SeletorLocalizacao";
 import { paraContactoProp, paraProprietario, valoresIniciaisProp, type ValoresProprietario } from "@/components/crm/FormProprietario";
 import { TIPOLOGIAS, TIPOS_IMOVEL } from "@/lib/comprador";
@@ -332,7 +332,7 @@ function NovaAngariacao({ onCriada, onErro }: { onCriada: () => void; onErro: (m
                 className="w-full rounded-xl border border-black/10 bg-white px-3 py-3 text-base"
               />
             </div>
-            <Texto label="Valor pedido (EUR)" type="number" value={novo.valor} onChange={setN("valor")} />
+            <Euros label="Valor pedido" value={novo.valor} onChange={setN("valor")} />
             <p className="text-[0.6875rem] text-secundario">O proprietário fica criado em Proprietários, no estado &ldquo;Angariado&rdquo;.</p>
           </div>
         )}

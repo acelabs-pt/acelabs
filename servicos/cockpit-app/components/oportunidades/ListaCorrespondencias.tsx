@@ -2,7 +2,30 @@
 
 import Link from "next/link";
 import SwipeLinha from "@/components/gestos/SwipeLinha";
+import { comEspacos } from "@/components/crm/Campos";
 import { registarEnvio, whatsappParaComprador, type Correspondencia } from "@/lib/oportunidades";
+
+const eur = (n: number) => `${comEspacos(String(Math.round(Number(n))))} €`;
+
+// Critérios do comprador numa linha: tipo (ou "tipo por definir"), tipologia mínima, zonas e valor máximo.
+function criterios(k: NonNullable<Correspondencia["compradores"]>): string {
+  const zonas = (k.comprador_zonas ?? [])
+    .map((z) => z.freguesia || z.concelho || z.distrito)
+    .filter(Boolean)
+    .slice(0, 3);
+  return [
+    k.tipo_imovel || "tipo por definir",
+    k.tipologia_minima ? `${k.tipologia_minima} ou mais` : "",
+    zonas.length ? zonas.join(", ") : "zona por definir",
+    k.orcamentos?.length
+      ? k.orcamentos.map((o) => `${o.tipologia} até ${eur(o.valor)}`).join(", ")
+      : k.expectativa_valor
+      ? `até ${eur(k.expectativa_valor)}`
+      : "orçamento por definir",
+  ]
+    .filter(Boolean)
+    .join(" · ");
+}
 
 // Lista de alertas de correspondência. "imovel" mostra o imóvel (ficha do comprador),
 // "comprador" mostra quem pode comprar (ficha da angariação ou do proprietário), "ambos" mostra os dois (dashboard).
@@ -43,6 +66,7 @@ export default function ListaCorrespondencias({
                 </Link>
               )}
             </p>
+            {mostrar !== "imovel" && c.compradores && <p className="text-xs text-tinta/70">Procura: {criterios(c.compradores)}</p>}
             {c.estado === "faz_sentido" ? (
               <div className="flex items-center justify-between gap-2">
                 <span className="rounded-full bg-verde-suave px-2.5 py-1 text-xs font-medium text-tinta">Confirmada</span>

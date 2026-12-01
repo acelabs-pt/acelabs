@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { Campo, Escolha, Texto } from "@/components/crm/Campos";
+import { Campo, Escolha, Euros, InputEuros, Texto } from "@/components/crm/Campos";
 import type { Localizacao } from "@/components/crm/SeletorLocalizacao";
 import SeletorLocalizacao from "@/components/crm/SeletorLocalizacao";
 import SeletorLocalizacoes from "@/components/crm/SeletorLocalizacoes";
@@ -38,6 +38,7 @@ export type ValoresComprador = {
   zonas: Localizacao[];
   tipologia_minima: string;
   expectativa_valor: string;
+  orcamentos: { tipologia: string; valor: string }[];
   financiamento: string;
   simulacao_credito: string;
   precisa_vender: string; // "", "sim", "nao"
@@ -81,6 +82,7 @@ export function valoresIniciais(c?: Comprador, zonas?: Localizacao[], p?: Propri
     zonas: zonas ?? (c?.distrito ? [{ distrito: c.distrito, concelho: c.concelho ?? "", freguesia: c.freguesia ?? "" }] : []),
     tipologia_minima: c?.tipologia_minima ?? "",
     expectativa_valor: c?.expectativa_valor?.toString() ?? "",
+    orcamentos: (c?.orcamentos ?? []).map((o) => ({ tipologia: o.tipologia, valor: String(o.valor) })),
     financiamento: c?.financiamento ?? "",
     simulacao_credito: c?.simulacao_credito ?? "",
     precisa_vender: c?.precisa_vender == null ? "" : c.precisa_vender ? "sim" : "nao",
@@ -177,6 +179,7 @@ export function paraComprador(v: ValoresComprador) {
     freguesia: primeira ? vazio(primeira.freguesia) : null,
     tipologia_minima: vazio(v.tipologia_minima),
     expectativa_valor: v.expectativa_valor === "" ? null : Number(v.expectativa_valor),
+    orcamentos: v.orcamentos.filter((o) => o.tipologia && o.valor).map((o) => ({ tipologia: o.tipologia, valor: Number(o.valor) })),
     financiamento: vazio(v.financiamento),
     simulacao_credito: vazio(v.simulacao_credito),
     precisa_vender: v.precisa_vender === "" ? null : v.precisa_vender === "sim",
@@ -256,7 +259,49 @@ export default function FormComprador({
           valor={v.zonas.map((z) => ({ distrito: z.distrito, concelho: z.concelho || undefined, freguesia: z.freguesia || undefined }))}
           onChange={(ls) => setV((x) => ({ ...x, zonas: ls.map((l) => ({ distrito: l.distrito, concelho: l.concelho ?? "", freguesia: l.freguesia ?? "" })) }))}
         />
-        <Texto label="Expectativa de valor (EUR)" type="number" value={v.expectativa_valor} onChange={set("expectativa_valor")} />
+        <Euros label="Expectativa de valor" value={v.expectativa_valor} onChange={set("expectativa_valor")} />
+        <Campo label="Orçamento por tipologia (opcional)">
+          <div className="space-y-2">
+            {v.orcamentos.map((o, i) => (
+              <div key={i} className="flex items-center gap-2">
+                <select
+                  value={o.tipologia}
+                  aria-label="Tipologia"
+                  onChange={(e) => setV((x) => ({ ...x, orcamentos: x.orcamentos.map((y, j) => (j === i ? { ...y, tipologia: e.target.value } : y)) }))}
+                  className="w-24 shrink-0 rounded-lg border border-black/10 bg-white px-2.5 py-1.5 text-sm"
+                >
+                  <option value="">-</option>
+                  {TIPOLOGIAS.map((t) => (
+                    <option key={t}>{t}</option>
+                  ))}
+                </select>
+                <span className="shrink-0 text-xs text-secundario">até</span>
+                <div className="min-w-0 flex-1">
+                  <InputEuros
+                    value={o.valor}
+                    onChange={(val) => setV((x) => ({ ...x, orcamentos: x.orcamentos.map((y, j) => (j === i ? { ...y, valor: val } : y)) }))}
+                  />
+                </div>
+                <button
+                  type="button"
+                  aria-label="Remover tipologia"
+                  onClick={() => setV((x) => ({ ...x, orcamentos: x.orcamentos.filter((_, j) => j !== i) }))}
+                  className="shrink-0 px-1 text-lg leading-none text-secundario"
+                >
+                  &times;
+                </button>
+              </div>
+            ))}
+            <button
+              type="button"
+              onClick={() => setV((x) => ({ ...x, orcamentos: [...x.orcamentos, { tipologia: "", valor: "" }] }))}
+              className="text-sm font-medium text-azul"
+            >
+              + Adicionar tipologia
+            </button>
+            <p className="text-[0.6875rem] text-secundario">Para quem aceita várias tipologias com valores diferentes (por exemplo T2 até 250 000 € e T3 até 320 000 €).</p>
+          </div>
+        </Campo>
         <Escolha label="Financiamento" value={v.financiamento} onChange={set("financiamento")} opcoes={FINANCIAMENTO} />
         <Escolha label="Simulação de crédito" value={v.simulacao_credito} onChange={set("simulacao_credito")} opcoes={SIMULACAO_CREDITO} />
         <Campo label="Precisa de vender?">
@@ -292,7 +337,7 @@ export default function FormComprador({
                 className="w-full rounded-lg border border-black/10 bg-white px-2.5 py-1.5 text-sm"
               />
             </div>
-            <Texto label="Valor pedido (EUR)" type="number" value={v.prop_valor} onChange={set("prop_valor")} />
+            <Euros label="Valor pedido" value={v.prop_valor} onChange={set("prop_valor")} />
             <label className="flex items-center gap-2 text-sm font-medium text-tinta">
               <input type="checkbox" checked={v.adicionar_proprietario} onChange={(e) => set("adicionar_proprietario")(e.target.checked)} className="h-4 w-4" />
               {v.proprietario_id ? "Já está no CRM de proprietários (atualizar ficha)" : "Adicionar ao CRM de proprietários"}

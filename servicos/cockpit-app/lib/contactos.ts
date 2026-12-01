@@ -54,3 +54,19 @@ export function haQuanto(iso: string): string {
   if (dias < 60) return `há ${Math.floor(dias / 7)} semanas`;
   return `há ${Math.floor(dias / 30)} meses`;
 }
+
+// Inatividade (F6): dias desde o último contacto registado ou, sem nenhum, desde que o cliente entrou.
+// Âmbar a partir de 14 dias, vermelho a partir de 30.
+export const DIAS_AMBAR = 14;
+export const DIAS_VERMELHO = 30;
+export function corInatividade(ultimo: string | undefined, criado: string): "ambar" | "vermelho" | null {
+  const ref = new Date(ultimo ?? criado).getTime();
+  if (Number.isNaN(ref)) return null;
+  const dias = (Date.now() - ref) / 86400000;
+  return dias >= DIAS_VERMELHO ? "vermelho" : dias >= DIAS_AMBAR ? "ambar" : null;
+}
+/** Classe da barra fina à esquerda do cartão (vazia quando o contacto está em dia). */
+export function barraInatividade(ultimo: string | undefined, criado: string): string {
+  const c = corInatividade(ultimo, criado);
+  return c === "vermelho" ? "border-l-4 border-l-red-500" : c === "ambar" ? "border-l-4 border-l-ambar" : "";
+}

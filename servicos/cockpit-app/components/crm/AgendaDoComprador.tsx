@@ -4,7 +4,9 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { sbBrowser } from "@/lib/supabase-browser";
 import AgendarTarefa from "@/components/crm/AgendarTarefa";
-import { reporTarefa } from "@/lib/tarefas";
+import { moverTarefaPara, reporTarefa } from "@/lib/tarefas";
+import DetalheItem from "@/components/calendario/DetalheItem";
+import type { Tarefa } from "@/lib/types";
 import { formatarDia, formatarHora } from "@/lib/datas";
 import type { ImovelComprador } from "@/lib/comprador";
 
@@ -33,17 +35,19 @@ export default function AgendaDoComprador({
   nome: string;
   versao?: number;
 }) {
-  type Linha = { id: string; titulo: string; chave_automacao: string | null; inicio: string | null };
+  type Linha = Tarefa;
   const [linhas, setLinhas] = useState<Linha[] | null>(null);
   const [recarregar, setRecarregar] = useState(0);
   const [naoFeitas, setNaoFeitas] = useState<{ id: string; titulo: string; inicio: string | null; nao_feita_em: string }[]>([]);
   const [verNaoFeitas, setVerNaoFeitas] = useState(false);
+  // Tarefa agendada aberta na janela (mudar dia e hora, apagar).
+  const [aberta, setAberta] = useState<Tarefa | null>(null);
   const primeiro = nome.split(" ")[0];
 
   useEffect(() => {
     sbBrowser()
       .from("tarefas")
-      .select("id, titulo, chave_automacao, inicio")
+      .select("*")
       .eq("comprador_id", compradorId)
       .eq("feita", false)
       .or("titulo.like.Enviar%,chave_automacao.like.%:agendar-escritura,chave_automacao.like.manual:comprador:%")
@@ -108,19 +112,45 @@ export default function AgendaDoComprador({
           {escritura && <Passo titulo={`Agendar escritura com ${primeiro}`} nota="Fecha sozinho quando marcas a escritura como agendada." />}
           {enviar && <Passo titulo={`Enviar novas opções de imóveis a ${primeiro}`} nota="Fecha sozinho quando registas um imóvel como enviado." />}
           {agendadas.map((t) => (
-            <label key={t.id} className="flex items-start gap-2.5 text-sm">
-              <input type="checkbox" onChange={() => feita(t)} className="mt-1" />
-              <span className="text-tinta">
+            <div key={t.id} className="flex items-start gap-2.5 text-sm">
+              <input type="checkbox" onChange={() => feita(t)} aria-label="Marcar como feita" className="mt-1" />
+              <button type="button" onClick={() => setAberta(t)} className="min-w-0 text-left text-tinta">
                 {t.titulo}
                 {t.inicio && (
                   <span className={`block text-xs ${new Date(t.inicio) < new Date() ? "text-ambar-texto" : "text-secundario"}`}>
                     {formatarDia(new Date(t.inicio))} {formatarHora(t.inicio)}
                   </span>
                 )}
-              </span>
-            </label>
+              </button>
+            </div>
           ))}
         </div>
+      )}
+
+      {aberta && (
+        <DetalheItem
+          t={aberta}
+          semLigacao
+          onFechar={() => setAberta(null)}
+          onAlternar={async () => {
+            const t = aberta;
+            setAberta(null);
+            await feita(t);
+          }}
+          onApagar={async () => {
+            if (!window.confirm(`Apagar "${aberta.titulo}"?`)) return;
+            const id = aberta.id;
+            setAberta(null);
+            await sbBrowser().from("tarefas").delete().eq("id", id);
+            setRecarregar((v) => v + 1);
+          }}
+          onMudar={async (quando) => {
+            const t = aberta;
+            setAberta(null);
+            await moverTarefaPara(t, quando);
+            setRecarregar((v) => v + 1);
+          }}
+        />
       )}
 
       <AgendarTarefa origem="comprador" clienteId={compradorId} contactoId={contactoId} aoCriar={() => setRecarregar((v) => v + 1)} />

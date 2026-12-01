@@ -21,6 +21,10 @@ import {
   moverAcao,
   nBlocos,
   NOME_FOLLOW_UP,
+  DIAS_SEMANA,
+  FREQUENCIAS_FOLLOW_UP,
+  reagendarFollowUps,
+  type FrequenciaFollowUp,
   type Acao,
   type AcaoExtra,
   type Angariacao,
@@ -61,6 +65,9 @@ export default function PlanoAngariacao() {
   const [duracao, setDuracao] = useState<120 | 180>(180);
   const [escolhidas, setEscolhidas] = useState<string[]>(ACOES_PADRAO.map((a) => a.nome));
   const [followUps, setFollowUps] = useState(true);
+  // Frequência dos follow ups ao proprietário (R5): ao criar o plano e, depois, em "Editar plano".
+  const [freqFU, setFreqFU] = useState<FrequenciaFollowUp>("desenho");
+  const [diaFU, setDiaFU] = useState(1);
   const [aCriar, setACriar] = useState(false);
   const [corresp, setCorresp] = useState<Correspondencia[]>([]);
   const [editarImovel, setEditarImovel] = useState(false);
@@ -172,6 +179,7 @@ export default function PlanoAngariacao() {
                 <input type="checkbox" checked={followUps} onChange={(e) => setFollowUps(e.target.checked)} />
                 <span className="text-tinta">Follow ups ao proprietário (bandeiras)</span>
               </label>
+              {followUps && <EscolhaFollowUp freq={freqFU} dia={diaFU} onFreq={setFreqFU} onDia={setDiaFU} />}
             </li>
           </ul>
           <div className="space-y-2 rounded-xl border border-black/10 p-3">
@@ -235,7 +243,7 @@ export default function PlanoAngariacao() {
             disabled={aCriar}
             onClick={async () => {
               setACriar(true);
-              await correr(criarPlano(ang, escolhidas, followUps, duracao, extras));
+              await correr(criarPlano(ang, escolhidas, followUps, duracao, extras, { frequencia: freqFU, diaSemana: diaFU }));
               setACriar(false);
             }}
             className="w-full rounded-xl bg-azul py-3 text-sm font-semibold text-white disabled:opacity-50"
@@ -313,6 +321,21 @@ export default function PlanoAngariacao() {
               Arrasta uma ação por fazer para outro quadrado da mesma linha para a adiar.
             </p>
           </section>
+
+          {editar && !ang.vendido_em && (
+            <section className={cartao}>
+              <h3 className="text-sm font-semibold text-tinta">Follow ups ao proprietário</h3>
+              <p className="text-xs text-secundario">Muda os follow ups por fazer, de hoje até ao fim do contrato. Os feitos ficam como estão.</p>
+              <EscolhaFollowUp freq={freqFU} dia={diaFU} onFreq={setFreqFU} onDia={setDiaFU} />
+              <button
+                type="button"
+                onClick={() => correr(reagendarFollowUps(ang, acoes, { frequencia: freqFU, diaSemana: diaFU }))}
+                className="w-full rounded-xl bg-azul py-2.5 text-sm font-semibold text-white"
+              >
+                Aplicar aos próximos follow ups
+              </button>
+            </section>
+          )}
 
           {editar && (
             <form
@@ -572,6 +595,44 @@ export default function PlanoAngariacao() {
       >
         Apagar angariação
       </button>
+    </div>
+  );
+}
+
+// Frequência dos follow ups e, se for fixa, o dia da semana.
+function EscolhaFollowUp({
+  freq,
+  dia,
+  onFreq,
+  onDia,
+}: {
+  freq: FrequenciaFollowUp;
+  dia: number;
+  onFreq: (f: FrequenciaFollowUp) => void;
+  onDia: (d: number) => void;
+}) {
+  const sel = "rounded-lg border border-black/10 bg-white px-2.5 py-1.5 text-sm text-tinta";
+  return (
+    <div className="mt-2 flex flex-wrap items-center gap-2 pl-6 text-sm">
+      <select value={freq} onChange={(e) => onFreq(e.target.value as FrequenciaFollowUp)} aria-label="Frequência dos follow ups" className={sel}>
+        {FREQUENCIAS_FOLLOW_UP.map(([v, r]) => (
+          <option key={v} value={v}>
+            {r}
+          </option>
+        ))}
+      </select>
+      {freq !== "desenho" && (
+        <>
+          <span className="text-secundario">à</span>
+          <select value={dia} onChange={(e) => onDia(Number(e.target.value))} aria-label="Dia da semana" className={sel}>
+            {DIAS_SEMANA.map((d, i) => (
+              <option key={d} value={i}>
+                {d}
+              </option>
+            ))}
+          </select>
+        </>
+      )}
     </div>
   );
 }

@@ -1,6 +1,7 @@
 "use client";
 
 import SeletorLocalizacao from "@/components/crm/SeletorLocalizacao";
+import { InputEuros } from "@/components/crm/Campos";
 import { TIPOLOGIAS, TIPOS_IMOVEL } from "@/lib/comprador";
 
 // Dados do imóvel de uma angariação (servem para encontrar compradores com interesse).
@@ -80,8 +81,8 @@ export default function DadosImovel({ valor, onChange }: { valor: DadosImovelFor
         </label>
       </div>
       <label className="block text-xs text-secundario">
-        Preço pedido (EUR)
-        <input type="number" inputMode="numeric" value={valor.valor} onChange={(e) => set("valor", e.target.value)} className={CAMPO} />
+        Preço pedido
+        <InputEuros value={valor.valor} onChange={(v) => set("valor", v)} className={CAMPO} />
       </label>
       <div className="grid gap-3 sm:grid-cols-3">
         <SeletorLocalizacao

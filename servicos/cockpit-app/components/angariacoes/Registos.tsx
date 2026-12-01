@@ -5,7 +5,9 @@ import Link from "next/link";
 import { sbBrowser } from "@/lib/supabase-browser";
 import EditorVisita from "@/components/crm/EditorVisita";
 import { CampoTelemovel } from "@/components/crm/Campos";
-import { registarProposta, registarVisita, type ImovelComprador } from "@/lib/comprador";
+import { registarProposta, registarVisita, sincronizarEventoVisita, type ImovelComprador } from "@/lib/comprador";
+import JuntarCalendario from "@/components/crm/JuntarCalendario";
+import type { Tarefa } from "@/lib/types";
 import { formatarDia, hojeISO } from "@/lib/datas";
 import type { Angariacao } from "@/lib/angariacao";
 
@@ -76,6 +78,9 @@ function Registos({
   const [consultor, setConsultor] = useState("");
   const [data, setData] = useState(hojeISO());
   const [obs, setObs] = useState("");
+  // Visita com hora: entra no calendário do Cockpit e pergunta se vai também para o Google ou para o calendário do telemóvel.
+  const [hora, setHora] = useState("");
+  const [juntarCal, setJuntarCal] = useState<Tarefa | null>(null);
   const [aGuardar, setAGuardar] = useState(false);
   const [erro, setErro] = useState<string | null>(null);
   const formRef = useRef<HTMLFormElement>(null);
@@ -123,12 +128,33 @@ function Registos({
     setErro(null);
     const sb = sbBrowser();
     let e1: string | null = null;
+    let evento: Tarefa | null = null;
+    const comHora = tipo === "visita" && hora !== "";
 
     if (modo === "externo") {
-      const { error } = await sb
+      const { data: ext, error } = await sb
         .from(cfg.externas)
-        .insert({ angariacao_id: ang.id, consultor: consultor.trim(), data, obs: obs.trim() || null });
-      if (error) e1 = `Não foi possível registar a ${cfg.nome}.`;
+        .insert({ angariacao_id: ang.id, consultor: consultor.trim(), data, obs: obs.trim() || null })
+        .select("id")
+        .single();
+      if (error || !ext) e1 = `Não foi possível registar a ${cfg.nome}.`;
+      else if (comHora) {
+        // cliente de outro consultor: a visita fica como marcação no calendário (sem ficha de comprador)
+        const inicio = new Date(`${data}T${hora}`);
+        const { data: t } = await sb
+          .from("tarefas")
+          .insert({
+            titulo: `Visita: ${ang.titulo} (cliente de ${consultor.trim()})`,
+            tipo: "evento",
+            inicio: inicio.toISOString(),
+            fim: new Date(inicio.getTime() + 3600000).toISOString(),
+            origem: "manual",
+            chave_automacao: `visita-externa:${ext.id}`,
+          })
+          .select("*")
+          .single();
+        evento = (t as Tarefa) ?? null;
+      }
     } else {
       let idComprador = compradorId;
       if (modo === "novo") {
@@ -153,6 +179,30 @@ function Registos({
         }
       }
       if (!e1) e1 = await cfg.registar({ compradorId: idComprador, angariacaoId: ang.id, descricao: ang.titulo, data, obs });
+      if (!e1 && comHora) {
+        // a mesma visita que aparece na ficha do comprador: guarda a hora e cria a marcação como lá
+        const [{ data: im }, { data: comp }] = await Promise.all([
+          sb
+            .from("comprador_imoveis")
+            .select("id")
+            .eq("comprador_id", idComprador)
+            .eq("angariacao_id", ang.id)
+            .eq("visitado_em", data)
+            .order("created_at", { ascending: false })
+            .limit(1)
+            .maybeSingle(),
+          sb.from("compradores").select("id, contacto_id, contactos(nome)").eq("id", idComprador).single(),
+        ]);
+        const c = comp as unknown as { id: string; contacto_id: string; contactos: { nome: string } } | null;
+        if (im && c) {
+          await sb.from("comprador_imoveis").update({ visita_hora: hora }).eq("id", im.id);
+          const eCal = await sincronizarEventoVisita({ id: c.id, contacto_id: c.contacto_id, nome: c.contactos.nome }, im.id, ang.titulo, data, hora);
+          if (!eCal) {
+            const { data: t } = await sb.from("tarefas").select("*").eq("chave_automacao", `comprador:${c.id}:agendada:${im.id}`).maybeSingle();
+            evento = (t as Tarefa) ?? null;
+          }
+        }
+      }
     }
 
     setAGuardar(false);
@@ -162,7 +212,9 @@ function Registos({
     setNumero("");
     setConsultor("");
     setObs("");
+    setHora("");
     setData(hojeISO());
+    if (evento) setJuntarCal(evento);
     await carregar();
     onAlterado?.();
     onFechar();
@@ -177,6 +229,7 @@ function Registos({
 
   return (
     <section className="space-y-3 rounded-2xl bg-white p-4 shadow-sm">
+      {juntarCal && <JuntarCalendario t={juntarCal} onFechar={() => setJuntarCal(null)} />}
       <h2 className="text-sm font-semibold text-tinta">
         {cfg.titulo} <span className="font-normal text-secundario">({itens.length})</span>
       </h2>
@@ -278,7 +331,13 @@ function Registos({
           />
         )}
 
-        <input type="date" value={data} onChange={(e) => e.target.value && setData(e.target.value)} className={campo} />
+        <div className="flex gap-2">
+          <input type="date" value={data} onChange={(e) => e.target.value && setData(e.target.value)} className={`${campo} min-w-0 flex-1`} />
+          {tipo === "visita" && (
+            <input type="time" value={hora} onChange={(e) => setHora(e.target.value)} aria-label="Hora da visita" className={`${campo} w-32 shrink-0`} />
+          )}
+        </div>
+        {tipo === "visita" && <p className="text-[0.6875rem] text-secundario">Com hora, a visita entra no calendário e podes juntá-la ao Google Calendar ou ao calendário do telemóvel.</p>}
         <textarea
           value={obs}
           onChange={(e) => setObs(e.target.value)}

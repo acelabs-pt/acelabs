@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { InputEuros } from "@/components/crm/Campos";
 import { calcular, fmtNum, type Metas } from "@/lib/metricas";
 
 type Txt = string;
@@ -10,11 +11,17 @@ const txt = (n: number | null): Txt => (n == null ? "" : String(n));
 const campo = "w-full rounded-xl border border-black/10 bg-white px-3 py-2.5 text-base";
 
 // Fora do formulário: se fosse definida lá dentro, o campo era recriado a cada algarismo e perdia o foco.
-function Linha({ rotulo, valor, onChange, ajuda }: { rotulo: string; valor: string; onChange: (v: string) => void; ajuda?: string }) {
+function Linha({ rotulo, valor, onChange, ajuda, euros }: { rotulo: string; valor: string; onChange: (v: string) => void; ajuda?: string; euros?: boolean }) {
   return (
     <label className="block text-xs text-secundario">
       {rotulo}
-      <input type="number" inputMode="decimal" min={0} value={valor} onChange={(e) => onChange(e.target.value)} className={`${campo} mt-1 text-tinta`} />
+      {euros ? (
+        <div className="mt-1">
+          <InputEuros value={valor} onChange={onChange} className={`${campo} text-tinta`} />
+        </div>
+      ) : (
+        <input type="number" inputMode="decimal" min={0} value={valor} onChange={(e) => onChange(e.target.value)} className={`${campo} mt-1 text-tinta`} />
+      )}
       {ajuda && <span className="mt-0.5 block text-[0.6875rem]">{ajuda}</span>}
     </label>
   );
@@ -78,7 +85,7 @@ export default function MetasForm({
     >
       <p className="text-xs text-secundario">Metas para {inicial.ano}. Começa pelas vendas que queres fazer: a app calcula as visitas e reuniões que isso exige.</p>
 
-      <Linha rotulo="Objetivo de faturação no ano (€)" valor={fatur} onChange={setFatur} ajuda="O teu objetivo máximo. As metas abaixo são o caminho até lá." />
+      <Linha euros rotulo="Objetivo de faturação no ano" valor={fatur} onChange={setFatur} ajuda="O teu objetivo máximo. As metas abaixo são o caminho até lá." />
 
       <div className="grid grid-cols-2 gap-3">
         <Linha rotulo="Transações no ano" valor={trans} onChange={setTrans} />

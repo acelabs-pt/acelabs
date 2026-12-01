@@ -102,6 +102,30 @@ export function emAtraso(ang: Pick<Angariacao, "inicio">, a: Acao, hoje = new Da
   return !a.feita && dataDoDia(ang.inicio, blocoDeDia(a.dia) * DIAS_POR_BLOCO) < hoje;
 }
 
+// Frequência dos follow ups ao proprietário (R5): como no desenho (a meio de certos blocos de 10 dias) ou fixa,
+// sempre no mesmo dia da semana. "Mensal" são 4 semanas, para manter o dia da semana.
+export type FrequenciaFollowUp = "desenho" | "semanal" | "quinzenal" | "mensal";
+export const FREQUENCIAS_FOLLOW_UP: [FrequenciaFollowUp, string][] = [
+  ["desenho", "Como no plano"],
+  ["semanal", "Semanal"],
+  ["quinzenal", "Quinzenal"],
+  ["mensal", "Mensal"],
+];
+export const DIAS_SEMANA = ["Domingo", "Segunda", "Terça", "Quarta", "Quinta", "Sexta", "Sábado"];
+export type OpcaoFollowUp = { frequencia: FrequenciaFollowUp; diaSemana: number };
+
+/** Dias do contrato (0 = início) dos follow ups, a partir do dia `desde`. */
+export function diasDeFollowUp(inicio: string, duracao: number, op: OpcaoFollowUp, desde = 0): number[] {
+  if (op.frequencia === "desenho") return FOLLOW_UP_BLOCOS.filter((b) => b <= nBlocos(duracao)).map(diaMeioBloco).filter((d) => d >= desde);
+  const passo = op.frequencia === "semanal" ? 7 : op.frequencia === "quinzenal" ? 14 : 28;
+  // o primeiro cai na última semana do primeiro intervalo (semanal: na 1.ª semana; mensal: na 4.ª), no dia escolhido
+  let d = desde + passo - 6;
+  while (dataDoDia(inicio, d).getDay() !== op.diaSemana) d++;
+  const out: number[] = [];
+  for (; d < duracao; d += passo) out.push(d);
+  return out;
+}
+
 type Linha = { nome: string; dia: number; follow_up: boolean };
 
 export type AcaoExtra = { nome: string; bloco: number };
@@ -110,7 +134,8 @@ export function linhasDoPlano(
   nomes: string[],
   incluirFollowUps: boolean,
   duracao: number,
-  extras: AcaoExtra[] = []
+  extras: AcaoExtra[] = [],
+  followUp?: OpcaoFollowUp & { inicio: string }
 ): Linha[] {
   const max = nBlocos(duracao);
   const linhas: Linha[] = [];
@@ -119,7 +144,8 @@ export function linhasDoPlano(
     for (const b of a.blocos) if (b <= max) linhas.push({ nome: a.nome, dia: diaInicioBloco(b), follow_up: false });
   }
   if (incluirFollowUps) {
-    for (const b of FOLLOW_UP_BLOCOS) if (b <= max) linhas.push({ nome: NOME_FOLLOW_UP, dia: diaMeioBloco(b), follow_up: true });
+    const dias = followUp ? diasDeFollowUp(followUp.inicio, duracao, followUp) : FOLLOW_UP_BLOCOS.filter((b) => b <= max).map(diaMeioBloco);
+    for (const dia of dias) linhas.push({ nome: NOME_FOLLOW_UP, dia, follow_up: true });
   }
   // ações acrescentadas pelo consultor antes de criar o plano
   for (const e of extras) if (e.bloco <= max) linhas.push({ nome: e.nome, dia: diaInicioBloco(e.bloco), follow_up: false });
@@ -144,14 +170,15 @@ export async function criarPlano(
   nomes: string[],
   incluirFollowUps: boolean,
   duracao: 120 | 180,
-  extras: AcaoExtra[] = []
+  extras: AcaoExtra[] = [],
+  followUp?: OpcaoFollowUp
 ): Promise<string | null> {
   const sb = sbBrowser();
   if (duracao !== ang.duracao_dias) {
     const { error } = await sb.from("angariacoes").update({ duracao_dias: duracao }).eq("id", ang.id);
     if (error) return "Não foi possível guardar a duração.";
   }
-  const linhas = linhasDoPlano(nomes, incluirFollowUps, duracao, extras);
+  const linhas = linhasDoPlano(nomes, incluirFollowUps, duracao, extras, followUp && { ...followUp, inicio: ang.inicio });
   if (linhas.length === 0) return "Escolhe pelo menos uma ação.";
   const { data, error } = await sb
     .from("angariacao_acoes")
@@ -162,6 +189,32 @@ export async function criarPlano(
   const horas = await distribuirHoras(acoes.map((a) => ({ chave: a.id, dia: dataDoDia(ang.inicio, a.dia) })));
   const { error: e2 } = await sb.from("tarefas").insert(acoes.map((a, i) => tarefaDaAcao(a, ang, horas[i])));
   return e2 ? "O plano foi criado mas não foi possível pôr as tarefas no calendário." : null;
+}
+
+/**
+ * Muda a frequência dos follow ups de um plano já criado: os follow ups por fazer a partir de hoje saem (e as tarefas
+ * deles, em cascata) e entram os novos até ao fim do contrato. Os feitos e os que já passaram ficam como estão.
+ */
+export async function reagendarFollowUps(ang: Angariacao, acoes: Acao[], op: OpcaoFollowUp): Promise<string | null> {
+  if (ang.vendido_em) return "O imóvel já está vendido.";
+  const sb = sbBrowser();
+  const hoje = Math.max(0, diaDeHoje(ang.inicio) - 1);
+  const sair = acoes.filter((a) => a.follow_up && !a.feita && a.dia >= hoje).map((a) => a.id);
+  if (sair.length) {
+    const { error } = await sb.from("angariacao_acoes").delete().in("id", sair);
+    if (error) return "Não foi possível mudar os follow ups.";
+  }
+  const dias = diasDeFollowUp(ang.inicio, ang.duracao_dias, op, hoje);
+  if (dias.length === 0) return null;
+  const { data, error } = await sb
+    .from("angariacao_acoes")
+    .insert(dias.map((dia) => ({ angariacao_id: ang.id, nome: NOME_FOLLOW_UP, dia, follow_up: true })))
+    .select("*");
+  if (error || !data) return "Não foi possível criar os novos follow ups.";
+  const novas = data as Acao[];
+  const horas = await distribuirHoras(novas.map((a) => ({ chave: a.id, dia: dataDoDia(ang.inicio, a.dia) })));
+  const { error: e2 } = await sb.from("tarefas").insert(novas.map((a, i) => tarefaDaAcao(a, ang, horas[i])));
+  return e2 ? "Os follow ups mudaram, mas não foi possível pô-los no calendário." : null;
 }
 
 /** Junta uma ação a um bloco (e a tarefa correspondente). */

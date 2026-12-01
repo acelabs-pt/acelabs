@@ -22,6 +22,9 @@ import { pontoNoCalendario } from "@/lib/nativo";
 import { guardarEcra, lerEcra } from "@/lib/cacheEcra";
 
 type Vista = "tarefas" | "dia" | "semana" | "mes";
+// O calendário abre na última vista usada neste aparelho.
+const CHAVE_VISTA = "cockpit-cal-vista";
+const VISTAS: Vista[] = ["tarefas", "dia", "semana", "mes"];
 
 const ORIGEM_LABEL: Record<Tarefa["origem"], string> = {
   manual: "",
@@ -61,6 +64,8 @@ export default function CalendarioApp() {
   // Na lista de tarefas só vêm as mais recentes em atraso; este é o total real.
   const [totalAtrasadas, setTotalAtrasadas] = useState(0);
 
+  // Lida a última vista (só no browser, para não destoar do que veio do servidor); até lá não se carrega nada.
+  const [vistaLida, setVistaLida] = useState(false);
   // "Nova tarefa" do botão + vem com ?novo=tarefa
   useEffect(() => {
     if (new URLSearchParams(window.location.search).get("novo") === "tarefa") {
@@ -68,8 +73,28 @@ export default function CalendarioApp() {
       setTipoNovo("tarefa");
       setNovo(inicioDoDia(new Date()));
       window.history.replaceState(null, "", "/calendario");
+    } else if (VISTAS.includes(new URLSearchParams(window.location.search).get("vista") as Vista)) {
+      // vindo do Dashboard ("Tarefas de hoje"): abre nessa vista, no dia de hoje
+      setVista(new URLSearchParams(window.location.search).get("vista") as Vista);
+      window.history.replaceState(null, "", "/calendario");
+    } else {
+      try {
+        const v = localStorage.getItem(CHAVE_VISTA) as Vista | null;
+        if (v && VISTAS.includes(v)) setVista(v);
+      } catch {
+        // sem armazenamento: fica no Mês
+      }
     }
+    setVistaLida(true);
   }, []);
+  useEffect(() => {
+    if (!vistaLida) return;
+    try {
+      localStorage.setItem(CHAVE_VISTA, vista);
+    } catch {
+      // sem armazenamento
+    }
+  }, [vista, vistaLida]);
 
   // Só se carrega o que se está a ver: o período (dia, semana ou mês) ou, na lista, as tarefas mais relevantes.
   // Com centenas de angariações em plano há dezenas de milhares de tarefas e carregá-las todas bloqueava a app.
@@ -124,11 +149,12 @@ export default function CalendarioApp() {
   const jaCarregou = useRef(false);
   const vistaAnterior = useRef(vista);
   useEffect(() => {
+    if (!vistaLida) return;
     const mudouVista = vistaAnterior.current !== vista;
     vistaAnterior.current = vista;
     carregar(jaCarregou.current && !mudouVista);
     jaCarregou.current = true;
-  }, [carregar, vista]);
+  }, [carregar, vista, vistaLida]);
 
   // Filtro por tipo de cliente: "Todos" mostra também metas, angariações e tarefas manuais.
   const visiveis = useMemo(() => (filtro === "todos" ? tarefas : tarefas.filter((t) => t.origem === filtro)), [tarefas, filtro]);

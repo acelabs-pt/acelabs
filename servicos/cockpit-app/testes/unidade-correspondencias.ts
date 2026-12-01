@@ -12,6 +12,9 @@ const casos: [string, boolean, boolean][] = [
   ["preco ate +10% (200k vs 190k)", corresponde(c, [{ distrito: "Braga", concelho: null, freguesia: null }], imo), true],
   ["preco acima de +10% (215k vs 190k)", corresponde(c, [{ distrito: "Braga", concelho: null, freguesia: null }], { ...imo, valor: 215000 }), false],
   ["dados em falta nao excluem", corresponde({ tipo_imovel: null, tipologia_minima: null, expectativa_valor: null }, [{ distrito: "Braga", concelho: null, freguesia: null }], imo), true],
+  ["orcamento da tipologia manda (T3 ate 230k, imovel 200k)", corresponde({ ...c, orcamentos: [{ tipologia: "T3", valor: 230000 }] }, [{ distrito: "Braga", concelho: null, freguesia: null }], { ...imo, valor: 240000 }), true],
+  ["orcamento da tipologia exclui (T3 ate 150k)", corresponde({ ...c, expectativa_valor: 300000, orcamentos: [{ tipologia: "T3", valor: 150000 }] }, [{ distrito: "Braga", concelho: null, freguesia: null }], imo), false],
+  ["sem linha para a tipologia usa a expectativa", corresponde({ ...c, orcamentos: [{ tipologia: "T2", valor: 500000 }] }, [{ distrito: "Braga", concelho: null, freguesia: null }], { ...imo, valor: 215000 }), false],
   ["imovel sem distrito", zonaCobre({ distrito: "Braga", concelho: null, freguesia: null }, { ...imo, distrito: null }), false],
 ];
 let mal = 0;

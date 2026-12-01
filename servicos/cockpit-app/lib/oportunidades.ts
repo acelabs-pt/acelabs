@@ -1,5 +1,5 @@
 import { sbBrowser } from "@/lib/supabase-browser";
-import { TIPOLOGIAS, concluirTarefasSemanais } from "@/lib/comprador";
+import { TIPOLOGIAS, concluirTarefasSemanais, type Orcamento } from "@/lib/comprador";
 import { todas } from "@/lib/todas";
 import { linkWhatsapp } from "@/lib/whatsapp";
 
@@ -23,6 +23,7 @@ export type PerfilComprador = {
   tipo_imovel: string | null;
   tipologia_minima: string | null;
   expectativa_valor: number | null;
+  orcamentos?: Orcamento[] | null;
 };
 
 // O imóvel pode custar até 10% acima da expectativa do comprador.
@@ -46,7 +47,10 @@ export function corresponde(c: PerfilComprador, zonas: Zona[], i: Imovel): boole
     const do_imovel = TIPOLOGIAS.indexOf(i.tipologia);
     if (minimo >= 0 && do_imovel >= 0 && do_imovel < minimo) return false;
   }
-  if (c.expectativa_valor && i.valor && i.valor > c.expectativa_valor * (1 + TOLERANCIA_PRECO)) return false;
+  // Com orçamento para a tipologia do imóvel, vale esse valor; senão, a expectativa de valor geral.
+  const linha = i.tipologia ? (c.orcamentos ?? []).find((o) => o.tipologia === i.tipologia) : undefined;
+  const maximo = linha?.valor || c.expectativa_valor;
+  if (maximo && i.valor && i.valor > maximo * (1 + TOLERANCIA_PRECO)) return false;
   return true;
 }
 
@@ -76,7 +80,7 @@ async function inserirNovos(novos: Novo[], existentes: Set<string>, chave: (n: N
 /** Procura imóveis (angariações ativas e proprietários por angariar) para um comprador. */
 export async function atualizarPorComprador(compradorId: string): Promise<void> {
   const sb = sbBrowser();
-  const { data: c } = await sb.from("compradores").select("id, estado, tipo_imovel, tipologia_minima, expectativa_valor").eq("id", compradorId).single();
+  const { data: c } = await sb.from("compradores").select("id, estado, tipo_imovel, tipologia_minima, expectativa_valor, orcamentos").eq("id", compradorId).single();
   if (!c || !ESTADOS_A_PROCURAR.includes((c as CompradorRow).estado)) return;
   const [{ data: zonas }, ang, prop, { data: ex }] = await Promise.all([
     sb.from("comprador_zonas").select("distrito, concelho, freguesia").eq("comprador_id", compradorId),
@@ -99,7 +103,7 @@ async function compradoresAProcurar() {
   const sb = sbBrowser();
   const [cs, zs] = await Promise.all([
     todas<CompradorRow>((de, ate) =>
-      sb.from("compradores").select("id, estado, tipo_imovel, tipologia_minima, expectativa_valor").in("estado", ESTADOS_A_PROCURAR).order("id").range(de, ate)
+      sb.from("compradores").select("id, estado, tipo_imovel, tipologia_minima, expectativa_valor, orcamentos").in("estado", ESTADOS_A_PROCURAR).order("id").range(de, ate)
     ),
     todas<ZonaRow>((de, ate) => sb.from("comprador_zonas").select("comprador_id, distrito, concelho, freguesia").order("id").range(de, ate)),
   ]);
@@ -143,12 +147,22 @@ export type Correspondencia = {
   proprietario_id: string | null;
   estado: EstadoCorrespondencia;
   created_at: string;
-  compradores: { estado: string; contactos: { nome: string; telemovel: string | null } } | null;
+  compradores: {
+    estado: string;
+    tipo_imovel?: string | null;
+    tipologia_minima?: string | null;
+    expectativa_valor?: number | null;
+    orcamentos?: Orcamento[] | null;
+    contactos: { nome: string; telemovel: string | null };
+    comprador_zonas?: { distrito: string | null; concelho: string | null; freguesia: string | null }[];
+  } | null;
   angariacoes: { titulo: string } | null;
   proprietarios: { contactos: { nome: string } } | null;
 };
 
-const SELECT_CORRESPONDENCIA = "*, compradores(estado, contactos(nome, telemovel)), angariacoes(titulo), proprietarios(contactos(nome))";
+// Os critérios do comprador (tipo, tipologia, valor e zonas) vêm junto, para o cartão mostrar porque é que corresponde.
+const SELECT_CORRESPONDENCIA =
+  "*, compradores(estado, tipo_imovel, tipologia_minima, expectativa_valor, orcamentos, contactos(nome, telemovel), comprador_zonas(distrito, concelho, freguesia)), angariacoes(titulo), proprietarios(contactos(nome))";
 
 /** Alertas por rever (estado "nova"), do mais recente para o mais antigo. */
 export async function carregarNovas(): Promise<Correspondencia[]> {

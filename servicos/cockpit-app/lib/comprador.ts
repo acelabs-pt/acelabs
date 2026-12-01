@@ -52,6 +52,8 @@ export type Comprador = {
   freguesia: string | null;
   tipologia_minima: string | null;
   expectativa_valor: number | null;
+  /** Orçamento por tipologia (R6): por exemplo T2 até 250 000 e T3 até 320 000. Vazio = só a expectativa de valor. */
+  orcamentos?: Orcamento[] | null;
   financiamento: string | null;
   simulacao_credito: string | null;
   precisa_vender: boolean | null;
@@ -186,7 +188,10 @@ export function tiposImovelPara(negocio: string): string[] {
 }
 export const TIPOS_NEGOCIO = ["Habitação", "Comercial"];
 export const TIPOLOGIAS = ["T0", "T1", "T2", "T3", "T4", "T5 ou mais"];
-export const CANAIS_ORIGEM = ["Idealista", "Imovirtual", "Meta", "Site da imobiliária", "Placa", "Referência", "Outro"];
+// "Meta" saiu (2026-12-01): passou a "Redes sociais (orgânico)" e "Tráfego pago". Os contactos antigos mantêm "Meta".
+export type Orcamento = { tipologia: string; valor: number };
+
+export const CANAIS_ORIGEM = ["Idealista", "Imovirtual", "Redes sociais (orgânico)", "Tráfego pago", "Site da imobiliária", "Placa", "Referência", "Outro"];
 export const FINANCIAMENTO = ["Capitais próprios", "Crédito pré-aprovado", "Vai pedir crédito"];
 export const SIMULACAO_CREDITO = ["Feita", "Em processamento", "Por fazer", "Não aplicável"];
 // Documentos do comprador para a escritura (lista definida pelo Miguel). O cheque bancário leva o valor ao lado.

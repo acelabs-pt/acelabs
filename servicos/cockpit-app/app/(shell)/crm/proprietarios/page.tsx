@@ -2,6 +2,7 @@
 
 import { EsqueletoLista } from "@/components/Esqueleto";
 import { useEffect, useMemo, useState } from "react";
+import { comEspacos, InputEuros } from "@/components/crm/Campos";
 import Link from "next/link";
 import { sbBrowser } from "@/lib/supabase-browser";
 import { todas } from "@/lib/todas";
@@ -9,7 +10,7 @@ import BarraPesquisaFiltros from "@/components/BarraPesquisaFiltros";
 import { combina } from "@/lib/pesquisa";
 import SeletorOrdem from "@/components/SeletorOrdem";
 import { useToast } from "@/components/Toast";
-import { apagarChamada, haQuanto, registarChamadaAgora, ultimosContactos } from "@/lib/contactos";
+import { apagarChamada, barraInatividade, haQuanto, registarChamadaAgora, ultimosContactos } from "@/lib/contactos";
 import SwipeLinha from "@/components/gestos/SwipeLinha";
 import { swipeContacto } from "@/components/gestos/contacto";
 import SeletorLocalizacao, { type Localizacao } from "@/components/crm/SeletorLocalizacao";
@@ -200,8 +201,8 @@ export default function ListaProprietarios() {
             {TIPOLOGIAS.map((t) => <option key={t}>{t}</option>)}
           </select>
           <div className="flex gap-1">
-            <input value={valorMin} onChange={(e) => setValorMin(e.target.value)} type="number" inputMode="numeric" placeholder="Valor de" className={`${sel} w-1/2 min-w-0`} />
-            <input value={valorMax} onChange={(e) => setValorMax(e.target.value)} type="number" inputMode="numeric" placeholder="até" className={`${sel} w-1/2 min-w-0`} />
+            <div className="w-1/2 min-w-0"><InputEuros value={valorMin} onChange={setValorMin} placeholder="Valor de" className={`${sel} w-full`} /></div>
+            <div className="w-1/2 min-w-0"><InputEuros value={valorMax} onChange={setValorMax} placeholder="até" className={`${sel} w-full`} /></div>
           </div>
         </div>
         <div className="grid gap-2 sm:grid-cols-3">
@@ -293,7 +294,7 @@ function Cartao({ p, proxima, atrasado, compacto, ultimo }: { p: Proprietario; p
   // Na lista aparecem o nome, o último contacto, o imóvel e a fase; a próxima ação abre na seta (no funil, cartão compacto, vai tudo à vista).
   const [aberto, setAberto] = useState(false);
   const linhaImovel =
-    [p.tipo_imovel, p.tipologia, p.concelho || p.distrito, p.valor != null ? `${p.valor.toLocaleString("pt-PT")} EUR` : null]
+    [p.tipo_imovel, p.tipologia, p.concelho || p.distrito, p.valor != null ? `${comEspacos(String(p.valor))} €` : null]
       .filter(Boolean)
       .join(" · ") || "Sem qualificação";
   const detalhes = proxima && (
@@ -303,7 +304,7 @@ function Cartao({ p, proxima, atrasado, compacto, ultimo }: { p: Proprietario; p
     </p>
   );
   return (
-    <Link href={`/crm/proprietarios/${p.id}`} className={`block rounded-2xl border border-linha bg-white ${compacto ? "rounded-xl p-3" : "p-4"}`}>
+    <Link href={`/crm/proprietarios/${p.id}`} className={`block rounded-2xl border border-linha bg-white ${compacto ? "rounded-xl p-3" : "p-4"} ${p.estado === "angariado" || p.estado === "perdido" ? "" : barraInatividade(ultimo, p.created_at)}`}>
       <div className="flex items-start justify-between gap-2">
         <div className="min-w-0">
           <div className="flex flex-wrap items-baseline gap-x-2">

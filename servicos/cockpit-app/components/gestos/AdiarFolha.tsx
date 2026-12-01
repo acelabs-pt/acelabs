@@ -1,5 +1,6 @@
 "use client";
 
+import { useState } from "react";
 import { useArrastarParaFechar } from "@/components/gestos/useGestos";
 import { inicioDoDia, isoDataLocal, somarDias } from "@/lib/datas";
 
@@ -14,6 +15,8 @@ export default function AdiarFolha({
   onFechar: () => void;
 }) {
   const arrasto = useArrastarParaFechar(onFechar);
+  // "Outro dia" só grava ao carregar em Guardar: no iPhone o campo muda enquanto ainda se está a escolher.
+  const [outro, setOutro] = useState("");
   const hoje = inicioDoDia(new Date());
   const amanha = somarDias(hoje, 1);
   const diasAteSegunda = ((8 - hoje.getDay()) % 7) || 7;
@@ -47,12 +50,23 @@ export default function AdiarFolha({
         ))}
         <label className="block text-xs font-medium text-secundario">
           Outro dia
-          <input
-            type="date"
-            min={isoDataLocal(amanha)}
-            onChange={(e) => e.target.value && onEscolher(new Date(e.target.value + "T00:00:00"))}
-            className="mt-1 w-full rounded-2xl border border-linha bg-white px-4 py-3 text-base text-tinta"
-          />
+          <div className="mt-1 flex gap-2">
+            <input
+              type="date"
+              min={isoDataLocal(amanha)}
+              value={outro}
+              onChange={(e) => setOutro(e.target.value)}
+              className="min-w-0 flex-1 rounded-2xl border border-linha bg-white px-4 py-3 text-base text-tinta"
+            />
+            <button
+              type="button"
+              disabled={!outro}
+              onClick={() => outro && onEscolher(new Date(outro + "T00:00:00"))}
+              className="shrink-0 rounded-2xl bg-azul px-5 text-base font-semibold text-white disabled:opacity-40"
+            >
+              Guardar
+            </button>
+          </div>
         </label>
       </div>
     </div>

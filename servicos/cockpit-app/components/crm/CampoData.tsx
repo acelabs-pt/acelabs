@@ -25,6 +25,7 @@ export default function CampoData({
   return (
     <label className="block text-xs text-secundario">
       {label}
+      <div className="mt-1 flex gap-2">
       <input
         type="date"
         value={local}
@@ -35,8 +36,23 @@ export default function CampoData({
         onBlur={() => {
           if (local === "" && value) onCommit(null);
         }}
-        className="mt-1 block w-full rounded-xl border border-black/10 px-3 py-2.5 text-base text-tinta"
+        className="block min-w-0 flex-1 rounded-xl border border-black/10 px-3 py-2.5 text-base text-tinta"
       />
+      {/* No iPhone, um toque no campo vazio põe a data de hoje e o "Repor" não a limpa: este botão apaga-a. */}
+      {(local || value) && (
+        <button
+          type="button"
+          onClick={(e) => {
+            e.preventDefault();
+            setLocal("");
+            if (value) onCommit(null);
+          }}
+          className="shrink-0 rounded-xl bg-black/5 px-3 text-sm font-medium text-secundario"
+        >
+          Limpar
+        </button>
+      )}
+      </div>
     </label>
   );
 }
