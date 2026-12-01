@@ -62,7 +62,8 @@ export default function Casca({ nome, contadores, children }: { nome: string; co
           </Link>
           <BotaoPesquisa />
         </header>
-        <main className="mx-auto max-w-5xl space-y-6 px-5 pb-28 pt-6 sm:px-8 sm:pt-10 lg:pb-16">{children}</main>
+        {/* As Leads usam a largura toda (colunas lado a lado, sem cortar); as outras páginas ficam centradas. */}
+        <main className={`space-y-6 px-5 pb-28 pt-6 sm:px-8 sm:pt-10 lg:pb-16 ${caminho?.startsWith("/leads") ? "" : "mx-auto max-w-5xl"}`}>{children}</main>
       </div>
       <BotaoMais />
     </AvisosProvider>
