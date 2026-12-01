@@ -28,7 +28,7 @@ function fichaDe(t: Tarefa, d: Dados): Ficha | null {
 // O que há para fazer, em duas palavras (o título completo fica atrás da seta).
 export function acaoDe(t: Tarefa): string {
   const x = t.titulo.toLowerCase();
-  if (x.includes("follow up")) return "Follow up";
+  if (x.includes("follow up") || x.includes("follow-up")) return "Follow up";
   if (x.includes("enviar opções")) return "Enviar opções";
   if (x.includes("dossier")) return "Enviar dossier";
   if (x.includes("agradecimento")) return "Agradecer";

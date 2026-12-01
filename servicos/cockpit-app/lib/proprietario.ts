@@ -92,10 +92,10 @@ function plano(nome: string, reuniao: Date) {
     { k: "reuniao", tipo: "evento", quando: reuniao, titulo: `Reunião de angariação: ${nome}` },
     { k: "agradecimento", tipo: "tarefa", quando: em(5 * H), titulo: `Mensagem de agradecimento a ${nome}` },
     { k: "dossier", tipo: "tarefa", quando: em(2 * D), titulo: `Enviar Dossier Digital + página de Instagram a ${nome}` },
-    { k: "vendido", tipo: "tarefa", quando: em(7 * D), titulo: `Partilhar um imóvel vendido com ${nome} (exemplo, de forma natural)` },
-    { k: "fu1", tipo: "tarefa", quando: em(14 * D), titulo: `Ligar a ${nome} para marcar a reunião de angariação` },
-    { k: "fu2", tipo: "tarefa", quando: em(22 * D), titulo: `Ligar a ${nome} para marcar a reunião de angariação` },
-    { k: "angariar", tipo: "tarefa", quando: em(30 * D), titulo: `Chamada de angariação a ${nome}: fechar angariação` },
+    { k: "vendido", tipo: "tarefa", quando: em(7 * D), titulo: `Chamada de follow-up a ${nome}` },
+    { k: "fu1", tipo: "tarefa", quando: em(14 * D), titulo: `Chamada de follow-up a ${nome}` },
+    { k: "fu2", tipo: "tarefa", quando: em(22 * D), titulo: `Chamada de follow-up a ${nome}` },
+    { k: "angariar", tipo: "tarefa", quando: em(30 * D), titulo: `Chamada de follow-up a ${nome} para fechar a angariação` },
   ];
 }
 
