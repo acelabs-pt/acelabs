@@ -68,7 +68,7 @@ export default function Tempo({
     // Abre na hora atual (hoje) ou às 8h; se houver alguma coisa por fazer mais cedo nesse dia, abre aí, para não ficar escondida.
     const base = (dias.some((d) => mesmoDia(d, new Date())) ? new Date().getHours() : 8) - 1.5;
     const cedo = ocs
-      .filter((o) => !o.diaInteiro && !o.t.feita && (n === 1 || o.t.tipo === "evento") && dias.some((d) => mesmoDia(d, o.ini)))
+      .filter((o) => !o.diaInteiro && !o.t.feita && dias.some((d) => mesmoDia(d, o.ini)))
       .map((o) => o.ini.getHours() + o.ini.getMinutes() / 60 - 0.5);
     if (el) el.scrollTop = Math.max(0, Math.min(base, ...cedo) * horaRef.current);
     // ao abrir a vista, ao mudar de dia e quando os itens chegam (não a cada arrastar, para a grelha não saltar)
@@ -137,15 +137,9 @@ export default function Tempo({
     };
   }, []);
 
-  // Na semana, as tarefas (muitas) ficavam em tiras ilegíveis nas 7 colunas: viram um contador por dia (toca para abrir o dia).
-  // No dia, há espaço: as tarefas com hora ficam na grelha, na sua hora, como as marcações, e arrastam-se para outra hora;
-  // as que não têm hora ficam na faixa "dia todo" e podem ser arrastadas para uma hora.
-  const semana = n > 1;
-  const eTarefa = (o: Ocorrencia) => o.t.tipo !== "evento";
-  const naGrelha = (o: Ocorrencia) => !semana || !eTarefa(o);
-  const tarefasDoDia = dias.map((d) => doDia(ocs, d).filter(eTarefa).sort((a, b) => a.ini.getTime() - b.ini.getTime()));
-  const haTarefas = tarefasDoDia.some((x) => x.length > 0);
-  const diasInteiros = dias.map((d) => doDia(ocs, d).filter((o) => o.diaInteiro && naGrelha(o)));
+  // Dia e Semana (como no calendário da Apple): as tarefas e marcações com hora ficam na grelha, na sua hora; as que não têm
+  // hora ficam na faixa "dia todo" do seu dia. Tudo se arrasta: para outra hora, para outro dia (largando na grelha ou na faixa).
+  const diasInteiros = dias.map((d) => doDia(ocs, d).filter((o) => o.diaInteiro));
 
   const agarrar = (e: React.DragEvent<HTMLElement>, o: Ocorrencia) => {
     pega.current = o.diaInteiro ? 0 : e.clientY - e.currentTarget.getBoundingClientRect().top;
@@ -180,7 +174,16 @@ export default function Tempo({
             <div className="grid border-t border-black/5" style={{ gridTemplateColumns: cols }}>
               <div className="px-1 py-1.5 text-right text-[0.625rem] leading-tight text-secundario">dia todo</div>
               {diasInteiros.map((x, i) => (
-                <div key={i} className="space-y-0.5 border-l border-black/10 p-0.5">
+                <div
+                  key={i}
+                  className="max-h-40 space-y-0.5 overflow-y-auto border-l border-black/10 p-0.5"
+                  onDragOver={(e) => onMover && e.preventDefault()}
+                  onDrop={(e) => {
+                    e.preventDefault();
+                    const id = e.dataTransfer.getData("text/plain");
+                    if (id) onMover?.(id, dias[i]);
+                  }}
+                >
                   {x.map((o) => (
                     <button
                       key={o.t.id}
@@ -194,28 +197,6 @@ export default function Tempo({
                   ))}
                 </div>
               ))}
-            </div>
-          )}
-          {semana && haTarefas && (
-            <div className="grid border-t border-black/5" style={{ gridTemplateColumns: cols }}>
-              <div className="px-1 py-1.5 text-right text-[0.625rem] leading-tight text-secundario">tarefas</div>
-              {tarefasDoDia.map((x, i) => {
-                const porFazer = x.filter((o) => !o.t.feita).length;
-                return (
-                  <div key={i} className="border-l border-black/10 p-0.5">
-                    {x.length > 0 && (
-                      <button
-                        onClick={() => onDia?.(dias[i])}
-                        className={`block w-full truncate rounded-md px-1 py-1 text-center text-[0.6875rem] font-semibold ${
-                          porFazer > 0 ? "bg-verde/15 text-tinta" : "bg-black/5 text-secundario"
-                        }`}
-                      >
-                        {porFazer > 0 ? `${porFazer} tarefa${porFazer === 1 ? "" : "s"}` : `${x.length} feita${x.length === 1 ? "" : "s"}`}
-                      </button>
-                    )}
-                  </div>
-                );
-              })}
             </div>
           )}
         </div>
@@ -234,7 +215,7 @@ export default function Tempo({
           </div>
 
           {dias.map((d) => {
-            const colocadas = colocar(doDia(ocs, d).filter(naGrelha), d, horaPx);
+            const colocadas = colocar(doDia(ocs, d), d, horaPx);
             const eHoje = mesmoDia(d, agora);
             const topoAgora = ((agora.getHours() * 60 + agora.getMinutes()) / 60) * horaPx;
             return (
