@@ -305,3 +305,112 @@ body[data-pagina="dashboard"] {
 }
 /* Botões de fundo "tinta" (escuro no claro): no modo escuro a tinta é clara, por isso o texto passa a escuro. */
 html[data-tema="escuro"] .bg-tinta.text-white { color: #0b0f17; }
+
+/* Ecrã de abertura (components/Abertura.tsx): o ícone entra, o ponteiro acelera e enche o "C" de azul, o ícone dá um pequeno
+   "boom" e a app abre com um zoom. O passo a passo vem do atributo data-abertura no <html> (posto pelo script do <head>).
+   O SVG fica ao tamanho real durante a animação (redesenhar o arco é leve, o movimento fica suave); só a saída o amplia. */
+#abertura {
+  position: fixed;
+  inset: 0;
+  z-index: 2147483000;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--background);
+  /* Rede de segurança: se o script não correr, o ecrã sai sozinho ao fim de 2,5 s. */
+  animation: abertura-seguranca 0.3s ease 2.5s forwards;
+}
+.abertura-icone {
+  position: relative;
+  width: 88px;
+  height: 88px;
+  animation: abertura-entrar 0.86s linear both;
+}
+.abertura-icone::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 22.5%;
+  box-shadow: 0 10px 28px rgba(10, 22, 32, 0.16), 0 1px 3px rgba(0, 0, 0, 0.08), 0 0 0 1px rgba(0, 0, 0, 0.04);
+}
+/* Cores do ícone: versão clara no modo claro, escura (navy) no modo escuro. */
+.ab-fundo { fill: #ffffff; }
+.ab-trilho { stroke: rgba(29, 29, 31, 0.08); }
+.ab-c { stroke: #0071e3; }
+.ab-ponteiro { fill: #1d1d1f; }
+html[data-tema="escuro"] .ab-fundo { fill: #0a1620; }
+html[data-tema="escuro"] .ab-trilho { stroke: rgba(255, 255, 255, 0.14); }
+html[data-tema="escuro"] .ab-c { stroke: #0a84ff; }
+html[data-tema="escuro"] .ab-ponteiro { fill: #ffffff; }
+.ab-rasto { fill: #0071e3; opacity: 0; animation: abertura-rasto 0.62s linear 0.1s both; }
+html[data-tema="escuro"] .ab-rasto { fill: #0a84ff; }
+.abertura-icone svg {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+/* Ponteiro e arco com os mesmos tempos: arranca devagar, acelera a fundo e trava suave na ponta do C (270 graus). */
+.abertura-agulha {
+  transform-box: view-box;
+  transform-origin: 268px 256px;
+  animation: abertura-ponteiro 0.62s cubic-bezier(0.62, 0, 0.18, 1) 0.1s both;
+}
+.abertura-preenchido {
+  animation: abertura-pressao 0.62s cubic-bezier(0.62, 0, 0.18, 1) 0.1s both;
+}
+html[data-abertura="sair"] #abertura {
+  pointer-events: none;
+  animation: abertura-fundo 0.32s ease-out forwards;
+}
+html[data-abertura="sair"] .abertura-icone::before {
+  opacity: 0;
+  transition: opacity 0.08s;
+}
+html[data-abertura="sair"] .abertura-icone svg {
+  animation: abertura-zoom 0.32s cubic-bezier(0.55, 0, 0.9, 0.45) forwards;
+}
+html[data-abertura="fim"] #abertura,
+html[data-abertura="nao"] #abertura {
+  display: none;
+}
+/* Entra (0,18 s) e dá um pequeno "boom" quando o ponteiro chega à ponta do C. */
+@keyframes abertura-entrar {
+  0% { opacity: 0; transform: scale(0.88); animation-timing-function: cubic-bezier(0.2, 0.8, 0.3, 1); }
+  21% { opacity: 1; transform: scale(1); }
+  80% { transform: scale(1); animation-timing-function: cubic-bezier(0.2, 0, 0.2, 1); }
+  89% { transform: scale(1.05); animation-timing-function: cubic-bezier(0.4, 0, 0.4, 1); }
+  100% { opacity: 1; transform: scale(1); }
+}
+@keyframes abertura-ponteiro {
+  from { transform: rotate(-270deg); }
+  to { transform: rotate(0deg); }
+}
+/* O rasto acende enquanto o ponteiro ganha velocidade e apaga-se quando ele trava na ponta do C. */
+@keyframes abertura-rasto {
+  0% { opacity: 0; }
+  22% { opacity: 1; }
+  62% { opacity: 1; }
+  100% { opacity: 0; }
+}
+@keyframes abertura-pressao {
+  from { stroke-dashoffset: 100; }
+  to { stroke-dashoffset: 0; }
+}
+@keyframes abertura-zoom {
+  from { transform: scale(1); opacity: 1; }
+  to { transform: scale(14); opacity: 0; }
+}
+@keyframes abertura-fundo {
+  0%, 15% { opacity: 1; }
+  100% { opacity: 0; }
+}
+@keyframes abertura-seguranca {
+  to { opacity: 0; visibility: hidden; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ab-rasto { display: none; }
+  .abertura-icone, .abertura-agulha, .abertura-preenchido, html[data-abertura="sair"] .abertura-icone svg { animation: none; }
+  html[data-abertura="sair"] #abertura { animation: abertura-fundo 0.25s ease forwards; }
+}

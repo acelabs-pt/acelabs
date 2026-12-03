@@ -4,13 +4,21 @@ import "./globals.css";
 import RegistarSw from "@/components/RegistarSw";
 import PonteNativa from "@/components/PonteNativa";
 import BloqueioFaceId from "@/components/BloqueioFaceId";
+import Abertura, { ABERTURA_INICIAL } from "@/components/Abertura";
 import { COOKIE_CLIENTE, configSb, modoVariosClientes } from "@/lib/clientes";
 
 export const metadata: Metadata = {
   title: "Cockpit",
   description: "Organização do negócio do consultor imobiliário",
   appleWebApp: { capable: true, title: "Cockpit", statusBarStyle: "default" },
-  icons: { icon: "/icons/icon-192.png", apple: "/icons/apple-touch-icon.png" },
+  // ?v=2: o logo mudou (2026-12-03); a versão no endereço obriga os browsers a largar o ícone antigo que têm em cache.
+  icons: {
+    icon: [
+      { url: "/icons/cockpit.svg?v=2", type: "image/svg+xml" },
+      { url: "/icons/icon-192.png?v=2", sizes: "192x192", type: "image/png" },
+    ],
+    apple: "/icons/apple-touch-icon.png?v=2",
+  },
 };
 
 // Corre antes de qualquer conteúdo: na app nativa, com Face ID ligado por escolha da pessoa, marca a página como bloqueada (o CSS esconde tudo)
@@ -48,6 +56,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
       <head>
         <script dangerouslySetInnerHTML={{ __html: ANTES_DE_HIDRATAR }} />
         <script dangerouslySetInnerHTML={{ __html: TEMA_INICIAL }} />
+        <script dangerouslySetInnerHTML={{ __html: ABERTURA_INICIAL }} />
         {inicio && <script dangerouslySetInnerHTML={{ __html: inicio }} />}
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link
@@ -60,6 +69,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         <RegistarSw />
         <PonteNativa />
         <BloqueioFaceId />
+        <Abertura />
       </body>
     </html>
   );

@@ -30,7 +30,8 @@ const config: CapacitorConfig = {
     allowMixedContent: false,
   },
   plugins: {
-    SplashScreen: { launchShowDuration: 800, backgroundColor: "#f5f5f7", showSpinner: false },
+    // Splash nativo liso e curto: a animação do ícone é a da página (components/Abertura.tsx).
+    SplashScreen: { launchShowDuration: 150, backgroundColor: "#f5f5f7", showSpinner: false },
     StatusBar: { style: "DEFAULT" },
     PushNotifications: { presentationOptions: ["badge", "sound", "alert"] },
   },

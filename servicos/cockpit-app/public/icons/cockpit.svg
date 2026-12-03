@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <title>Cockpit</title>
+  <rect width="512" height="512" rx="115" fill="#0a1620"/>
+  <path d="M358.51 346.51A128 128 0 1 1 358.51 165.49" fill="none" stroke="#0a84ff" stroke-width="66"/>
+  <g transform="rotate(315 268 256)" fill="#fff">
+    <path d="M268 241L350 251A5 5 0 0 1 350 261L268 271Z"/>
+    <circle cx="268" cy="256" r="26"/>
+  </g>
+  <circle cx="268" cy="256" r="8" fill="#0a1620"/>
+</svg>
