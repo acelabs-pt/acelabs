@@ -290,7 +290,7 @@ export default function GeradorContrato({ modelo, clientes, hoje }: { modelo: st
         </div>
       </div>
 
-      <article className="rounded-2xl border border-linha bg-white p-6 shadow-sm md:p-10">
+      <article className="max-w-4xl rounded-2xl border border-linha bg-white p-6 shadow-sm md:p-10">
         <Documento md={md} v={v} />
       </article>
 
