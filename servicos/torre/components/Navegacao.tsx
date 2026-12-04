@@ -94,7 +94,7 @@ const GRUPOS: Grupo[] = [
       },
       {
         href: "/minuta",
-        texto: "Minuta do contrato Cockpit",
+        texto: "Contrato do Cockpit",
         icone: (
           <>
             <path d="M6 3h9l4 4v14H6V3Z" />

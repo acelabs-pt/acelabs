@@ -105,3 +105,23 @@ button:not(:disabled):active {
     font-size: max(16px, 1em) !important;
   }
 }
+
+/* Contrato do Cockpit (components/GeradorContrato.tsx): no ecrã só se vê a pré-visualização; ao imprimir, só sai a cópia
+   do contrato posta diretamente no body (sem a navegação nem o formulário), em A4. */
+#contrato-impressao { display: none; }
+@media print {
+  @page { size: A4; margin: 18mm 16mm; }
+  body > *:not(#contrato-impressao) { display: none !important; }
+  #contrato-impressao { display: block; }
+  #contrato-impressao, #contrato-impressao * { color: #000 !important; }
+  #contrato-impressao mark { background: none !important; }
+  html, body { background: #fff !important; }
+  body::before, body::after { display: none !important; }
+  #contrato-impressao .contrato-texto { font-size: 10.5pt; }
+  #contrato-impressao .contrato-h1 { font-size: 15pt; }
+  #contrato-impressao .contrato-titulo { font-size: 11.5pt; }
+  #contrato-impressao .contrato-tabela { font-size: 9.5pt; }
+  #contrato-impressao .contrato-titulo { break-after: avoid; }
+  #contrato-impressao .contrato-quebra { break-after: page; border: 0; margin: 0; }
+  #contrato-impressao table, #contrato-impressao tr { break-inside: avoid; }
+}
