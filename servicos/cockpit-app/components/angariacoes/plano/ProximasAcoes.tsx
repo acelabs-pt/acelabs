@@ -5,6 +5,7 @@ import { blocoDeDia, dataDoDia, DIAS_POR_BLOCO, type Acao, type Angariacao } fro
 import { formatarDia } from "@/lib/datas";
 import SimboloAcao from "@/components/angariacoes/plano/SimboloAcao";
 import { estadoAcao, proximasAcoes } from "@/components/angariacoes/plano/estado";
+import { IconeRelogio } from "@/components/angariacoes/plano/IconesPlano";
 
 const A_VISTA = 4;
 
@@ -14,11 +15,13 @@ export default function ProximasAcoes({
   acoes,
   onConcluir,
   onAbrir,
+  classeIcone,
 }: {
   ang: Angariacao;
   acoes: Acao[];
   onConcluir: (a: Acao) => void;
   onAbrir: (a: Acao) => void;
+  classeIcone: string; // o mesmo quadrado azul do ícone dos outros cartões
 }) {
   const [todas, setTodas] = useState(false);
   const hoje = new Date();
@@ -27,16 +30,22 @@ export default function ProximasAcoes({
 
   return (
     <section aria-label="Próximas ações">
-      <div className="mb-1.5 flex items-center justify-between">
-        <h3 className="text-sm font-semibold" style={{ color: "var(--p-texto)" }}>
-          Próximas ações
-        </h3>
+      <header className="mb-2 flex items-center gap-3">
+        <span className={classeIcone}>
+          <IconeRelogio tamanho={20} />
+        </span>
+        <div className="min-w-0 flex-1">
+          <h2 className="text-lg font-bold leading-tight text-tinta">Próximas ações</h2>
+          <p className="text-xs text-secundario">
+            {lista.length === 0 ? "Sem ações por fazer" : `${lista.length} ${lista.length === 1 ? "ação" : "ações"} a tratar`}
+          </p>
+        </div>
         {lista.length > A_VISTA && (
-          <button type="button" onClick={() => setTodas((x) => !x)} className="text-xs font-medium" style={{ color: "var(--p-texto2)" }}>
-            {todas ? "Ver menos" : `Ver todas (${lista.length})`}
+          <button type="button" onClick={() => setTodas((x) => !x)} className="shrink-0 text-xs font-medium" style={{ color: "var(--p-texto2)" }}>
+            {todas ? "Ver menos" : "Ver todas"}
           </button>
         )}
-      </div>
+      </header>
       {lista.length === 0 ? (
         <p className="py-1 text-xs" style={{ color: "var(--p-texto2)" }}>
           {ang.vendido_em ? "Angariação vendida: sem ações por fazer." : "Nada por fazer de momento."}

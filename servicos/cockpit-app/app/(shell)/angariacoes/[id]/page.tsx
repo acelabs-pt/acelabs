@@ -10,7 +10,7 @@ import ResumoExecucao from "@/components/angariacoes/plano/ResumoExecucao";
 import ProximasAcoes from "@/components/angariacoes/plano/ProximasAcoes";
 import LegendaPlano from "@/components/angariacoes/plano/LegendaPlano";
 import { resumoExecucao } from "@/components/angariacoes/plano/estado";
-import { IconeEtiqueta, IconeRota, IconeVisto } from "@/components/angariacoes/plano/IconesPlano";
+import { IconeCalendarioDias, IconeEtiqueta, IconeRota, IconeVisto } from "@/components/angariacoes/plano/IconesPlano";
 import FolhaAcao from "@/components/angariacoes/FolhaAcao";
 import {
   ACOES_PADRAO,
@@ -293,6 +293,22 @@ export default function PlanoAngariacao() {
             </header>
 
             <ResumoExecucao feitas={execucao.feitas} atraso={execucao.atraso} planeadas={execucao.planeadas} total={execucao.total} />
+          </section>
+
+          <section className={`${cartao} plano-painel`}>
+            <ProximasAcoes ang={ang} acoes={acoes} onConcluir={concluir} onAbrir={setAberta} classeIcone={iconeCabecalho} />
+          </section>
+
+          <section className={`${cartao} plano-painel space-y-4`}>
+            <header className="flex items-center gap-3">
+              <span className={iconeCabecalho}>
+                <IconeCalendarioDias tamanho={20} />
+              </span>
+              <div className="min-w-0 flex-1">
+                <h2 className="text-lg font-bold leading-tight text-tinta">Cronograma</h2>
+                <p className="text-xs text-secundario">Contrato de {ang.duracao_dias} dias</p>
+              </div>
+            </header>
 
             {editar && (
               <p className="text-xs text-secundario">
@@ -337,11 +353,7 @@ export default function PlanoAngariacao() {
               </div>
             )}
 
-            <div className="plano-separada pt-3">
-              <ProximasAcoes ang={ang} acoes={acoes} onConcluir={concluir} onAbrir={setAberta} />
-            </div>
-
-            <div className="plano-separada pt-3">
+            <div>
               <Timeline
                 ang={ang}
                 acoes={acoes}

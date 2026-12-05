@@ -56,9 +56,10 @@ export default function ResumoAngariacao({ ang, versao }: { ang: Angariacao; ver
   ];
 
   return (
-    <div className="grid grid-cols-3 gap-3">
+    // um só cartão com as três medidas lado a lado, separadas por linhas verticais finas
+    <div className="quadro-glossy cartao-vidro grid grid-cols-3 divide-x divide-linha rounded-2xl py-3">
       {quadros.map((q) => (
-        <div key={q.rotulo} className="quadro-glossy cartao-vidro flex flex-col rounded-2xl p-3">
+        <div key={q.rotulo} className="flex min-w-0 flex-col px-3">
           <p className="flex min-w-0 items-center gap-1.5 text-xs font-medium text-secundario">
             <span className="plano-icone-azul shrink-0">{q.icone}</span>
             <span className="truncate">{q.rotulo}</span>
