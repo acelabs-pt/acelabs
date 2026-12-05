@@ -228,7 +228,7 @@ function Registos({
   if (itens.length === 0 && !aberto) return null;
 
   return (
-    <section className="space-y-3 rounded-2xl bg-white p-4 shadow-sm">
+    <section className="cartao-vidro space-y-3 rounded-2xl bg-white p-4 shadow-sm">
       {juntarCal && <JuntarCalendario t={juntarCal} onFechar={() => setJuntarCal(null)} />}
       <h2 className="text-sm font-semibold text-tinta">
         {cfg.titulo} <span className="font-normal text-secundario">({itens.length})</span>

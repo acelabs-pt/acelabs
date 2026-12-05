@@ -3,7 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import Cartao from "@/components/dashboard/Cartao";
-import { IconeAgenda, IconeClientes } from "@/components/dashboard/Icones";
+import { IconeAgenda } from "@/components/dashboard/Icones";
 import type { Dados } from "@/lib/painel";
 import type { Tarefa } from "@/lib/types";
 import { formatarDia, formatarHora, inicioDaSemana, inicioDoDia, somarDias } from "@/lib/datas";
@@ -17,18 +17,14 @@ const FILTROS: [Filtro, string][] = [
   ["proprietario", "Proprietários"],
 ];
 
-// Quantas tarefas de hoje ficam à vista; as outras abrem-se no calendário.
-const TAREFAS_A_VISTA = 2;
-
-// Três cartões (decisão do Miguel, 2026-12-01): "Agenda" só com os filtros, Hoje/Semana e "Abrir calendário";
-// "Marcações" (visitas e reuniões do período) e "Tarefas de hoje". Os Seguimentos saíram do Dashboard.
+// Dois cartões: "Agenda" só com os filtros, Hoje/Semana e "Abrir calendário", e "Marcações" (visitas e reuniões do período).
+// "Tarefas de hoje" saiu a 2026-12-05 (decisão do Miguel: as tarefas aparecem na agenda). Os Seguimentos saíram do Dashboard.
 // Tudo vem das tarefas do Calendário. "Todos" inclui também metas, angariações e tarefas criadas à mão.
 export default function Hoje({ dados }: { dados: Dados; aoAtualizar?: () => void | Promise<void> }) {
   const [periodo, setPeriodo] = useState<Periodo>("hoje");
   const [filtro, setFiltro] = useState<Filtro>("todos");
 
   const inicioHoje = inicioDoDia(new Date());
-  const amanha = somarDias(inicioHoje, 1);
   const inicio = periodo === "hoje" ? inicioHoje : inicioDaSemana(inicioHoje);
   const fim = somarDias(inicio, periodo === "hoje" ? 1 : 7);
   const doFiltro = (t: Tarefa) =>
@@ -37,33 +33,21 @@ export default function Hoje({ dados }: { dados: Dados; aoAtualizar?: () => void
   const entre = (t: Tarefa, a: Date, b: Date) => new Date(t.inicio!) >= a && new Date(t.inicio!) < b;
   const porHora = (a: Tarefa, b: Tarefa) => a.inicio!.localeCompare(b.inicio!);
   const marcacoes = abertas.filter((t) => t.tipo === "evento" && entre(t, inicio, fim)).sort(porHora);
-  const tarefasHoje = abertas.filter((t) => t.tipo !== "evento" && entre(t, inicioHoje, amanha)).sort(porHora);
-  // à meia-noite sem hora de fim é "dia inteiro": não mostra 00:00
-  const hora = (t: Tarefa) => {
-    const d = new Date(t.inicio!);
-    return d.getHours() === 0 && d.getMinutes() === 0 && !t.fim ? "" : formatarHora(t.inicio!);
-  };
 
   const seletor = (
-    <div className="flex rounded-[11px] bg-azul-suave p-[3px] text-sm font-medium">
+    <div className="flex rounded-[11px] border border-azul/20 bg-black/5 p-[3px] text-sm font-medium">
       {([["hoje", "Hoje"], ["semana", "Semana"]] as const).map(([v, r]) => (
         <button
           key={v}
           type="button"
           onClick={() => setPeriodo(v)}
           aria-pressed={periodo === v}
-          className={`rounded-[9px] px-3.5 py-1.5 ${periodo === v ? "bg-white font-semibold text-tinta shadow-sm" : "text-azul-escuro"}`}
+          className={`rounded-[9px] px-3.5 py-1.5 ${periodo === v ? "bg-white font-semibold text-tinta shadow-sm" : "text-secundario"}`}
         >
           {r}
         </button>
       ))}
     </div>
-  );
-
-  const seta = (
-    <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-      <path d="M9 6l6 6-6 6" />
-    </svg>
   );
 
   return (
@@ -77,13 +61,13 @@ export default function Hoje({ dados }: { dados: Dados; aoAtualizar?: () => void
                 type="button"
                 onClick={() => setFiltro(f)}
                 aria-pressed={filtro === f}
-                className={`rounded-full border px-3.5 py-1.5 text-sm font-medium ${filtro === f ? "border-azul bg-azul text-white" : "border-azul/30 bg-white text-azul-escuro"}`}
+                className={`rounded-full border px-3.5 py-1.5 text-sm font-medium ${filtro === f ? "border-azul bg-black/10 text-tinta" : "border-black/10 text-secundario"}`}
               >
                 {r}
               </button>
             ))}
           </div>
-          <Link href="/calendario" className="text-sm font-medium text-azul">
+          <Link href="/calendario" className="text-sm font-medium text-secundario">
             Abrir calendário
           </Link>
         </div>
@@ -109,39 +93,6 @@ export default function Hoje({ dados }: { dados: Dados; aoAtualizar?: () => void
         )}
       </Cartao>
 
-      <Cartao
-        titulo={`Tarefas de hoje${tarefasHoje.length ? ` (${tarefasHoje.length})` : ""}`}
-        icone={<IconeClientes />}
-        acao={
-          <Link href="/calendario?vista=dia" aria-label="Abrir as tarefas de hoje no calendário" className="flex items-center gap-1 text-sm font-medium text-azul">
-            {tarefasHoje.length > TAREFAS_A_VISTA ? `Ver todas` : "Calendário"}
-            {seta}
-          </Link>
-        }
-      >
-        {tarefasHoje.length === 0 ? (
-          <p className="py-1 text-sm text-secundario">Nenhuma tarefa para hoje.</p>
-        ) : (
-          <ul className="divide-y divide-linha">
-            {tarefasHoje.slice(0, TAREFAS_A_VISTA).map((t) => (
-              <li key={t.id}>
-                <Link href="/calendario?vista=dia" className="flex items-baseline gap-3 py-2.5 text-[0.9375rem] text-tinta">
-                  {hora(t) && <span className="shrink-0 whitespace-nowrap text-sm font-bold tabular-nums text-azul">{hora(t)}</span>}
-                  <span className="min-w-0 truncate font-medium">{t.titulo}</span>
-                </Link>
-              </li>
-            ))}
-            {tarefasHoje.length > TAREFAS_A_VISTA && (
-              <li>
-                <Link href="/calendario?vista=dia" className="flex items-center justify-between py-2.5 text-sm font-medium text-azul">
-                  Mais {tarefasHoje.length - TAREFAS_A_VISTA} no calendário
-                  {seta}
-                </Link>
-              </li>
-            )}
-          </ul>
-        )}
-      </Cartao>
     </>
   );
 }

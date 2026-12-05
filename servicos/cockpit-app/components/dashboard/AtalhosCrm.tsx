@@ -15,9 +15,9 @@ export default function AtalhosCrm() {
         <Link
           key={a.href}
           href={a.href}
-          className="quadro-glossy flex items-center gap-3 rounded-2xl px-4 py-3.5 transition-transform active:scale-[0.98] max-[374px]:flex-col max-[374px]:items-start max-[374px]:gap-2 max-[374px]:px-3.5"
+          className="cartao-dashboard cartao-vidro flex items-center gap-3 rounded-2xl border border-linha bg-white px-4 py-3.5 shadow-[0_2px_14px_rgba(20,50,100,0.06)] transition-transform active:scale-[0.98] max-[374px]:flex-col max-[374px]:items-start max-[374px]:gap-2 max-[374px]:px-3.5"
         >
-          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-azul/10 text-azul">
+          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-[rgb(var(--c-azul-escuro))] to-[rgb(var(--c-azul))] text-white shadow-[0_6px_18px_-4px_rgba(10,132,255,0.7)]">
             <svg
               viewBox="0 0 24 24"
               className="h-5 w-5"

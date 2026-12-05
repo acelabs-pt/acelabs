@@ -76,22 +76,28 @@ export default function Nav() {
           <Link
             key={item.href}
             href={item.href}
-            className={`flex flex-1 flex-col items-center gap-1 py-3 text-[0.6875rem] font-medium md:flex-none md:flex-row md:gap-3 md:rounded-2xl md:px-3 md:py-2.5 md:text-sm ${
-              ativo ? "text-azul md:bg-azul-suave" : "text-secundario md:hover:bg-black/5"
+            className={`flex flex-1 flex-col items-center gap-1 rounded-2xl py-3 text-[0.6875rem] font-medium md:flex-none md:flex-row md:gap-3 md:px-3 md:py-2.5 md:text-sm ${
+              ativo ? "text-tinta" : "text-secundario hover:bg-black/5"
             }`}
           >
-            <svg
-              width="22"
-              height="22"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth={1.8}
-              strokeLinecap="round"
-              strokeLinejoin="round"
+            <span
+              className={`grid h-9 w-9 shrink-0 place-items-center rounded-2xl md:h-8 md:w-8 ${
+                ativo ? "bg-gradient-to-br from-[rgb(var(--c-azul-escuro))] to-[rgb(var(--c-azul))] text-white shadow-[0_6px_16px_-4px_rgba(10,132,255,0.65)]" : ""
+              }`}
             >
-              {item.icon}
-            </svg>
+              <svg
+                width="22"
+                height="22"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth={1.8}
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              >
+                {item.icon}
+              </svg>
+            </span>
             <span>{item.label}</span>
           </Link>
         );

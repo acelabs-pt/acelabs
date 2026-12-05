@@ -5,7 +5,12 @@ import { useCallback, useEffect, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
 import Link from "next/link";
 import { sbBrowser } from "@/lib/supabase-browser";
-import Grelha from "@/components/angariacoes/Grelha";
+import Timeline from "@/components/angariacoes/plano/Timeline";
+import ResumoExecucao from "@/components/angariacoes/plano/ResumoExecucao";
+import ProximasAcoes from "@/components/angariacoes/plano/ProximasAcoes";
+import LegendaPlano from "@/components/angariacoes/plano/LegendaPlano";
+import { resumoExecucao } from "@/components/angariacoes/plano/estado";
+import { IconeEtiqueta, IconeRota, IconeVisto } from "@/components/angariacoes/plano/IconesPlano";
 import FolhaAcao from "@/components/angariacoes/FolhaAcao";
 import {
   ACOES_PADRAO,
@@ -111,12 +116,27 @@ export default function PlanoAngariacao() {
     await carregar();
   }
 
+  // Concluir (próximas ações): o símbolo passa logo a verde na timeline; a gravação é a de sempre (marcarAcao).
+  function concluir(a: Acao) {
+    setAcoes((xs) => xs.map((x) => (x.id === a.id ? { ...x, feita: true, feita_em: new Date().toISOString() } : x)));
+    correr(marcarAcao(a, true));
+  }
+
   if (erro && !ang) return <p className="rounded-xl bg-red-50 px-4 py-3 text-sm text-red-700">{erro}</p>;
   if (!ang) return <EsqueletoLista n={3} />;
 
   const dia = diaDeHoje(ang.inicio);
-  const cartao = "space-y-3 rounded-3xl border border-linha bg-white p-5";
-  const feitas = acoes.filter((a) => a.feita).length;
+  const cartao = "cartao-vidro space-y-3 rounded-3xl border border-linha bg-white p-5";
+  const execucao = resumoExecucao(ang, acoes);
+  // ícone do cabeçalho: o mesmo dos cartões do Dashboard
+  const iconeCabecalho = "grid h-10 w-10 shrink-0 place-items-center rounded-2xl bg-gradient-to-br from-[rgb(var(--c-azul-escuro))] to-[rgb(var(--c-azul))] text-white shadow-[0_6px_18px_-4px_rgba(10,132,255,0.7)]";
+  const estadoAng = ang.vendido_em
+    ? { rotulo: "Vendido", tom: "verde" }
+    : dia < 1
+    ? { rotulo: "Ainda não começou", tom: "neutro" }
+    : dia > ang.duracao_dias
+    ? { rotulo: "Contrato terminado", tom: "laranja" }
+    : { rotulo: `À venda · dia ${dia} de ${ang.duracao_dias}`, tom: "azul" };
 
   const nB = ang.duracao_dias / 10;
   const porPeriodo = vista === "tudo" ? nB : BLOCOS_POR_VISTA[vista];
@@ -253,30 +273,40 @@ export default function PlanoAngariacao() {
         </section>
       ) : (
         <>
-          <section className={cartao}>
-            <div className="flex items-center justify-between">
-              <h2 className="text-sm font-semibold text-tinta">
-                Plano <span className="font-normal text-secundario">({feitas}/{acoes.length} feitas)</span>
-              </h2>
+          <section className={`${cartao} plano-painel space-y-4`}>
+            <header className="flex items-center gap-3">
+              <span className={iconeCabecalho}>
+                <IconeRota tamanho={20} />
+              </span>
+              <div className="min-w-0 flex-1">
+                <h2 className="text-lg font-bold leading-tight text-tinta">Plano de comercialização</h2>
+                <p className="text-xs text-secundario">
+                  {execucao.feitas} de {execucao.total} {execucao.total === 1 ? "ação concluída" : "ações concluídas"}
+                </p>
+              </div>
               <button
                 onClick={() => setEditar((x) => !x)}
-                className={`rounded-xl px-3 py-1.5 text-sm font-medium ${editar ? "bg-azul text-white" : "bg-black/5"}`}
+                className={`shrink-0 rounded-xl px-3 py-1.5 text-sm font-medium ${editar ? "bg-azul text-white" : "bg-black/5"}`}
               >
                 {editar ? "Concluir edição" : "Editar plano"}
               </button>
-            </div>
+            </header>
+
+            <ResumoExecucao feitas={execucao.feitas} atraso={execucao.atraso} planeadas={execucao.planeadas} total={execucao.total} />
+
             {editar && (
               <p className="text-xs text-secundario">
                 Toca num quadrado vazio (+) para juntar a ação a esse bloco. Toca numa ação para a retirar ou mudar de dia.
               </p>
             )}
-            <div className="flex rounded-xl bg-black/5 p-1 text-sm font-medium" role="group" aria-label="Período da grelha">
+            {/* o mesmo seletor das Metas do Dashboard */}
+            <div className="flex rounded-xl border border-azul/20 bg-black/5 p-1 text-sm font-medium" role="group" aria-label="Período da timeline">
               {([["tudo", "Tudo"], ["mes", "Mês"], ["trimestre", "Trimestre"]] as const).map(([v, rotulo]) => (
                 <button
                   key={v}
                   onClick={() => mudarVista(v)}
                   aria-pressed={vista === v}
-                  className={`flex-1 rounded-lg py-1.5 ${vista === v ? "bg-white text-tinta shadow-sm" : "text-secundario"}`}
+                  className={`flex-1 rounded-lg py-1 ${vista === v ? "bg-white font-semibold text-tinta shadow-sm" : "text-secundario"}`}
                 >
                   {rotulo}
                 </button>
@@ -306,20 +336,24 @@ export default function PlanoAngariacao() {
                 </button>
               </div>
             )}
-            <Grelha
-              ang={ang}
-              acoes={acoes}
-              editar={editar}
-              de={de}
-              ate={ate}
-              onAbrir={setAberta}
-              onVazia={(nome, bloco) => correr(adicionarAcao(ang, nome, bloco, nome === NOME_FOLLOW_UP))}
-              onMover={(a, bloco) => correr(moverAcao(ang, a, acoes, diaPadraoDoBloco(bloco, a.follow_up)))}
-            />
-            <p className="text-xs text-secundario">
-              Cada quadrado são 10 dias. Verde = feita, laranja = bloco já passou sem estar feita, bandeira = follow up.
-              Arrasta uma ação por fazer para outro quadrado da mesma linha para a adiar.
-            </p>
+
+            <div className="plano-separada pt-3">
+              <ProximasAcoes ang={ang} acoes={acoes} onConcluir={concluir} onAbrir={setAberta} />
+            </div>
+
+            <div className="plano-separada pt-3">
+              <Timeline
+                ang={ang}
+                acoes={acoes}
+                editar={editar}
+                de={de}
+                ate={ate}
+                onAbrir={setAberta}
+                onVazia={(nome, bloco) => correr(adicionarAcao(ang, nome, bloco, nome === NOME_FOLLOW_UP))}
+                onMover={(a, bloco) => correr(moverAcao(ang, a, acoes, diaPadraoDoBloco(bloco, a.follow_up)))}
+              />
+            </div>
+            <LegendaPlano podeArrastar={execucao.planeadas + execucao.atraso > 0} />
           </section>
 
           {editar && !ang.vendido_em && (
@@ -375,8 +409,16 @@ export default function PlanoAngariacao() {
             </form>
           )}
 
-          <section className={cartao}>
-            <h2 className="text-sm font-semibold text-tinta">Vendido</h2>
+          <section className={`${cartao} plano-painel`}>
+            <header className="flex items-center gap-3">
+              <span className={iconeCabecalho}>
+                <IconeEtiqueta tamanho={19} />
+              </span>
+              <h2 className="min-w-0 flex-1 text-lg font-bold leading-tight text-tinta">Estado da angariação</h2>
+              <span className="plano-estado shrink-0 rounded-full px-2.5 py-1 text-xs font-medium" data-tom={estadoAng.tom}>
+                {estadoAng.rotulo}
+              </span>
+            </header>
             {ang.vendido_em ? (
               <>
                 <p className="text-sm text-tinta">Vendido a {formatarDia(new Date(ang.vendido_em + "T00:00:00"))}. As ações por fazer saíram do calendário.</p>
@@ -399,8 +441,9 @@ export default function PlanoAngariacao() {
                     correr(marcarVendido(ang, acoes, hojeISO()));
                   }
                 }}
-                className="w-full rounded-xl bg-verde py-3 text-sm font-semibold text-tinta"
+                className="plano-botao-vendido flex w-full items-center justify-center gap-2 rounded-xl py-3 text-sm font-semibold"
               >
+                <IconeVisto tamanho={16} traco={2.4} />
                 Marcar como vendido
               </button>
             )}

@@ -5,12 +5,13 @@ import Cartao from "@/components/dashboard/Cartao";
 import { IconeMetas } from "@/components/dashboard/Icones";
 import MetasForm from "@/components/dashboard/MetasForm";
 import { sbBrowser } from "@/lib/supabase-browser";
-import BarraProgresso from "@/components/BarraProgresso";
-import { METRICAS, fmtNum, metaDoPeriodo, plural, type Metas as MetasT, type Metrica, type Periodo } from "@/lib/metricas";
+import ArcoAngariacoes from "@/components/dashboard/metas/ArcoAngariacoes";
+import IndicadorFaturacao from "@/components/dashboard/metas/IndicadorFaturacao";
+import AtividadeComercial from "@/components/dashboard/metas/AtividadeComercial";
+import { IconeAperto, IconeCasa, IconePessoas } from "@/components/dashboard/metas/IconesMetas";
+import { METRICAS, metaDoPeriodo, plural, type Metas as MetasT, type Metrica, type Periodo } from "@/lib/metricas";
 import { feitos, type Dados } from "@/lib/painel";
 import { inicioDoDia, semanaISO } from "@/lib/datas";
-
-const eur = (n: number) => `${Math.round(n).toLocaleString("pt-PT")} €`;
 
 const PERIODOS: [Periodo, string][] = [
   ["semana", "Semana"],
@@ -19,8 +20,12 @@ const PERIODOS: [Periodo, string][] = [
   ["ano", "Ano"],
 ];
 
-// Indicadores secundários, por baixo das duas metas principais (angariações e faturação)
-const SECUNDARIAS: Metrica[] = ["visitas", "reunioes_angariacao", "transacoes"];
+// Atividade comercial: nome mostrado e símbolo de cada uma (Lucide: House, Users, Handshake)
+const ATIVIDADES: { id: Metrica; nome: string; icone: (px: number) => React.ReactNode }[] = [
+  { id: "visitas", nome: "Visitas", icone: (px) => <IconeCasa tamanho={px} /> },
+  { id: "reunioes_angariacao", nome: "Pré-angariações", icone: (px) => <IconePessoas tamanho={px} /> },
+  { id: "transacoes", nome: "Transações", icone: (px) => <IconeAperto tamanho={px} /> },
+];
 
 export default function Metas({ dados, onAlterado, plano = false }: { dados: Dados; onAlterado: () => void; plano?: boolean }) {
   const [periodo, setPeriodo] = useState<Periodo>("semana");
@@ -80,7 +85,7 @@ export default function Metas({ dados, onAlterado, plano = false }: { dados: Dad
       titulo="Metas"
       acao={
         !editar && (
-          <button onClick={() => setEditar(true)} className="text-sm font-medium text-azul">
+          <button onClick={() => setEditar(true)} className="text-sm font-medium text-secundario">
             {definidas ? "Editar metas" : "Definir metas"}
           </button>
         )
@@ -92,13 +97,13 @@ export default function Metas({ dados, onAlterado, plano = false }: { dados: Dad
         <MetasForm inicial={m} onGuardar={guardar} onCancelar={() => setEditar(false)} />
       ) : (
         <>
-          <div className="flex rounded-xl bg-azul-suave p-1 text-sm font-medium" role="group" aria-label="Período">
+          <div className="flex rounded-xl border border-azul/20 bg-black/5 p-1 text-sm font-medium" role="group" aria-label="Período">
             {PERIODOS.map(([v, r]) => (
               <button
                 key={v}
                 onClick={() => setPeriodo(v)}
                 aria-pressed={periodo === v}
-                className={`flex-1 rounded-lg py-1 ${periodo === v ? "bg-white font-semibold text-tinta shadow-sm" : "text-azul-escuro"}`}
+                className={`flex-1 rounded-lg py-1 ${periodo === v ? "bg-white font-semibold text-tinta shadow-sm" : "text-secundario"}`}
               >
                 {r}
               </button>
@@ -111,7 +116,7 @@ export default function Metas({ dados, onAlterado, plano = false }: { dados: Dad
                 Pôr as metas desta semana no calendário? ({plural(Math.ceil(metaSemanal("visitas")), "visita", "visitas")}, {plural(Math.ceil(metaSemanal("reunioes_angariacao")), "reunião", "reuniões")})
               </p>
               <div className="flex shrink-0 gap-2">
-                <button onClick={() => decidirSemana(true)} className="rounded-full bg-azul/15 px-3 py-1 text-xs font-medium text-azul-escuro hover:bg-azul/25">
+                <button onClick={() => decidirSemana(true)} className="rounded-full border border-azul/40 bg-black/10 px-3 py-1 text-xs font-medium text-tinta hover:bg-black/15">
                   Sim, pôr
                 </button>
                 <button onClick={() => decidirSemana(false)} className="rounded-full bg-white/80 px-3 py-1 text-xs font-medium text-secundario hover:bg-white">
@@ -124,45 +129,32 @@ export default function Metas({ dados, onAlterado, plano = false }: { dados: Dad
           {(() => {
             const objFat = m.faturacaoAnual == null ? null : metaDoPeriodo(m.faturacaoAnual, periodo, m.semanasUteis);
             const objAng = m.anual.angariacoes == null ? null : metaDoPeriodo(m.anual.angariacoes, periodo, m.semanasUteis);
-            const Principal = ({ rotulo, valor, objetivo, objetivoTexto, fechado, semObjetivo }: { rotulo: string; valor: number; objetivo: number | null; objetivoTexto: string; fechado?: number; semObjetivo?: boolean }) => (
-              <div className="flex h-full flex-col rounded-2xl quadro-glossy p-3 sm:p-4">
-                <p className="text-sm font-medium text-secundario">{rotulo}</p>
-                <p className="mt-1 text-2xl font-semibold tracking-tight text-tinta sm:text-4xl">
-                  {rotulo === "Faturação" ? eur(valor) : valor}
-                </p>
-                {/* a mesma linha nos dois cartões (vazia nas Angariações), para o objetivo e a barra ficarem alinhados */}
-                <p className={`whitespace-nowrap text-[0.625rem] sm:text-xs ${fechado == null ? "invisible" : "text-secundario"}`} aria-hidden={fechado == null}>
-                  negócios fechados <b className="text-tinta">{eur(fechado ?? 0)}</b>
-                </p>
-                <p className={`text-xs text-secundario sm:text-sm ${semObjetivo ? "invisible" : ""}`} aria-hidden={semObjetivo}>{objetivo != null ? `objetivo: ${objetivoTexto}` : "objetivo por definir"}</p>
-                {!semObjetivo && objetivo != null && objetivo > 0 && <BarraProgresso valor={valor} objetivo={objetivo} className="mt-auto h-3.5 pt-0" />}
-              </div>
-            );
+            // Na semana a atividade comercial vem primeiro (é o que se faz no dia a dia); a linha separadora fica sempre no bloco de baixo
+            const atividadePrimeiro = periodo === "semana";
+            const metaDe = (k: Metrica) => (m.anual[k] == null ? null : metaDoPeriodo(m.anual[k]!, periodo, m.semanasUteis));
             return (
-              <div className="grid grid-cols-2 items-stretch gap-3">
-                <Principal rotulo="Angariações" valor={f.angariacoes} objetivo={objAng} objetivoTexto={objAng == null ? "" : fmtNum(objAng)} />
-                <Principal rotulo="Faturação" valor={f.faturado} objetivo={objFat} objetivoTexto={objFat == null ? "" : eur(objFat)} fechado={f.fechadoValor} semObjetivo={periodo === "semana"} />
+              // muda de período com um pequeno esbatido; os indicadores voltam a encher
+              <div key={periodo} className="metas-painel metas-entrar flex flex-col gap-3">
+                <div className={`metas-colunas grid grid-cols-2 items-stretch gap-3 ${atividadePrimeiro ? "metas-separada-topo order-last pt-3 sm:pt-4" : ""}`}>
+                  <ArcoAngariacoes feito={f.angariacoes} meta={objAng} periodo={periodo} />
+                  {/* a semana não tem meta de faturação (como antes) */}
+                  <IndicadorFaturacao faturado={f.faturado} meta={periodo === "semana" ? null : objFat} fechado={f.fechadoValor} periodo={periodo} />
+                </div>
+
+                <section className={`metas-interior p-3 sm:p-4 ${atividadePrimeiro ? "order-first" : "metas-separada"}`} aria-label="Atividade comercial">
+                  <h3 className="mb-3 text-sm font-semibold" style={{ color: "var(--m-texto)" }}>
+                    Atividade comercial
+                  </h3>
+                  <div className="metas-divisorias">
+                    {ATIVIDADES.map((a) => (
+                      <AtividadeComercial key={a.id} nome={a.nome} icone={a.icone} feito={f[a.id]} meta={metaDe(a.id)} periodo={periodo} />
+                    ))}
+                  </div>
+                </section>
               </div>
             );
           })()}
 
-          <ul className="grid grid-cols-3 gap-3">
-            {SECUNDARIAS.map((id) => METRICAS.find((x) => x.id === id)!).map((x) => {
-              const feito = f[x.id];
-              const anual = m.anual[x.id];
-              const meta = anual == null ? null : metaDoPeriodo(anual, periodo, m.semanasUteis);
-              return (
-                <li key={x.id} className="flex flex-col rounded-xl quadro-glossy px-3 py-2.5">
-                  <span className="min-h-[2rem] text-[0.75rem] leading-tight text-tinta sm:min-h-0 sm:text-[0.8125rem]">{x.label}</span>
-                  <span className="mt-0.5 text-secundario">
-                    <b className="text-base text-tinta">{feito}</b>
-                    {meta != null ? ` / ${fmtNum(meta)}` : ""}
-                  </span>
-                  {meta != null && meta > 0 && <BarraProgresso valor={feito} objetivo={meta} className="mt-1 h-1.5" />}
-                </li>
-              );
-            })}
-          </ul>
           {!definidas && <p className="text-xs text-secundario">Ainda não definiste metas. Mostra só o que já fizeste.</p>}
         </>
       )}

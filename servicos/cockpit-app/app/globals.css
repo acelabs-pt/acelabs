@@ -27,7 +27,7 @@ html[data-tema="escuro"] {
   --background: #0b0f17;
   --foreground: #f2f4f8;
   --linha: rgba(255, 255, 255, 0.1);
-  --cartao: #141a26;
+  --cartao: #161d2c;
   --c-tinta: 242 244 248;
   --c-secundario: 154 163 178;
   --c-bege: 30 34 44;
@@ -40,8 +40,50 @@ html[data-tema="escuro"] {
   --c-azul-suave: 26 42 66;
   --c-verde-suave: 20 52 36;
 }
-html[data-tema="escuro"] body[data-pagina="dashboard"] { --background: #0b0f17; }
+/* Toda a app no modo escuro (antes só o Dashboard): brancos e cinzentos ligeiramente quentes, azul da marca mais suave. */
+html[data-tema="escuro"] body {
+  --background: #0d0f14;
+  --foreground: #f1ede7;
+  --c-tinta: 241 237 231;
+  --c-secundario: 172 166 158;
+  --cartao: #171b24;
+  --c-azul-suave: 30 37 52;
+  --linha: rgba(255, 255, 255, 0.08);
+  --c-azul: 96 146 210;
+  --c-azul-escuro: 150 180 220;
+}
 html[data-tema="escuro"] body::before { background: radial-gradient(60rem 36rem at 100% -6%, rgba(10, 132, 255, 0.14), rgba(10, 132, 255, 0) 70%); }
+/* Toda a app: fundo com nuances suaves de azul-marinho em vez de preto liso (manchas grandes e difusas, sem desenho). */
+html[data-tema="escuro"] body::before {
+  background:
+    radial-gradient(70rem 45rem at 0% 0%, rgba(46, 60, 92, 0.26), rgba(46, 60, 92, 0) 65%),
+    radial-gradient(60rem 42rem at 100% 100%, rgba(150, 96, 52, 0.09), rgba(150, 96, 52, 0) 70%),
+    radial-gradient(50rem 34rem at 100% 10%, rgba(64, 74, 104, 0.1), rgba(64, 74, 104, 0) 70%),
+    linear-gradient(180deg, #11141b 0%, #0e1117 55%, #0c0e13 100%);
+}
+/* Aspeto sóbrio (toda a app): ícones dos cartões em grafite (sem o azul vivo e o brilho), controlos com contornos neutros. */
+html[data-tema="escuro"] body .cartao-vidro header > span:first-child,
+html[data-tema="escuro"] body .cartao-vidro > span:first-child {
+  background-image: none;
+  background-color: rgba(110, 145, 210, 0.12);
+  box-shadow: inset 0 0 0 1px rgba(140, 170, 225, 0.16);
+  color: rgb(var(--c-tinta));
+}
+html[data-tema="escuro"] body .border-azul\/20,
+html[data-tema="escuro"] body .border-azul\/40 { border-color: rgba(255, 255, 255, 0.1); }
+html[data-tema="escuro"] body .bg-azul\/10 { background-color: rgba(255, 255, 255, 0.04); }
+html[data-tema="escuro"] body .border-azul { border-color: rgba(255, 255, 255, 0.28); }
+/* menu: ícone ativo em grafite claro, sem o azul vivo */
+html[data-tema="escuro"] body nav .bg-gradient-to-br {
+  background-image: none;
+  background-color: rgba(110, 145, 210, 0.16);
+  box-shadow: none;
+  color: rgb(var(--c-tinta));
+}
+/* o contentor da app tem fundo opaco (bg-background), que tapava as nuances */
+html[data-tema="escuro"] body .min-h-screen.bg-background { background-color: transparent; }
+/* o título fixo fica quase transparente (o desfoque continua a separar o que passa por baixo ao fazer scroll) */
+html[data-tema="escuro"] body .cabecalho-fixo { background: rgba(15, 18, 24, 0.2); -webkit-backdrop-filter: blur(18px); backdrop-filter: blur(18px); }
 html[data-tema="escuro"] .bg-white { background-color: var(--cartao); }
 html[data-tema="escuro"] .bg-\[\#f5f5f7\] { background-color: var(--background); }
 html[data-tema="escuro"] .border-black\/5, html[data-tema="escuro"] .border-black\/10, html[data-tema="escuro"] .border-black\/15, html[data-tema="escuro"] .border-black\/20 { border-color: rgba(255, 255, 255, 0.14); }
@@ -56,13 +98,374 @@ html[data-tema="escuro"] .border-red-200 { border-color: rgba(255, 80, 70, 0.4);
 html[data-tema="escuro"] .text-\[\#158a48\] { color: #3ddc84; }
 html[data-tema="escuro"] .border-\[\#158a48\] { border-color: #3ddc84; }
 html[data-tema="escuro"] .quadro-glossy {
-  background-image: linear-gradient(180deg, rgba(10, 132, 255, 0.16) 0%, rgba(10, 132, 255, 0.04) 100%);
-  border-color: rgba(255, 255, 255, 0.1);
+  /* Mesmo acabamento dos cartões (grafite azulado a desvanecer para a direita, contorno que nasce à esquerda), mais suave. */
+  border: 1px solid transparent;
   box-shadow: none;
+  background-origin: border-box;
+  background-clip: padding-box, border-box;
+  background-image:
+    linear-gradient(90deg, rgba(27, 35, 53, 0.6) 0%, rgba(24, 31, 46, 0.4) 40%, rgba(21, 26, 38, 0.16) 75%, rgba(17, 20, 29, 0.04) 100%),
+    linear-gradient(90deg, rgba(148, 166, 200, 0.42) 0%, rgba(148, 166, 200, 0.2) 35%, rgba(148, 166, 200, 0.06) 65%, rgba(148, 166, 200, 0) 88%);
 }
-html[data-tema="escuro"] input, html[data-tema="escuro"] select, html[data-tema="escuro"] textarea { background-color: #0f1521; color: var(--foreground); }
+html[data-tema="escuro"] input, html[data-tema="escuro"] select, html[data-tema="escuro"] textarea { background-color: #090d14; color: var(--foreground); }
 html[data-tema="escuro"][data-bloqueado="1"] body { background: var(--background); }
 html[data-tema="escuro"] [data-bloqueio] { background-color: var(--background); }
+
+/* Aproximação ao estilo escuro da proposta comercial (piloto-alvorada): mais profundidade entre
+   fundo/cartão/campo, cantos mais arredondados e um rótulo de cor no título de cada cartão. O
+   .shadow-sm claro do modo normal não se vê sobre fundo escuro - troca-se por um contorno subtil
+   + sombra mais funda, para o cartão se destacar do fundo como na ilustração. */
+html[data-tema="escuro"] .shadow-sm {
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.07), 0 12px 32px -16px rgba(0, 0, 0, 0.7);
+}
+html[data-tema="escuro"] .rounded-2xl { border-radius: 1.25rem; }
+html[data-tema="escuro"] .rounded-xl { border-radius: 1rem; }
+html[data-tema="escuro"] .rounded-lg { border-radius: 0.75rem; }
+/* Cartões do Dashboard (Agenda, Marcações, Tarefas, Metas...): nascem do lado esquerdo (cor forte,
+   contorno bem definido) e dissolvem-se no fundo do dashboard do lado direito. Horizontal, não
+   diagonal nem radial. O fundo e o contorno são dois gradientes tratados em separado: o 1.º (fundo)
+   pinta só o miolo (padding-box) e acaba na cor real do fundo, para a transição ser impercetível; o
+   2.º (contorno) pinta só o anel de 1px (border-box, com border-color transparente), por isso os
+   cantos arredondados da esquerda saem perfeitos e a direita fica sem linha nenhuma. */
+.cartao-dashboard {
+  border-color: transparent !important;
+  background-origin: border-box;
+  background-clip: padding-box, border-box;
+  background-image:
+    linear-gradient(to right, rgba(110, 170, 235, 0.12) 0%, rgba(110, 170, 235, 0) 65%),
+    linear-gradient(to right, var(--linha) 0%, transparent 70%);
+}
+html[data-tema="escuro"] .cartao-dashboard {
+  /* sem cor de fundo própria: ao chegar a 0 no gradiente, mostra o fundo real da página, não um bloco sólido */
+  background-color: transparent !important;
+  background-image:
+    linear-gradient(
+      to right,
+      rgba(0, 45, 92, 0.68) 0%,
+      rgba(0, 48, 98, 0.42) 20%,
+      rgba(0, 52, 104, 0.22) 40%,
+      rgba(0, 55, 110, 0.1) 58%,
+      rgba(0, 58, 116, 0.03) 75%,
+      rgba(0, 58, 116, 0) 90%
+    ),
+    linear-gradient(
+      to right,
+      rgba(90, 170, 245, 1) 0%,
+      rgba(90, 170, 245, 0.7) 25%,
+      rgba(90, 170, 245, 0.3) 50%,
+      rgba(90, 170, 245, 0) 75%
+    );
+  /* nenhuma sombra à volta do cartão: um box-shadow desenha sempre o perímetro inteiro (mesmo "só à
+     esquerda"), e era isso que deixava ver o contorno arredondado do lado direito. O brilho fica
+     só nos dois gradientes acima, que nunca saem de dentro da própria caixa do cartão. */
+  box-shadow: none !important;
+}
+/* Linha header/conteúdo (border-b) e divisórias de lista (divide-y) dentro destes cartões:
+   mesmo gradiente horizontal, acaba invisível em vez de ser um traço uniforme. */
+html[data-tema="escuro"] .cartao-dashboard > header {
+  border-bottom-color: transparent;
+  border-image: linear-gradient(to right, rgba(255, 255, 255, 0.18) 0%, rgba(255, 255, 255, 0.05) 45%, transparent 75%) 1;
+}
+html[data-tema="escuro"] .cartao-dashboard .divide-y > :not([hidden]) ~ :not([hidden]) {
+  border-top-color: transparent;
+  border-image: linear-gradient(to right, rgba(255, 255, 255, 0.16) 0%, transparent 70%) 1;
+}
+
+/* ---------- Cartão "vidro" (em teste só em Tarefas de hoje) ----------
+   Superfície escura iluminada a partir da esquerda, em camadas independentes:
+   1. superfície de base (background do próprio cartão)
+   2. luz ambiente azul difusa, com origem à esquerda (::after, por baixo do conteúdo)
+   3. contorno luminoso com gradiente de opacidade (::before, anel de 1px por máscara)
+   4. conteúdo (header e corpo, por cima de tudo)
+   Anula tudo o que vem do .cartao-dashboard e das classes Tailwind do componente (bg-white, border,
+   shadow). O contorno fica por dentro da caixa porque o overflow-hidden corta o que sair dela. */
+/* também nos dois cartões grandes do CRM (quadro-glossy) e na lista das Angariações, iguais aos do Dashboard */
+html[data-tema="escuro"] :is(.cartao-dashboard, .quadro-glossy, .bg-white).cartao-vidro {
+  --vidro-raio: 24px;
+  position: relative;
+  isolation: isolate;
+  border-radius: var(--vidro-raio);
+  border-width: 0;
+  box-shadow: none !important;
+  background-color: transparent !important;
+  background-clip: border-box;
+  background-origin: border-box;
+  /* camada 1: azul-marinho profundo à esquerda, a desaparecer até transparente à direita */
+  background-image: linear-gradient(
+    90deg,
+    rgba(27, 35, 53, 0.78) 0%,
+    rgba(24, 31, 46, 0.6) 30%,
+    rgba(21, 26, 38, 0.36) 58%,
+    rgba(17, 20, 29, 0.12) 82%,
+    rgba(5, 20, 42, 0) 100%
+  );
+}
+/* camada 2: luz ambiente - elipse suave colada à margem esquerda */
+html[data-tema="escuro"] .cartao-vidro::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  pointer-events: none;
+  background:
+    radial-gradient(55% 140% at 0% 0%, rgba(120, 138, 178, 0.13), rgba(120, 138, 178, 0) 70%),
+    radial-gradient(70% 120% at 0% 50%, rgba(110, 128, 168, 0.09), rgba(110, 128, 168, 0) 70%),
+    radial-gradient(14% 90% at 0% 50%, rgba(130, 148, 188, 0.1), rgba(130, 148, 188, 0) 100%);
+}
+/* camada 3: contorno azul elétrico, forte à esquerda e nulo à direita */
+html[data-tema="escuro"] .cartao-vidro::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  border-radius: inherit;
+  padding: 0.5px;
+  pointer-events: none;
+  background: linear-gradient(
+    90deg,
+    rgba(148, 166, 200, 0.9) 0%,
+    rgba(148, 166, 200, 0.62) 25%,
+    rgba(148, 166, 200, 0.32) 50%,
+    rgba(148, 166, 200, 0.1) 72%,
+    rgba(148, 166, 200, 0) 88%
+  );
+  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  filter: drop-shadow(0 0 2px rgba(148, 166, 200, 0.28));
+}
+/* camada 4: o conteúdo fica por cima da luz; as linhas interiores passam a azul ténue, nunca cinzento */
+html[data-tema="escuro"] .cartao-vidro > header,
+html[data-tema="escuro"] .cartao-vidro > div {
+  position: relative;
+}
+html[data-tema="escuro"] .cartao-vidro > header {
+  border-image: linear-gradient(90deg, rgba(148, 166, 200, 0.22) 0%, rgba(148, 166, 200, 0.06) 45%, transparent 75%) 1;
+}
+html[data-tema="escuro"] .cartao-vidro .divide-y > :not([hidden]) ~ :not([hidden]) {
+  border-image: linear-gradient(90deg, rgba(148, 166, 200, 0.18) 0%, transparent 70%) 1;
+}
+
+/* Cartões das restantes páginas (CRM, fichas, Angariações, Conta...) com o acabamento dos do Dashboard:
+   miolo grafite azulado a desvanecer para a direita e contorno que nasce à esquerda e desaparece antes da direita.
+   Só blocos (não campos nem botões), e não os diálogos (sem contorno nem shadow-sm, ficam opacos para se lerem por cima). */
+html[data-tema="escuro"] :is(div, section, li, article, form, aside, details, a).bg-white:is(.rounded-2xl, .rounded-3xl):is(.border-linha, .shadow-sm):not(.fixed):not(.cartao-dashboard):not(.cartao-vidro) {
+  background-color: transparent;
+  border: 1px solid transparent;
+  box-shadow: none;
+  background-origin: border-box;
+  background-clip: padding-box, padding-box, border-box;
+  background-image:
+    radial-gradient(60% 120% at 0% 0%, rgba(110, 128, 168, 0.07), rgba(110, 128, 168, 0) 70%),
+    linear-gradient(90deg, rgba(27, 35, 53, 0.72) 0%, rgba(24, 31, 46, 0.56) 35%, rgba(21, 26, 38, 0.32) 65%, rgba(17, 20, 29, 0.12) 88%, rgba(17, 20, 29, 0.06) 100%),
+    linear-gradient(90deg, rgba(148, 166, 200, 0.55) 0%, rgba(148, 166, 200, 0.3) 30%, rgba(148, 166, 200, 0.1) 60%, rgba(148, 166, 200, 0) 85%);
+}
+
+/* Sub-cartões (dentro de um cartao-vidro, ex. Metas): a mesma receita, mais suave, para manter a hierarquia. */
+html[data-tema="escuro"] .quadro-glossy.sub-vidro {
+  position: relative;
+  isolation: isolate;
+  border-color: transparent;
+  box-shadow: none;
+  /* origem na borda: sem isto o gradiente repete-se na borda transparente e aparece uma risca azul à direita */
+  background-origin: border-box;
+  background-repeat: no-repeat;
+  background-image: linear-gradient(90deg, rgba(27, 35, 53, 0.36) 0%, rgba(24, 31, 46, 0.22) 35%, rgba(21, 26, 38, 0.08) 65%, rgba(17, 20, 29, 0) 92%);
+}
+html[data-tema="escuro"] .sub-vidro::before {
+  content: "";
+  position: absolute;
+  inset: -1px;
+  border-radius: inherit;
+  padding: 0.5px;
+  pointer-events: none;
+  background: linear-gradient(
+    90deg,
+    rgba(148, 166, 200, 0.5) 0%,
+    rgba(148, 166, 200, 0.3) 30%,
+    rgba(148, 166, 200, 0.1) 60%,
+    rgba(148, 166, 200, 0) 85%
+  );
+  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+}
+
+/* ---------- Metas do Dashboard (arco, faturação e conquistas) ----------
+   Paleta própria do cartão, em variáveis: claro por omissão, escuro com a paleta pedida (verde só para conquistas). */
+.metas-painel {
+  --m-int: #f5f8fc;
+  --m-borda: rgba(0, 113, 227, 0.08);
+  --m-trilho: #e3e8ef;
+  --m-azul: #0071e3;
+  --m-azul-icone: #0071e3;
+  --m-verde: #1fae5a;
+  --m-verde-q: #1fae5a;
+  --m-feito-bg: #e3f5ea;
+  --m-feito-borda: rgba(31, 174, 90, 0.35);
+  --m-falta-bg: #edf1f6;
+  --m-q-falta: #dde3eb;
+  --m-icone-falta: #9aa6b6;
+  --m-texto: rgb(var(--c-tinta));
+  --m-texto2: rgb(var(--c-secundario));
+  --m-brilho: rgba(31, 174, 90, 0.25);
+}
+html[data-tema="escuro"] .metas-painel {
+  --m-int: #17181c;
+  --m-borda: rgba(255, 255, 255, 0.045);
+  --m-trilho: #222834;
+  --m-azul: #5a94dc;
+  --m-azul-icone: #8ea6cc;
+  --m-verde: #46dc98;
+  --m-verde-q: #35c58b;
+  --m-feito-bg: #123c30;
+  --m-feito-borda: rgba(70, 220, 152, 0.28);
+  --m-falta-bg: #1a1f2a;
+  --m-q-falta: #252c38;
+  --m-icone-falta: #5a6578;
+  --m-texto: #e7eaf0;
+  --m-texto2: #949cab;
+  --m-brilho: rgba(70, 220, 152, 0.22);
+}
+/* Uma só superfície: os blocos interiores não têm fundo, contorno nem sombra (o contorno fica transparente para não mudar medidas);
+   separam-se só por linhas muito ténues. */
+.metas-painel { --m-linha: rgba(0, 0, 0, 0.07); }
+html[data-tema="escuro"] .metas-painel { --m-linha: rgba(255, 255, 255, 0.06); }
+.metas-interior { background: transparent; border: 1px solid transparent; box-shadow: none; }
+.metas-divisorias > * + * { border-top: 1px solid var(--m-linha); }
+/* Angariações | Faturação: linha vertical ao centro do espaço entre as duas colunas, a esbater nas pontas */
+.metas-colunas { position: relative; }
+.metas-colunas::after {
+  content: "";
+  position: absolute;
+  top: 8%;
+  bottom: 8%;
+  left: 50%;
+  width: 1px;
+  transform: translateX(-50%);
+  background: linear-gradient(180deg, transparent, var(--m-linha) 20%, var(--m-linha) 80%, transparent);
+  pointer-events: none;
+}
+/* Atividade comercial: linha horizontal por cima (no lugar do contorno, sem mudar medidas) */
+.metas-interior.metas-separada { border-top-color: var(--m-linha); border-radius: 0; }
+.metas-separada-topo { border-top: 1px solid var(--m-linha); }
+.metas-separada-topo.metas-colunas::after { top: calc(8% + 0.75rem); }
+
+.metas-simbolo {
+  background: var(--m-falta-bg);
+  color: var(--m-icone-falta);
+  box-shadow: inset 0 0 0 1px var(--m-borda);
+  transition: background-color 0.5s ease, color 0.5s ease, box-shadow 0.5s ease;
+}
+.metas-simbolo[data-realizado="1"] {
+  background: var(--m-feito-bg);
+  color: var(--m-verde);
+  box-shadow: inset 0 0 0 1px var(--m-feito-borda), 0 0 10px -3px var(--m-brilho);
+}
+.metas-quadrado { background: var(--m-q-falta); transition: background-color 0.5s ease; }
+.metas-quadrado[data-realizado="1"] { background: var(--m-verde-q); }
+
+.metas-transicao-arco { transition: stroke-dashoffset 0.6s cubic-bezier(0.22, 1, 0.36, 1), stroke 0.4s ease; }
+.metas-transicao-barra { transition: width 0.6s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.4s ease; }
+
+@keyframes metas-entrar { from { opacity: 0; transform: translateY(3px); } to { opacity: 1; transform: none; } }
+.metas-entrar { animation: metas-entrar 0.4s ease-out; }
+
+/* celebração: um brilho verde curto, só no momento em que a meta é atingida */
+@keyframes metas-celebrar {
+  0% { box-shadow: 0 0 0 0 var(--m-brilho); }
+  40% { box-shadow: 0 0 0 6px var(--m-brilho); }
+  100% { box-shadow: 0 0 0 12px transparent; }
+}
+.metas-celebrar { animation: metas-celebrar 0.9s ease-out; }
+
+@media (prefers-reduced-motion: reduce) {
+  .metas-simbolo, .metas-quadrado, .metas-transicao-arco, .metas-transicao-barra { transition: none !important; }
+  .metas-entrar, .metas-celebrar { animation: none !important; }
+}
+
+/* ---------- Plano de comercialização (página da angariação) ----------
+   Paleta em variáveis: clara por omissão, escura com a paleta pedida. O verde fica só para o que está concluído. */
+.plano-painel {
+  --p-texto: rgb(var(--c-tinta));
+  --p-texto2: rgb(var(--c-secundario));
+  --p-azul: #0071e3;
+  --p-azul-claro: #0071e3;
+  --p-verde: #1fae5a;
+  --p-laranja: #c27a12;
+  --p-trilho: #e3e8ef;
+  --p-linha: rgba(0, 0, 0, 0.07);
+  --p-linha-v: rgba(0, 0, 0, 0.03);
+  --p-linha-v-forte: rgba(0, 0, 0, 0.06);
+  --p-pilula: rgba(0, 0, 0, 0.04);
+  --p-coluna-hoje: rgba(0, 113, 227, 0.05);
+  --p-linha-hoje: rgba(0, 113, 227, 0.6);
+  --p-plan-bg: #eef2f7; --p-plan-ic: #8394aa; --p-plan-bd: #d8e0ea;
+  --p-feita-bg: #e3f5ea; --p-feita-ic: #1a9a50; --p-feita-bd: rgba(31, 174, 90, 0.45); --p-feita-brilho: rgba(31, 174, 90, 0.2);
+  --p-atraso-bg: #fff2df; --p-atraso-ic: #b8730f; --p-atraso-bd: rgba(198, 140, 57, 0.55);
+  --p-fu-bg: #e7f0fc; --p-fu-ic: #0071e3;
+  --p-rotulo-fundo: #ffffff;
+}
+html[data-tema="escuro"] .plano-painel {
+  --p-texto: #e3eaf5;
+  --p-texto2: #8998ad;
+  --p-azul: #459fff;
+  --p-azul-claro: #8fc3ff;
+  --p-verde: #46dc98;
+  --p-laranja: #efb25c;
+  --p-trilho: #222a37;
+  --p-linha: rgba(255, 255, 255, 0.055);
+  --p-linha-v: rgba(255, 255, 255, 0.022);
+  --p-linha-v-forte: rgba(255, 255, 255, 0.05);
+  --p-pilula: rgba(255, 255, 255, 0.035);
+  --p-coluna-hoje: rgba(69, 159, 255, 0.06);
+  --p-linha-hoje: rgba(117, 182, 255, 0.75);
+  --p-plan-bg: #263142; --p-plan-ic: #758ba5; --p-plan-bd: #35465b;
+  --p-feita-bg: #123c30; --p-feita-ic: #46dc98; --p-feita-bd: rgba(46, 170, 121, 0.7); --p-feita-brilho: rgba(70, 220, 152, 0.22);
+  --p-atraso-bg: #453522; --p-atraso-ic: #efb25c; --p-atraso-bd: rgba(198, 140, 57, 0.7);
+  --p-fu-bg: #24364d; --p-fu-ic: #82baff;
+  --p-rotulo-fundo: rgba(22, 28, 41, 0.88);
+}
+.plano-separada { border-top: 1px solid var(--p-linha); }
+.plano-divisorias > * + * { border-top: 1px solid var(--p-linha); }
+.plano-transicao-barra { transition: width 0.6s cubic-bezier(0.22, 1, 0.36, 1); }
+
+.plano-simbolo {
+  background: var(--p-plan-bg);
+  color: var(--p-plan-ic);
+  box-shadow: inset 0 0 0 1px var(--p-plan-bd);
+  transition: background-color 0.4s ease, color 0.4s ease, box-shadow 0.4s ease;
+}
+.plano-simbolo[data-follow="1"][data-estado="planeada"] { background: var(--p-fu-bg); color: var(--p-fu-ic); box-shadow: inset 0 0 0 1px var(--p-plan-bd); }
+.plano-simbolo[data-estado="feita"] { background: var(--p-feita-bg); color: var(--p-feita-ic); box-shadow: inset 0 0 0 1px var(--p-feita-bd), 0 0 10px -3px var(--p-feita-brilho); }
+.plano-simbolo[data-estado="atraso"] { background: var(--p-atraso-bg); color: var(--p-atraso-ic); box-shadow: inset 0 0 0 1px var(--p-atraso-bd); }
+.plano-vazio { color: var(--p-texto2); border: 1px dashed var(--p-plan-bd); }
+.plano-alvo { border-radius: 10px; box-shadow: inset 0 0 0 2px var(--p-linha-hoje); }
+
+.plano-fase[data-estado="atual"] { background: rgba(69, 159, 255, 0.16); color: var(--p-azul-claro); }
+.plano-fase[data-estado="futura"] { background: var(--p-pilula); color: var(--p-texto2); }
+.plano-fase[data-estado="anterior"] { background: transparent; color: var(--p-texto2); opacity: 0.6; box-shadow: inset 0 0 0 1px var(--p-linha); }
+
+.plano-linha-hoje { width: 0; border-left: 1.5px dashed var(--p-linha-hoje); transform: translateX(-0.75px); }
+.plano-etiqueta-hoje { background: rgba(69, 159, 255, 0.18); color: var(--p-azul-claro); box-shadow: inset 0 0 0 1px rgba(117, 182, 255, 0.35); }
+
+/* nomes das ações fixos ao deslizar (vista "Tudo"): sem caixa, só um véu do tom do cartão que se esbate para a direita */
+.plano-rotulo-fixo { transition: background-color 0.2s ease; }
+.plano-timeline[data-deslizada="1"] .plano-rotulo-fixo { background: linear-gradient(90deg, var(--p-rotulo-fundo) 82%, transparent); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
+
+.plano-botao-concluir { color: var(--p-feita-ic); background: color-mix(in srgb, var(--p-feita-bg) 70%, transparent); box-shadow: inset 0 0 0 1px var(--p-feita-bd); }
+.plano-botao-vendido { color: var(--p-feita-ic); background: color-mix(in srgb, var(--p-feita-bg) 75%, transparent); box-shadow: inset 0 0 0 1px var(--p-feita-bd); }
+.plano-estado[data-tom="azul"] { background: rgba(69, 159, 255, 0.14); color: var(--p-azul-claro); }
+.plano-estado[data-tom="verde"] { background: color-mix(in srgb, var(--p-feita-bg) 80%, transparent); color: var(--p-feita-ic); }
+.plano-estado[data-tom="laranja"] { background: color-mix(in srgb, var(--p-atraso-bg) 80%, transparent); color: var(--p-atraso-ic); }
+.plano-estado[data-tom="neutro"] { background: var(--p-pilula); color: var(--p-texto2); }
+.plano-icone-azul { color: #0071e3; }
+html[data-tema="escuro"] .plano-icone-azul { color: #75b6ff; }
+
+@media (prefers-reduced-motion: reduce) {
+  .plano-simbolo, .plano-transicao-barra { transition: none !important; }
+}
 
 /* Tamanho geral da app: tudo o que o Tailwind mede em rem (letra, espaços, caixas) encolhe com isto. 100% = tamanho antigo (16px). */
 html {

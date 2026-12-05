@@ -24,7 +24,7 @@ export default function Page() {
         <Link
           key={c.href}
           href={c.href}
-          className="quadro-glossy flex flex-col items-center justify-center gap-4 rounded-3xl px-3 py-10 text-center transition-transform active:scale-[0.98] md:py-16"
+          className="quadro-glossy cartao-vidro flex flex-col items-center justify-center gap-4 rounded-3xl px-3 py-10 text-center transition-transform active:scale-[0.98] md:py-16"
         >
           <svg
             viewBox="0 0 24 24"

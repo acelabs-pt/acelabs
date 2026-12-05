@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { sbBrowser } from "@/lib/supabase-browser";
 import { dataLocal, diaDeHoje, type Angariacao } from "@/lib/angariacao";
 import { inicioDoDia } from "@/lib/datas";
+import { IconeCalendarioDias, IconeCasa, IconeDocumento } from "@/components/angariacoes/plano/IconesPlano";
 
 // Contagens de uma tabela (0 se a tabela ainda não existir)
 async function contar(tabela: string, coluna: string | null, angariacaoId: string, ateHoje = false): Promise<number> {
@@ -46,20 +47,25 @@ export default function ResumoAngariacao({ ang, versao }: { ang: Angariacao; ver
   const quadros = [
     {
       rotulo: "Dias de mercado",
+      icone: <IconeCalendarioDias tamanho={15} />,
       valor: naoComecou ? "0" : String(dias),
       nota: ang.vendido_em ? "até à venda" : naoComecou ? "ainda não começou" : `de ${ang.duracao_dias} do contrato`,
     },
-    { rotulo: "Visitas", valor: visitas == null ? "-" : String(visitas), nota: null },
-    { rotulo: "Propostas", valor: propostas == null ? "-" : String(propostas), nota: null },
+    { rotulo: "Visitas", icone: <IconeCasa tamanho={15} />, valor: visitas == null ? "-" : String(visitas), nota: null },
+    { rotulo: "Propostas", icone: <IconeDocumento tamanho={15} />, valor: propostas == null ? "-" : String(propostas), nota: null },
   ];
 
   return (
     <div className="grid grid-cols-3 gap-3">
       {quadros.map((q) => (
-        <div key={q.rotulo} className="quadro-glossy rounded-2xl p-3">
-          <p className="text-xs font-medium text-secundario">{q.rotulo}</p>
-          <p className="mt-0.5 text-3xl font-semibold tracking-tight text-tinta">{q.valor}</p>
-          {q.nota && <p className="text-[0.6875rem] text-secundario">{q.nota}</p>}
+        <div key={q.rotulo} className="quadro-glossy cartao-vidro flex flex-col rounded-2xl p-3">
+          <p className="flex min-w-0 items-center gap-1.5 text-xs font-medium text-secundario">
+            <span className="plano-icone-azul shrink-0">{q.icone}</span>
+            <span className="truncate">{q.rotulo}</span>
+          </p>
+          <p className="mt-1 text-3xl font-semibold tabular-nums tracking-tight text-tinta">{q.valor}</p>
+          {/* a mesma altura nos três, com ou sem nota */}
+          <p className={`min-h-[1.1em] text-[0.6875rem] text-secundario ${q.nota ? "" : "invisible"}`}>{q.nota ?? "-"}</p>
         </div>
       ))}
     </div>

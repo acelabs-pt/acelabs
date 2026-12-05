@@ -60,7 +60,7 @@ export default function AssociarProprietario({ angariacaoId, onAssociado }: { an
   }
 
   return (
-    <section className="space-y-3 rounded-2xl bg-white p-4 shadow-sm">
+    <section className="cartao-vidro space-y-3 rounded-2xl bg-white p-4 shadow-sm">
       <h2 className="text-sm font-semibold text-tinta">Proprietário</h2>
       <p className="text-xs text-secundario">
         Esta angariação ainda não tem proprietário. Sem ele, não há qualificação do imóvel nem alertas de compradores compatíveis.

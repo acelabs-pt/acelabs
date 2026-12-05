@@ -106,7 +106,7 @@ export default function Angariacoes() {
                 <SwipeLinha
                   esquerda={total > 0 ? { rotulo: "Relatório", classe: "bg-azul text-white", onAcao: () => router.push(`/angariacoes/${a.id}/relatorio`) } : undefined}
                 >
-                <Link href={`/angariacoes/${a.id}`} className="block rounded-2xl border border-linha bg-white p-4">
+                <Link href={`/angariacoes/${a.id}`} className="cartao-vidro block rounded-2xl border border-linha bg-white p-4">
                   <div className="flex items-start justify-between gap-2">
                     <div className="min-w-0">
                       <p className="truncate text-base font-semibold text-tinta">{a.titulo}</p>
