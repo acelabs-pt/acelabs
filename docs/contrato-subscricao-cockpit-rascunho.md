@@ -69,9 +69,9 @@ da data de ativação.
 email, com aviso prévio de **[30]** dias antes do fim do mês em curso. Antes do fim dos 3 meses, o Cliente não pode terminar
 sem pagar as mensalidades em falta até ao terceiro mês.
 
-5.3. **Escalões semestral e anual.** No fim de cada período, o contrato renova-se **[automaticamente por igual período / só
-se o Cliente o pedir]**, salvo aviso de qualquer das partes, por email, com **[30]** dias de antecedência antes do fim do
-período. O Cliente pode mudar de escalão no fim de cada período.
+5.3. **Escalões semestral e anual.** No fim de cada período, o contrato renova-se **automaticamente** por igual período.
+O Cliente pode impedir a renovação, por email, até **10 dias** antes da data da renovação. A Ace Labs não tem de avisar o
+Cliente de que a renovação se aproxima. O Cliente pode mudar de escalão no fim de cada período.
 
 5.4. O valor pago à cabeça nos escalões semestral e anual **não é reembolsável** se o Cliente terminar antes do fim do
 período, salvo nos casos da cláusula 14 (encerramento do serviço pela Ace Labs).
