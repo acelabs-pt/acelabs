@@ -7,10 +7,18 @@ import Hoje from "@/components/dashboard/Hoje";
 import { carregarDados, type Dados } from "@/lib/painel";
 import { contar, garantirTarefasSemanais, type Contagens } from "@/lib/comprador";
 import { guardarEcra, lerEcra } from "@/lib/cacheEcra";
+import { sbBrowser } from "@/lib/supabase-browser";
 
 export default function DashboardApp() {
   const [dados, setDados] = useState<Dados | null>(() => lerEcra<Dados>("dashboard") ?? null);
   const [erro, setErro] = useState<string | null>(null);
+  // Saudação com o primeiro nome guardado na conta (Conta > O teu nome); lido da sessão local, sem pedido à rede.
+  const [nome, setNome] = useState("");
+  useEffect(() => {
+    sbBrowser()
+      .auth.getSession()
+      .then(({ data }) => setNome(((data.session?.user.user_metadata?.nome as string | undefined) ?? "").trim().split(/\s+/)[0] ?? ""));
+  }, []);
 
   const carregar = useCallback(async () => {
     const r = await carregarDados();
@@ -54,7 +62,9 @@ export default function DashboardApp() {
   return (
     <div className="space-y-5">
       <div className="cabecalho-fixo">
-        <h1 className="text-3xl font-bold tracking-tight text-tinta">Dashboard</h1>
+        <h1 className="text-3xl font-bold tracking-tight text-tinta">
+          {nome ? `Olá ${nome}` : "Olá"} <span aria-hidden="true">👋</span>
+        </h1>
         <p className="text-sm text-secundario first-letter:uppercase">
           {new Date().toLocaleDateString("pt-PT", { weekday: "long", day: "numeric", month: "long" })}
         </p>
