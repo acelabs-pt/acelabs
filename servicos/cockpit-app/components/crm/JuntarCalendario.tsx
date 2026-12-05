@@ -5,6 +5,7 @@ import { linkGoogleCalendar } from "@/lib/googleCalendar";
 import { pontoNoCalendario } from "@/lib/nativo";
 import { sbBrowser } from "@/lib/supabase-browser";
 import type { Tarefa } from "@/lib/types";
+import { lerOpcoes } from "@/supabase/functions/_shared/visitas";
 
 // Depois de agendar uma visita: perguntar se vai para o calendário pessoal. Google Calendar primeiro;
 // quem não o usa (ou não consegue abrir) põe no calendário do próprio aparelho (iPhone, Android ou computador).
@@ -15,8 +16,8 @@ export default function JuntarCalendario({ t, onFechar }: { t: Tarefa; onFechar:
 
   useEffect(() => {
     sbBrowser()
-      .rpc("google_estado")
-      .then(({ data }) => (data === "ativa" ? onFechar() : setPerguntar(true)));
+      .rpc("google_opcoes")
+      .then(({ data }) => (data && lerOpcoes(data).visitas ? onFechar() : setPerguntar(true)));
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 

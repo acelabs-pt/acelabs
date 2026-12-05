@@ -1,5 +1,5 @@
 // O que passa para o Google Calendar (supabase/functions/_shared/visitas.ts), sem rede.
-import { assinatura, corpoEvento, eDoConsultor, eVisita, planear, vaiParaGoogle, type TarefaVisita } from "../supabase/functions/_shared/visitas";
+import { assinatura, corpoEvento, eDoConsultor, eVisita, OPCOES, planear, vaiParaGoogle, type TarefaVisita } from "../supabase/functions/_shared/visitas";
 
 const falhas: string[] = [];
 const ok = (nome: string, cond: boolean) => {
@@ -34,5 +34,14 @@ ok("follow up juntado à mão vai", vaiParaGoogle({ ...follow, google_incluir: t
 ok("tarefa sem fim dura 15 minutos", corpoEvento(follow).end.dateTime === "2026-12-11T13:45:00.000Z");
 const dia = corpoEvento({ ...follow, inicio: "2026-12-11T00:00:00Z" });
 ok("dia inteiro", dia.start.date === "2026-12-11" && dia.end.date === "2026-12-12");
+
+const escritura = t({ titulo: "Escritura Maria e João" });
+ok("escritura só com a opção", !vaiParaGoogle(escritura) && vaiParaGoogle(escritura, { ...OPCOES, escrituras: true }));
+const reuniao = t({ titulo: "Reunião com o banco" });
+ok("outra marcação só com a opção", !vaiParaGoogle(reuniao) && vaiParaGoogle(reuniao, { ...OPCOES, marcacoes: true }));
+ok("tarefas só com a opção", vaiParaGoogle(follow, { ...OPCOES, tarefas: true }));
+ok("desligar as visitas tira-as do Google", planear([v], new Map([[v.id, assinatura(v)]]), { ...OPCOES, visitas: false }).apagar.length === 1);
+ok("mudar o aviso volta a enviar", planear([v], new Map([[v.id, assinatura(v)]]), { ...OPCOES, aviso: 30 }).gravar.length === 1);
+ok("telefone só se pedido", !corpoEvento(v, OPCOES, "912").description.includes("912") && corpoEvento(v, { ...OPCOES, telefone: true }, "912").description.includes("912"));
 
 if (falhas.length) process.exit(1);

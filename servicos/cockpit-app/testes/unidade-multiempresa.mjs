@@ -121,6 +121,10 @@ let ge = await como(db, "authenticated", ua, "select google_estado() as e");
 ok("cada um sabe o estado da sua ligação", ge.rows?.[0]?.e === "ativa", ge.erro);
 ge = await como(db, "authenticated", ua2, "select google_estado() as e");
 ok("o colega não vê a ligação de outro", !ge.erro && ge.rows[0].e === null, ge.erro);
+await como(db, "authenticated", ua, "select google_guardar_opcoes('{\"tarefas\":true}'::jsonb)");
+await como(db, "authenticated", ua2, "select google_guardar_opcoes('{\"tarefas\":false}'::jsonb)");
+ge = await como(db, "authenticated", ua, "select google_opcoes() as o");
+ok("cada um só muda as suas opções do Google", ge.rows?.[0]?.o?.tarefas === true, ge.erro);
 const dadosB = await semear(db, eb, "beta", ub);
 ok("administrador semeia as 14 tabelas nas duas empresas com empresa_id explícito", !!dadosA.an && !!dadosB.an);
 

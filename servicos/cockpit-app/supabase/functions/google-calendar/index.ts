@@ -8,21 +8,22 @@
 // Segredos: supabase secrets set GOOGLE_CLIENT_ID=... GOOGLE_CLIENT_SECRET=...   (CRON_SECRET já existe)
 
 import { createClient, type SupabaseClient } from "npm:@supabase/supabase-js@2";
-import { assinatura, corpoEvento, eDoConsultor, idEvento, planear, type TarefaVisita } from "../_shared/visitas.ts";
+import { assinatura, corpoEvento, eDoConsultor, idEvento, lerOpcoes, planear, type TarefaVisita } from "../_shared/visitas.ts";
 
 const APP = "https://cockpit.acelabs.pt";
 const REGRESSO = `${APP}/api/google/callback`;
 // A permissão mais pequena que serve: o Cockpit só mexe nos calendários que ele próprio cria.
 const PERMISSAO = "https://www.googleapis.com/auth/calendar.app.created";
 const API = "https://www.googleapis.com/calendar/v3";
-const COLUNAS = "id, titulo, tipo, inicio, fim, nao_feita_em, criado_por, google_incluir";
+const COLUNAS = "id, titulo, tipo, inicio, fim, nao_feita_em, criado_por, google_incluir, contacto_id";
 const CORS = {
   "Access-Control-Allow-Origin": APP,
   "Access-Control-Allow-Headers": "authorization, apikey, content-type, x-client-info",
   "Access-Control-Allow-Methods": "POST, OPTIONS",
 };
 
-type Ligacao = { user_id: string; refresh_token: string; calendario_id: string };
+type Ligacao = { user_id: string; refresh_token: string; calendario_id: string; opcoes?: unknown };
+type Tarefa = TarefaVisita & { contacto_id: string | null };
 
 const env = (n: string) => Deno.env.get(n) ?? "";
 const responder = (corpo: unknown, status = 200) => Response.json(corpo, { status, headers: CORS });
@@ -69,23 +70,41 @@ async function sincronizar(sb: SupabaseClient, l: Ligacao): Promise<void> {
   const enviadas = new Map((linhas ?? []).map((x: { tarefa_id: string; assinatura: string }) => [x.tarefa_id, x.assinatura]));
 
   // Recentes e futuras, mais as que já estão no Google. Sempre filtradas pela empresa do consultor.
+  const opcoes = lerOpcoes(l.opcoes);
   const desde = new Date(Date.now() - 30 * 86_400_000).toISOString();
   const base = () => sb.from("tarefas").select(COLUNAS).eq("empresa_id", m.empresa_id);
-  const recentes = await base().eq("tipo", "evento").gte("inicio", desde).ilike("titulo", "%visita%").limit(1000);
-  if (recentes.error) throw recentes.error;
-  const todas = new Map((recentes.data as TarefaVisita[]).map((t) => [t.id, t]));
-  const juntas = await base().eq("google_incluir", true).gte("inicio", desde).limit(1000);
-  if (juntas.error) throw juntas.error;
-  for (const t of juntas.data as TarefaVisita[]) todas.set(t.id, t);
+  const todas = new Map<string, Tarefa>();
+  for (let de = 0; de < 10_000; de += 1000) {
+    let q = base().gte("inicio", desde);
+    if (!opcoes.tarefas) q = q.or("tipo.eq.evento,google_incluir.eq.true"); // sem a opção, as tarefas soltas nem se leem
+    const r = await q.order("inicio").order("id").range(de, de + 999);
+    if (r.error) throw r.error;
+    for (const t of r.data as Tarefa[]) todas.set(t.id, t);
+    if (r.data.length < 1000) break;
+  }
   const ids = [...enviadas.keys()].filter((id) => !todas.has(id));
   for (let i = 0; i < ids.length; i += 100) {
     const r = await base().in("id", ids.slice(i, i + 100));
     if (r.error) throw r.error; // sem saber se a tarefa existe, não se apaga nada
-    for (const t of r.data as TarefaVisita[]) todas.set(t.id, t);
+    for (const t of r.data as Tarefa[]) todas.set(t.id, t);
   }
 
   const minhas = [...todas.values()].filter((t) => eDoConsultor(t, l.user_id, count ?? 0));
-  const { gravar, apagar } = planear(minhas, enviadas);
+
+  // Telefone do cliente na descrição, só se o consultor o pediu.
+  const telefones = new Map<string, string>();
+  if (opcoes.telefone) {
+    const contactos = [...new Set(minhas.map((t) => t.contacto_id).filter(Boolean))] as string[];
+    const numero = new Map<string, string>();
+    for (let i = 0; i < contactos.length; i += 100) {
+      const r = await sb.from("contactos").select("id, telemovel").eq("empresa_id", m.empresa_id).in("id", contactos.slice(i, i + 100));
+      if (r.error) throw r.error;
+      for (const c of r.data as { id: string; telemovel: string | null }[]) if (c.telemovel) numero.set(c.id, c.telemovel);
+    }
+    for (const t of minhas) if (t.contacto_id && numero.has(t.contacto_id)) telefones.set(t.id, numero.get(t.contacto_id)!);
+  }
+
+  const { gravar, apagar } = planear(minhas, enviadas, opcoes, telefones);
 
   if (gravar.length || apagar.length) {
     const t = await pedirToken({ grant_type: "refresh_token", refresh_token: l.refresh_token });
@@ -97,7 +116,7 @@ async function sincronizar(sb: SupabaseClient, l: Ligacao): Promise<void> {
     const eventos = `/calendars/${encodeURIComponent(l.calendario_id)}/events`;
 
     for (const v of gravar.slice(0, 50)) {
-      const corpo = corpoEvento(v);
+      const corpo = corpoEvento(v, opcoes, telefones.get(v.id));
       let r = await google(token, "PUT", `${eventos}/${corpo.id}`, corpo);
       if (r.status === 404) r = await google(token, "POST", eventos, corpo);
       if (r.status === 404) return void (await marcarCaida()); // o calendário "Visitas Cockpit" foi apagado
@@ -105,7 +124,7 @@ async function sincronizar(sb: SupabaseClient, l: Ligacao): Promise<void> {
         console.error("google gravar", r.status);
         continue; // fica por enviar: tenta no próximo minuto
       }
-      await sb.from("google_eventos").upsert({ user_id: l.user_id, tarefa_id: v.id, assinatura: assinatura(v) });
+      await sb.from("google_eventos").upsert({ user_id: l.user_id, tarefa_id: v.id, assinatura: assinatura(v, opcoes, telefones.get(v.id)) });
     }
     for (const id of apagar.slice(0, 50)) {
       const r = await google(token, "DELETE", `${eventos}/${idEvento(id)}`);
@@ -131,7 +150,8 @@ Deno.serve(async (req) => {
     if (!t.ok || !t.dados.refresh_token || !String(t.dados.scope).includes(PERMISSAO)) return voltar("erro");
     const r = await google(t.dados.access_token, "POST", "/calendars", { summary: "Visitas Cockpit", timeZone: "Europe/Lisbon" });
     if (!r.ok) return voltar("erro");
-    const ligacao = { user_id: userId, refresh_token: t.dados.refresh_token, calendario_id: (await r.json()).id as string };
+    const { data: antiga } = await sb.from("google_ligacoes").select("opcoes").eq("user_id", userId).maybeSingle();
+    const ligacao = { user_id: userId, refresh_token: t.dados.refresh_token, calendario_id: (await r.json()).id as string, opcoes: antiga?.opcoes ?? {} };
     await sb.from("google_ligacoes").delete().eq("user_id", userId); // voltar a ligar começa do zero
     const { error } = await sb.from("google_ligacoes").insert(ligacao);
     if (error) return voltar("erro");
@@ -145,7 +165,7 @@ Deno.serve(async (req) => {
   const segredo = req.headers.get("x-cron-secret");
   if (segredo !== null) {
     if (!env("CRON_SECRET") || segredo !== env("CRON_SECRET")) return responder({ erro: "Não autorizado." }, 401);
-    const { data } = await sb.from("google_ligacoes").select("user_id, refresh_token, calendario_id").eq("estado", "ativa");
+    const { data } = await sb.from("google_ligacoes").select("user_id, refresh_token, calendario_id, opcoes").eq("estado", "ativa");
     let falhas = 0;
     for (const l of (data ?? []) as Ligacao[]) {
       await sincronizar(sb, l).catch((e) => {

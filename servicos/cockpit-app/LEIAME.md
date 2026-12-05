@@ -289,5 +289,4 @@ Estado (2026-12-05): publicado (SQL, função, cron `google-calendar` e app). Pr
 `pedro@acelabs.pt`, app "em produção", cliente OAuth "Cockpit web"; credenciais em `.env.google` (fora do git) e nos
 segredos do Supabase. A permissão é classificada pela Google como não sensível. Falta o teste com uma conta real.
 
-Por publicar: o botão "Adicionar ao Google Calendar" na janela da tarefa (coluna `google_incluir`). Antes do deploy, voltar a
-correr `migracao_google_calendar_sync.sql` e publicar a função `google-calendar`.
+Opções do consultor e botão na janela da tarefa publicados a 2026-12-05. Ver PASSAGEM-GOOGLE-CALENDAR.md.

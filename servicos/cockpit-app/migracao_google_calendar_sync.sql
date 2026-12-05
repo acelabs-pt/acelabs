@@ -20,6 +20,9 @@ create table if not exists google_ligacoes (
   sincronizada_em timestamptz
 );
 
+-- O que o consultor escolheu passar (Conta, cartão Google Calendar).
+alter table google_ligacoes add column if not exists opcoes jsonb not null default '{}'::jsonb;
+
 -- O que já está no Google. tarefa_id sem chave estrangeira: é assim que se sabe que uma tarefa foi apagada.
 create table if not exists google_eventos (
   user_id uuid not null references google_ligacoes(user_id) on delete cascade,
@@ -38,6 +41,16 @@ language sql stable security definer set search_path = public
 as $$ select estado from google_ligacoes where user_id = auth.uid() $$;
 revoke all on function google_estado() from public, anon;
 grant execute on function google_estado() to authenticated;
+
+-- Ler e guardar as MINHAS opções (null: não tenho ligação).
+create or replace function google_opcoes() returns jsonb
+language sql stable security definer set search_path = public
+as $$ select opcoes from google_ligacoes where user_id = auth.uid() and estado = 'ativa' $$;
+create or replace function google_guardar_opcoes(p jsonb) returns void
+language sql security definer set search_path = public
+as $$ update google_ligacoes set opcoes = p where user_id = auth.uid() and jsonb_typeof(p) = 'object' $$;
+revoke all on function google_opcoes(), google_guardar_opcoes(jsonb) from public, anon;
+grant execute on function google_opcoes(), google_guardar_opcoes(jsonb) to authenticated;
 
 -- Acerto de minuto a minuto (depois de publicar a função). Trocar <CRON_SECRET> (o mesmo dos lembretes) e correr uma vez.
 -- Precisa das extensões pg_cron e pg_net.

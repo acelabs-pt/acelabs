@@ -4,20 +4,21 @@ import { useEffect, useState } from "react";
 import { linkGoogleCalendar } from "@/lib/googleCalendar";
 import { sbBrowser } from "@/lib/supabase-browser";
 import type { Tarefa } from "@/lib/types";
-import { eVisita } from "@/supabase/functions/_shared/visitas";
+import { lerOpcoes, vaiSozinha, type Opcoes } from "@/supabase/functions/_shared/visitas";
 
 // "Adicionar ao Google Calendar" na janela de uma tarefa ou marcação.
-// Com a conta ligada: as visitas já vão sozinhas; as outras vão quando se carrega aqui e ficam acertadas com o Cockpit.
+// Com a conta ligada: o que está escolhido em Conta já vai sozinho; o resto vai quando se carrega aqui e ficam acertadas com o Cockpit.
 // Sem a conta ligada: abre o Google Calendar com a marcação preenchida (só falta guardar).
 export default function BotaoGoogle({ t }: { t: Tarefa }) {
-  const [ligado, setLigado] = useState<boolean | null>(null);
+  // null: ainda não se sabe; false: sem conta ligada.
+  const [opcoes, setOpcoes] = useState<Opcoes | false | null>(null);
   const [incluir, setIncluir] = useState(!!t.google_incluir);
   const [erro, setErro] = useState(false);
 
   useEffect(() => {
     sbBrowser()
-      .rpc("google_estado")
-      .then(({ data }) => setLigado(data === "ativa"));
+      .rpc("google_opcoes")
+      .then(({ data }) => setOpcoes(data ? lerOpcoes(data) : false));
   }, []);
 
   async function alternar() {
@@ -28,15 +29,15 @@ export default function BotaoGoogle({ t }: { t: Tarefa }) {
     setIncluir(!incluir);
   }
 
-  if (ligado === null) return null;
+  if (opcoes === null) return null;
   const botao = "block w-full rounded-xl border border-linha py-2.5 text-center text-sm font-semibold text-tinta";
-  if (!ligado)
+  if (!opcoes)
     return (
       <a href={linkGoogleCalendar(t)} target="_blank" rel="noopener" className={botao}>
         Adicionar ao Google Calendar
       </a>
     );
-  if (eVisita({ ...t, nao_feita_em: t.nao_feita_em ?? null, criado_por: null, google_incluir: false }))
+  if (vaiSozinha({ ...t, nao_feita_em: t.nao_feita_em ?? null, criado_por: null }, opcoes))
     return <p className="text-center text-sm text-secundario">Vai sozinha para o teu Google Calendar.</p>;
   return (
     <>
