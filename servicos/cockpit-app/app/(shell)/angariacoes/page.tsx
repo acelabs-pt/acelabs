@@ -6,23 +6,21 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import SwipeLinha from "@/components/gestos/SwipeLinha";
 import { sbBrowser } from "@/lib/supabase-browser";
-import { todas } from "@/lib/todas";
 import BarraProgresso from "@/components/BarraProgresso";
 import DadosImovel, { IMOVEL_VAZIO, imovelParaBd, type DadosImovelForm } from "@/components/angariacoes/DadosImovel";
 import { atualizarPorAngariacao } from "@/lib/oportunidades";
 import { blocoAtual, diaDeHoje, type Angariacao } from "@/lib/angariacao";
-import { carregarResumo, type ResumoAng } from "@/lib/resumoAngariacoes";
+import { type ResumoAng } from "@/lib/resumoAngariacoes";
 import { hojeISO } from "@/lib/datas";
 import { CampoTelemovel, Escolha, Euros, Texto } from "@/components/crm/Campos";
 import SeletorLocalizacao from "@/components/crm/SeletorLocalizacao";
 import { paraContactoProp, paraProprietario, valoresIniciaisProp, type ValoresProprietario } from "@/components/crm/FormProprietario";
 import { TIPOLOGIAS, TIPOS_IMOVEL } from "@/lib/comprador";
 import { concluirTarefasDaFase } from "@/lib/proprietario";
-import { guardarEcra, lerEcra } from "@/lib/cacheEcra";
+import { lerEcra } from "@/lib/cacheEcra";
+import { carregarAngariacoes, type EcraAngariacoes } from "@/lib/ecras";
 
 const REGIME = { exclusivo: "Em exclusivo", nao_exclusivo: "Não exclusivo" } as const;
-
-type EcraAngariacoes = { lista: Angariacao[]; resumo: Record<string, ResumoAng> };
 
 export default function Angariacoes() {
   const router = useRouter();
@@ -41,23 +39,16 @@ export default function Angariacoes() {
     }
   }, []);
 
-  async function carregar() {
-    const sb = sbBrowser();
-    const [r1, r2] = await Promise.all([
-      todas((de, ate) =>
-        sb.from("angariacoes").select("*, proprietarios(contactos(nome))").order("created_at", { ascending: false }).order("id").range(de, ate)
-      ),
-      carregarResumo(),
-    ]);
-    if (r1.error) {
-      setErro("Não foi possível carregar as angariações.");
+  async function carregar(novo = false) {
+    const r = await carregarAngariacoes(novo);
+    if (typeof r === "string") {
+      setErro(r);
       setACarregar(false);
       return;
     }
-    setLista(r1.data as unknown as Angariacao[]);
-    setResumo(r2);
+    setLista(r.lista);
+    setResumo(r.resumo);
     setACarregar(false);
-    guardarEcra<EcraAngariacoes>("angariacoes", { lista: r1.data as unknown as Angariacao[], resumo: r2 });
   }
 
   useEffect(() => {
@@ -76,7 +67,7 @@ export default function Angariacoes() {
         </button>
       </div>
 
-      {novo && <NovaAngariacao onCriada={() => { setNovo(false); carregar(); }} onErro={setErro} />}
+      {novo && <NovaAngariacao onCriada={() => { setNovo(false); carregar(true); }} onErro={setErro} />}
       {erro && <p className="rounded-xl bg-red-50 px-4 py-3 text-sm text-red-700">{erro}</p>}
 
       {nVendidas > 0 && (

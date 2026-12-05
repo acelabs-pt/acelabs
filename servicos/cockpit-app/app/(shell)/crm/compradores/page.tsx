@@ -5,8 +5,6 @@ import { useEffect, useMemo, useState } from "react";
 import { InputEuros } from "@/components/crm/Campos";
 import Link from "next/link";
 import SeletorLocalizacao, { type Localizacao } from "@/components/crm/SeletorLocalizacao";
-import { sbBrowser } from "@/lib/supabase-browser";
-import { todas } from "@/lib/todas";
 import BarraPesquisaFiltros from "@/components/BarraPesquisaFiltros";
 import { combina } from "@/lib/pesquisa";
 import SeletorOrdem from "@/components/SeletorOrdem";
@@ -14,7 +12,6 @@ import { useToast } from "@/components/Toast";
 import { apagarChamada, barraInatividade, haQuanto, registarChamadaAgora, ultimosContactos } from "@/lib/contactos";
 import SwipeLinha from "@/components/gestos/SwipeLinha";
 import { swipeContacto } from "@/components/gestos/contacto";
-import { contarNovasPorComprador } from "@/lib/oportunidades";
 import { localCobre, resumoLocais, type Local } from "@/lib/localizacoes";
 import { corDoProgresso } from "@/components/BarraProgresso";
 import {
@@ -24,15 +21,14 @@ import {
   TIPOS_IMOVEL,
   alertaLaranja,
   proximoPasso,
-  contar,
   garantirTarefasSemanais,
   labelEstado,
   type Comprador,
   type Contagens,
   type EstadoComprador,
-  type ImovelComprador,
 } from "@/lib/comprador";
-import { guardarEcra, lerEcra } from "@/lib/cacheEcra";
+import { lerEcra } from "@/lib/cacheEcra";
+import { carregarCompradores, type EcraCompradores } from "@/lib/ecras";
 
 // Alertas de imóveis que podem servir ao comprador, ao lado da barra de motivação.
 function AlertaImoveis({ n }: { n: number }) {
@@ -60,14 +56,6 @@ function BarraMotivacao({ valor }: { valor: number | null }) {
     </span>
   );
 }
-
-type EcraCompradores = {
-  compradores: Comprador[];
-  contagens: Record<string, Contagens>;
-  novas: Record<string, number>;
-  zonas: Record<string, Local[]>;
-  ultimos: Record<string, string>;
-};
 
 export default function ListaCompradores() {
   const [guardado] = useState(() => lerEcra<EcraCompradores>("compradores"));
@@ -100,41 +88,21 @@ export default function ListaCompradores() {
   const [vista, setVista] = useState<"lista" | "funil">("lista");
 
   useEffect(() => {
-    (async () => {
-      const sb = sbBrowser();
-      const [{ data: cs, error: e1 }, { data: imoveis, error: e2 }, { data: zs }, nv, ul] = await Promise.all([
-        todas((de, ate) => sb.from("compradores").select("*, contactos(*)").order("created_at", { ascending: false }).order("id").range(de, ate)),
-        todas((de, ate) => sb.from("comprador_imoveis").select("*").order("id").range(de, ate)),
-        todas<{ comprador_id: string; distrito: string; concelho: string | null; freguesia: string | null }>((de, ate) =>
-          sb.from("comprador_zonas").select("comprador_id, distrito, concelho, freguesia").order("id").range(de, ate)
-        ),
-        // em paralelo com o resto (antes vinham depois, um a seguir ao outro)
-        contarNovasPorComprador(),
-        ultimosContactos(),
-      ]);
-      if (e1 || e2) {
-        setErro("Não foi possível carregar os compradores.");
+    carregarCompradores().then((r) => {
+      if (typeof r === "string") {
+        setErro(r);
         setACarregar(false);
         return;
       }
-      const lista = cs as unknown as Comprador[];
-      const porComprador: Record<string, ImovelComprador[]> = {};
-      for (const i of (imoveis ?? []) as ImovelComprador[]) (porComprador[i.comprador_id] ??= []).push(i);
-      const cont: Record<string, Contagens> = {};
-      for (const c of lista) cont[c.id] = contar(porComprador[c.id] ?? []);
-      // todas as zonas de cada comprador, para o filtro de localização (a primeira está também na ficha)
-      const porZona: Record<string, Local[]> = {};
-      for (const z of zs) (porZona[z.comprador_id] ??= []).push({ distrito: z.distrito, concelho: z.concelho ?? undefined, freguesia: z.freguesia ?? undefined });
-      setZonas(porZona);
-      setNovas(nv);
-      setUltimos(ul);
-      setCompradores(lista);
-      setContagens(cont);
+      setZonas(r.zonas);
+      setNovas(r.novas);
+      setUltimos(r.ultimos);
+      setCompradores(r.compradores);
+      setContagens(r.contagens);
       setACarregar(false);
-      guardarEcra<EcraCompradores>("compradores", { compradores: lista, contagens: cont, novas: nv, zonas: porZona, ultimos: ul });
       // tarefas semanais automáticas (uma por comprador e semana)
-      garantirTarefasSemanais(lista, cont).catch(() => {});
-    })();
+      garantirTarefasSemanais(r.compradores, r.contagens).catch(() => {});
+    });
   }, []);
 
   const filtradosBase = useMemo(() => {

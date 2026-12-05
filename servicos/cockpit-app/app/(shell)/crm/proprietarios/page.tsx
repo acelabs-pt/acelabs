@@ -4,8 +4,6 @@ import { EsqueletoLista } from "@/components/Esqueleto";
 import { useEffect, useMemo, useState } from "react";
 import { comEspacos, InputEuros } from "@/components/crm/Campos";
 import Link from "next/link";
-import { sbBrowser } from "@/lib/supabase-browser";
-import { todas } from "@/lib/todas";
 import BarraPesquisaFiltros from "@/components/BarraPesquisaFiltros";
 import { combina } from "@/lib/pesquisa";
 import SeletorOrdem from "@/components/SeletorOrdem";
@@ -17,14 +15,13 @@ import SeletorLocalizacao, { type Localizacao } from "@/components/crm/SeletorLo
 import { TIPOLOGIAS, TIPOS_IMOVEL } from "@/lib/comprador";
 import { FUNIL_PROP, labelEstadoProp, type EstadoProprietario, type Proprietario } from "@/lib/proprietario";
 import { formatarDia, formatarHora } from "@/lib/datas";
-import { guardarEcra, lerEcra } from "@/lib/cacheEcra";
+import { lerEcra } from "@/lib/cacheEcra";
+import { carregarProprietarios, type EcraProprietarios, type ProximaAcao } from "@/lib/ecras";
 
-type ProximaAcao = { titulo: string; inicio: string };
 type FiltroEstado = "seguimento" | "angariado" | "perdido" | "todos";
 
 const SEM_LOCAL: Localizacao = { distrito: "", concelho: "", freguesia: "" };
 
-type EcraProprietarios = { props: Proprietario[]; proximas: Record<string, ProximaAcao> };
 
 export default function ListaProprietarios() {
   const [guardado] = useState(() => lerEcra<EcraProprietarios>("proprietarios"));
@@ -56,36 +53,16 @@ export default function ListaProprietarios() {
   }, []);
 
   useEffect(() => {
-    (async () => {
-      const sb = sbBrowser();
-      const [r1, r2] = await Promise.all([
-        todas((de, ate) => sb.from("proprietarios").select("*, contactos(*)").order("created_at", { ascending: false }).order("id").range(de, ate)),
-        todas<{ titulo: string; inicio: string; proprietario_id: string }>((de, ate) =>
-          sb
-            .from("tarefas")
-            .select("titulo, inicio, proprietario_id")
-            .not("proprietario_id", "is", null)
-            .eq("feita", false)
-            .not("inicio", "is", null)
-            .order("inicio", { ascending: true })
-            .order("id")
-            .range(de, ate)
-        ),
-      ]);
-      if (r1.error || r2.error) {
-        setErro("Não foi possível carregar os proprietários.");
+    carregarProprietarios().then((r) => {
+      if (typeof r === "string") {
+        setErro(r);
         setACarregar(false);
         return;
       }
-      const prox: Record<string, ProximaAcao> = {};
-      for (const t of r2.data ?? []) {
-        if (t.proprietario_id && !prox[t.proprietario_id]) prox[t.proprietario_id] = { titulo: t.titulo, inicio: t.inicio! };
-      }
-      setProps(r1.data as unknown as Proprietario[]);
-      setProximas(prox);
+      setProps(r.props);
+      setProximas(r.proximas);
       setACarregar(false);
-      guardarEcra<EcraProprietarios>("proprietarios", { props: r1.data as unknown as Proprietario[], proximas: prox });
-    })();
+    });
   }, []);
 
   const atrasado = (id: string) => {

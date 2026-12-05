@@ -4,6 +4,7 @@ import AcoesRapidas from "@/components/AcoesRapidas";
 import ReportarProblema from "@/components/ReportarProblema";
 import SincronizarTema from "@/components/SincronizarTema";
 import { ToastProvider } from "@/components/Toast";
+import Precarregar from "@/components/Precarregar";
 
 export default function ShellLayout({ children }: { children: React.ReactNode }) {
   return (
@@ -16,6 +17,7 @@ export default function ShellLayout({ children }: { children: React.ReactNode })
       <Nav />
       <AcoesRapidas />
       <ReportarProblema />
+      <Precarregar />
     </div>
   );
 }

@@ -3,7 +3,6 @@
 import { EsqueletoLista } from "@/components/Esqueleto";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { sbBrowser } from "@/lib/supabase-browser";
-import { todas } from "@/lib/todas";
 import Link from "next/link";
 import { tipoTarefaComprador } from "@/lib/comprador";
 import type { Tarefa } from "@/lib/types";
@@ -19,7 +18,8 @@ import Tempo from "@/components/calendario/Tempo";
 import DetalheItem from "@/components/calendario/DetalheItem";
 import NovoItem, { type NovoValores } from "@/components/calendario/NovoItem";
 import { pontoNoCalendario } from "@/lib/nativo";
-import { guardarEcra, lerEcra } from "@/lib/cacheEcra";
+import { lerEcra } from "@/lib/cacheEcra";
+import { carregarJanelaCalendario } from "@/lib/ecras";
 
 type Vista = "tarefas" | "dia" | "semana" | "mes";
 // O calendário abre na última vista usada neste aparelho.
@@ -126,17 +126,9 @@ export default function CalendarioApp() {
           setTarefas([...(atrasadas.data as Tarefa[]).reverse(), ...(proximas.data as Tarefa[]), ...(semData.data as Tarefa[]), ...(feitas.data as Tarefa[]).reverse()]);
         }
       } else {
-        const d0 = inicioDoDia(ref);
-        const ini = vista === "dia" ? d0 : vista === "semana" ? inicioDaSemana(d0) : inicioDaSemana(new Date(d0.getFullYear(), d0.getMonth(), 1));
-        const fim = somarDias(ini, vista === "dia" ? 1 : vista === "semana" ? 7 : 42);
-        const { data, error } = await todas<Tarefa>((de, ate) =>
-          base().gte("inicio", ini.toISOString()).lt("inicio", fim.toISOString()).order("inicio").order("id").range(de, ate)
-        );
-        if (error) setErro("Não foi possível carregar as tarefas.");
-        else {
-          setTarefas(data);
-          guardarEcra("cal:" + chaveJanela, data);
-        }
+        const r = await carregarJanelaCalendario(vista, ref);
+        if (typeof r === "string") setErro(r);
+        else setTarefas(r);
       }
       setACarregar(false);
     },
