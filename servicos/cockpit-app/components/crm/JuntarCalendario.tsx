@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { linkGoogleCalendar } from "@/lib/googleCalendar";
 import { pontoNoCalendario } from "@/lib/nativo";
 import { sbBrowser } from "@/lib/supabase-browser";
@@ -10,6 +10,15 @@ import type { Tarefa } from "@/lib/types";
 // quem não o usa (ou não consegue abrir) põe no calendário do próprio aparelho (iPhone, Android ou computador).
 export default function JuntarCalendario({ t, onFechar }: { t: Tarefa; onFechar: () => void }) {
   const [erro, setErro] = useState<string | null>(null);
+  // Com o Google Calendar ligado a visita passa sozinha: não se pergunta (juntar à mão duplicava-a).
+  const [perguntar, setPerguntar] = useState(false);
+
+  useEffect(() => {
+    sbBrowser()
+      .rpc("google_estado")
+      .then(({ data }) => (data === "ativa" ? onFechar() : setPerguntar(true)));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   async function google() {
     await sbBrowser().from("tarefas").update({ google_calendar_em: new Date().toISOString() }).eq("id", t.id);
@@ -23,6 +32,7 @@ export default function JuntarCalendario({ t, onFechar }: { t: Tarefa; onFechar:
     else onFechar();
   }
 
+  if (!perguntar) return null;
   const botao = "w-full rounded-xl py-3 text-base font-semibold";
   return (
     <div className="fixed inset-0 z-40 flex items-center justify-center bg-black/40 p-4" onClick={onFechar}>

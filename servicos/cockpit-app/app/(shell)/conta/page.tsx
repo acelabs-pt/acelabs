@@ -15,6 +15,7 @@ import { exportarCopiaCompleta, exportarLista } from "@/lib/exportarTudo";
 import type { Entidade } from "@/lib/importar/esquemas";
 import CampoPassword from "@/components/CampoPassword";
 import ApagarConta from "@/components/ApagarConta";
+import GoogleCalendar from "@/components/GoogleCalendar";
 
 const cartao = "space-y-3 rounded-3xl border border-linha bg-white p-5";
 
@@ -94,6 +95,8 @@ export default function Conta() {
       </section>
 
       <AtivarNotificacoes />
+
+      <GoogleCalendar />
 
       <OpcaoFaceId />
 

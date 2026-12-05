@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useState } from "react";
 import { formatarDia, formatarHora, isoParaLocal } from "@/lib/datas";
 import type { Tarefa } from "@/lib/types";
+import BotaoGoogle from "@/components/calendario/BotaoGoogle";
 
 const ORIGEM: Record<Tarefa["origem"], string> = {
   manual: "",
@@ -116,6 +117,7 @@ export default function DetalheItem({
             Pôr no calendário do telemóvel
           </a>
         )}
+        {ini && !t.feita && <BotaoGoogle key={t.id} t={t} />}
         <button onClick={onApagar} className="w-full py-1 text-sm text-red-600">
           Apagar
         </button>

@@ -37,6 +37,10 @@ const nextConfig = {
   poweredByHeader: false,
   // Voltar a um separador já visto não volta a pedir a página ao servidor durante 30 s (os dados atualizam-se na mesma).
   experimental: { staleTimes: { dynamic: 30 } },
+  // Regresso do Google depois de o consultor autorizar o calendário: passa para a função do Supabase, que guarda a chave.
+  async rewrites() {
+    return supabase ? [{ source: "/api/google/callback", destination: `${supabase.origin}/functions/v1/google-calendar` }] : [];
+  },
   async headers() {
     return [
       // A Apple pede este ficheiro sem extensão e espera JSON (links universais: convites a abrir na app).

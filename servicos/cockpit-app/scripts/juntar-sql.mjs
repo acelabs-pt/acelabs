@@ -12,6 +12,7 @@ const ORDEM = [
   "migracao_multiempresa.sql",
   "migracao_admin.sql",
   "migration_feedback.sql",
+  "migracao_google_calendar_sync.sql",
 ];
 const partes = ORDEM.map((f) => `-- ============================================================\n-- ${f}\n-- ============================================================\n${readFileSync(f, "utf8").replace(/\r\n/g, "\n")}`);
 writeFileSync("instalar_tudo.sql", `-- Gerado por npm run sql. Para um projeto Supabase NOVO e vazio. Nao editar a mao.\n\n${partes.join("\n\n")}\n`);

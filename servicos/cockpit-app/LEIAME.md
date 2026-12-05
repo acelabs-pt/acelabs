@@ -264,3 +264,30 @@ Se a função ou o Resend falharem, o reporte fica gravado na mesma. App nativa:
 - **Vários utilizadores no mesmo cliente** (agência com agentes e gestor): hoje quem entra vê tudo. Está desenhado, não construído.
 - **Pedidos de acesso e de apagamento de dados de uma pessoa**: na ficha de cada comprador e proprietário há "Exportar os dados deste contacto" (descarrega um ficheiro JSON com tudo o que a app guarda sobre a pessoa) e "Apagar". Falta o contrato de tratamento de dados com o cliente, que é o que os enquadra.
 - Contrato de tratamento de dados e política de privacidade publicada: ver `docs/privacidade-rascunho.md`.
+
+## Google Calendar (visitas)
+
+Ligação num só sentido (Cockpit -> Google): cada consultor liga a sua conta em Conta, e as marcações cujo título começa por
+"Visita" passam para um calendário "Visitas Cockpit", acertado de minuto a minuto. Permissão pedida:
+`calendar.app.created` (o Cockpit só mexe no calendário que cria).
+
+Para pôr a funcionar, por esta ordem:
+
+1. Google Cloud: projeto, Calendar API ativa, ecrã de consentimento "em produção" (em "Testing" a ligação cai ao fim de
+   7 dias) e cliente OAuth Web com o regresso `https://cockpit.acelabs.pt/api/google/callback`.
+2. Correr `migracao_google_calendar_sync.sql` no Supabase.
+3. `supabase secrets set GOOGLE_CLIENT_ID=... GOOGLE_CLIENT_SECRET=...` e
+   `supabase functions deploy google-calendar --no-verify-jwt`.
+4. Correr o `cron.schedule` comentado no fim do SQL.
+5. Deploy da app (o regresso do Google passa por um rewrite em `next.config.mjs`).
+
+Por fazer: na app das lojas o cartão não aparece (o Google recusa o login dentro de uma app, falta abrir no browser do
+sistema); falar do Google Calendar na política de privacidade; pedir a verificação do Google se aparecer o aviso.
+Testes: `npm run testar -- unidade-visitas unidade-multiempresa`.
+
+Estado (2026-12-05): publicado (SQL, função, cron `google-calendar` e app). Projeto Google Cloud `cockpit-calendario`, na conta
+`pedro@acelabs.pt`, app "em produção", cliente OAuth "Cockpit web"; credenciais em `.env.google` (fora do git) e nos
+segredos do Supabase. A permissão é classificada pela Google como não sensível. Falta o teste com uma conta real.
+
+Por publicar: o botão "Adicionar ao Google Calendar" na janela da tarefa (coluna `google_incluir`). Antes do deploy, voltar a
+correr `migracao_google_calendar_sync.sql` e publicar a função `google-calendar`.

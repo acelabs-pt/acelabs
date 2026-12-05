@@ -10,6 +10,8 @@ import { fileURLToPath } from "node:url";
 
 const pasta = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const ORDEM = ["create_tables.sql", "migracao_zonas_correspondencias.sql", "migracao_escala.sql", "migracao_seguranca.sql", "migracao_notificacoes.sql", "migracao_apagar_conta.sql"];
+// Corre depois da multiempresa (tabelas só da service role, ver o ficheiro).
+const GOOGLE = "migracao_google_calendar_sync.sql";
 const sql = (f) => readFileSync(path.join(pasta, f), "utf8").replace(/\r\n/g, "\n").replace(/create extension if not exists "pgcrypto";/, "");
 const TABELAS = [
   "contactos", "compradores", "comprador_imoveis", "comprador_documentos", "comprador_zonas", "proprietarios", "proprietario_documentos", "chamadas",
@@ -88,7 +90,7 @@ async function semear(db, empresa, tag, dono) {
 // ===========================================================================
 // 1. Base nova: todas as migrações por ordem, depois a multiempresa
 // ===========================================================================
-let db = await novaBase([...ORDEM, "migracao_multiempresa.sql", "migracao_admin.sql"]);
+let db = await novaBase([...ORDEM, "migracao_multiempresa.sql", "migracao_admin.sql", GOOGLE, GOOGLE]);
 ok("as migrações todas correm numa base nova", true);
 const ea = await uuid(db, "insert into empresas (codigo, nome) values ('alfa', 'Alfa') returning id");
 const ua = await uuid(db, "insert into auth.users (email) values ('a1@alfa.pt') returning id");
@@ -108,6 +110,17 @@ const nu = await uuid(db, "insert into auth.users (email) values ('fora@x.pt') r
 r = await admin(db, "insert into contactos (nome) values ('ambígua')");
 ok("com duas empresas, o INSERT de administrador sem empresa_id FALHA (nunca escolhe ao acaso)", !!r.erro, r.erro?.slice(0, 80));
 const dadosA = await semear(db, ea, "alfa", ua);
+
+// Google Calendar: a chave de um consultor não se lê da app, nem pelo próprio nem por um colega.
+await admin(db, "insert into google_ligacoes (user_id, refresh_token, calendario_id) values ($1, 'segredo', 'cal')", [ua]);
+for (const [quem, id] of [["o próprio", ua], ["um colega", ua2], ["outra empresa", ub]]) {
+  const g = await como(db, "authenticated", id, "select refresh_token from google_ligacoes");
+  ok(`chave do Google fechada para ${quem}`, !!g.erro || g.rows.length === 0, g.erro?.slice(0, 60));
+}
+let ge = await como(db, "authenticated", ua, "select google_estado() as e");
+ok("cada um sabe o estado da sua ligação", ge.rows?.[0]?.e === "ativa", ge.erro);
+ge = await como(db, "authenticated", ua2, "select google_estado() as e");
+ok("o colega não vê a ligação de outro", !ge.erro && ge.rows[0].e === null, ge.erro);
 const dadosB = await semear(db, eb, "beta", ub);
 ok("administrador semeia as 14 tabelas nas duas empresas com empresa_id explícito", !!dadosA.an && !!dadosB.an);
 

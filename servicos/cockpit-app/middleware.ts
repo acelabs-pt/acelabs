@@ -60,5 +60,5 @@ export async function middleware(req: NextRequest) {
 export const config = {
   // Fora do login: assets estáticos e ficheiros da PWA (manifest, service worker, ícones,
   // ecrã offline) e o ficheiro dos links universais da Apple, que são pedidos sem sessão.
-  matcher: ["/((?!_next/static|_next/image|favicon.ico|manifest.webmanifest|sw.js|offline.html|icons/|\\.well-known/).*)"],
+  matcher: ["/((?!_next/static|_next/image|favicon.ico|manifest.webmanifest|sw.js|offline.html|icons/|api/google/|\\.well-known/).*)"],
 };
