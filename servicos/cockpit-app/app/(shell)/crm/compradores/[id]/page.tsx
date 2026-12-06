@@ -36,7 +36,7 @@ import type { Proprietario } from "@/lib/proprietario";
 
 /** "2026-11-22" -> "22/11" */
 const diaMes = (iso: string) => `${iso.slice(8, 10)}/${iso.slice(5, 7)}`;
-import BarraProgresso from "@/components/BarraProgresso";
+import { IconeCasa, IconeEnviar, IconeEuro, IconeTrofeu } from "@/components/dashboard/metas/IconesMetas";
 import EditorVisita from "@/components/crm/EditorVisita";
 import JuntarCalendario from "@/components/crm/JuntarCalendario";
 import type { Tarefa } from "@/lib/types";
@@ -465,19 +465,55 @@ export default function FichaComprador() {
 
       <section className={cartao}>
         <h3 className="text-sm font-semibold text-tinta">Imóveis</h3>
-        {([
-          ["Enviados", n.enviados, OBJETIVOS.enviados],
-          ["Visitas", n.visitas, OBJETIVOS.visitas],
-          ["Propostas", n.propostas, OBJETIVOS.propostas],
-        ] as const).map(([rotulo, valor, objetivo]) => (
-          <div key={rotulo}>
-            <div className="flex justify-between text-xs text-secundario">
-              <span>{rotulo}</span>
-              <span>{valor}/{objetivo}</span>
+        {/* os mesmos símbolos das Metas do Dashboard: um por cada imóvel do objetivo, verde quando já feito */}
+        {(() => {
+          const linhas = [
+            { rotulo: "Enviados", valor: n.enviados, objetivo: OBJETIVOS.enviados, Icone: IconeEnviar },
+            { rotulo: "Visitas", valor: n.visitas, objetivo: OBJETIVOS.visitas, Icone: IconeCasa },
+            { rotulo: "Propostas", valor: n.propostas, objetivo: OBJETIVOS.propostas, Icone: IconeEuro },
+          ];
+          // Uma só fila por secção: se o consultor passar o objetivo, acrescentam-se símbolos e todos encolhem por igual.
+          // As três secções usam as mesmas colunas, para os símbolos terem sempre o mesmo tamanho.
+          const colunas = Math.max(...linhas.map((l) => Math.max(l.valor, l.objetivo)));
+          return (
+            <div className="metas-painel space-y-3">
+              {linhas.map(({ rotulo, valor, objetivo, Icone }) => {
+                const atingido = valor >= objetivo;
+                return (
+                  <div key={rotulo}>
+                    <div className="flex items-baseline justify-between gap-3">
+                      <p className="flex min-w-0 items-center gap-1.5 text-sm font-medium" style={{ color: "var(--m-texto)" }}>
+                        <span className="shrink-0 self-center text-[color:var(--m-azul-icone)]"><Icone tamanho={15} /></span>
+                        <span className="truncate">{rotulo}</span>
+                      </p>
+                      <p className="shrink-0 text-sm tabular-nums" style={{ color: atingido ? "var(--m-verde)" : "var(--m-texto2)" }}>
+                        <b className="font-semibold" style={{ color: atingido ? "var(--m-verde)" : "var(--m-texto)" }}>{valor}</b> / {objetivo}
+                      </p>
+                    </div>
+                    <div
+                      className="mt-2 grid gap-1.5"
+                      style={{ gridTemplateColumns: `repeat(${colunas}, minmax(0, 1fr))`, maxWidth: `${colunas * 24 + (colunas - 1) * 6}px` }}
+                      role="img"
+                      aria-label={`${rotulo}: ${valor} de ${objetivo}${atingido ? ", objetivo atingido" : ""}`}
+                    >
+                      {Array.from({ length: Math.max(valor, objetivo) }, (_, i) => (
+                        <span key={i} className="metas-simbolo grid aspect-square place-items-center rounded-[30%]" data-realizado={i < valor ? "1" : "0"}>
+                          <Icone className="h-[48%] w-[48%]" />
+                        </span>
+                      ))}
+                    </div>
+                    {atingido && (
+                      <p className="mt-1.5 flex items-center gap-1 text-xs font-medium" style={{ color: "var(--m-verde)" }}>
+                        <IconeTrofeu tamanho={13} />
+                        Objetivo atingido
+                      </p>
+                    )}
+                  </div>
+                );
+              })}
             </div>
-            <BarraProgresso valor={valor} objetivo={objetivo} />
-          </div>
-        ))}
+          );
+        })()}
 
         <ul className="space-y-2 pt-1">
           {(verTodosImoveis ? imoveis : imoveis.slice(-3)).map((i) => (
