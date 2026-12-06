@@ -6,6 +6,7 @@ import { ICONE_COMPRADORES, ICONE_PROPRIETARIOS } from "@/components/crm/IconesC
 import { carregarCompradores, carregarProprietarios, type EcraCompradores, type EcraProprietarios } from "@/lib/ecras";
 import { lerEcra } from "@/lib/cacheEcra";
 import { alertaLaranja } from "@/lib/comprador";
+import ContornoVetorial from "@/components/ContornoVetorial";
 
 type Numeros = { ativos: number; followUps: number } | null;
 
@@ -56,7 +57,7 @@ function CartaoCrm({ href, titulo, texto, icone, numeros }: { href: string; titu
     >
       <svg
         viewBox="0 0 24 24"
-        className="h-14 w-14 text-azul md:h-20 md:w-20"
+        className="h-20 w-20 text-azul md:h-28 md:w-28"
         fill="none"
         stroke="currentColor"
         strokeWidth="1.5"
@@ -67,7 +68,7 @@ function CartaoCrm({ href, titulo, texto, icone, numeros }: { href: string; titu
         {icone}
       </svg>
       <span>
-        <span className="block text-lg font-semibold text-tinta md:text-2xl">{titulo}</span>
+        <span className="block text-[1.75rem] font-bold leading-tight tracking-tight text-tinta md:text-[2.75rem]">{titulo}</span>
         <span className="mt-1 block text-xs text-secundario md:text-sm">{texto}</span>
       </span>
       {/* contactos ativos | follow ups pendentes, separados por uma linha fina */}
@@ -84,6 +85,7 @@ function CartaoCrm({ href, titulo, texto, icone, numeros }: { href: string; titu
           <span className="mt-0.5 block text-[0.6875rem] leading-tight text-secundario md:text-xs">{fu === 1 ? "follow-up pendente" : "follow-ups pendentes"}</span>
         </span>
       </span>
+      <ContornoVetorial paragens={[[0, 0.6], [100, 0.6]]} />
     </Link>
   );
 }

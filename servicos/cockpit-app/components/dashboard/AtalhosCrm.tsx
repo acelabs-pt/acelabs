@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { ICONE_COMPRADORES, ICONE_PROPRIETARIOS } from "@/components/crm/IconesCrm";
+import ContornoVetorial from "@/components/ContornoVetorial";
 
 const ATALHOS = [
   { href: "/crm/compradores", titulo: "Compradores", icone: ICONE_COMPRADORES },
@@ -32,6 +33,7 @@ export default function AtalhosCrm() {
             </svg>
           </span>
           <span className="min-w-0 truncate text-[15px] font-semibold text-tinta">{a.titulo}</span>
+          <ContornoVetorial />
         </Link>
       ))}
     </nav>

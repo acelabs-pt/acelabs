@@ -394,7 +394,7 @@ function Funil({
                   const alerta = alertaLaranja(c);
                   return (
                     <li key={c.id}>
-                      <Link href={`/crm/compradores/${c.id}`} className="block rounded-xl bg-white p-3 shadow-sm">
+                      <Link href={`/crm/compradores/${c.id}`} className="cartao-funil block rounded-xl bg-white p-3 shadow-sm">
                         <div className="flex items-center justify-between gap-2">
                           <p className="truncate text-sm font-semibold text-tinta">{c.contactos.nome}</p>
                           <BarraMotivacao valor={c.motivacao} />

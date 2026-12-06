@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { sbBrowser } from "@/lib/supabase-browser";
 import { concluirTarefasDaFase } from "@/lib/proprietario";
+import ContornoVetorial from "@/components/ContornoVetorial";
 
 type Dono = {
   id: string;
@@ -96,6 +97,7 @@ export default function AssociarProprietario({ angariacaoId, onAssociado }: { an
       <Link href="/crm/proprietarios/novo" className="block text-center text-sm text-azul underline">
         Criar um novo proprietário
       </Link>
+      <ContornoVetorial />
     </section>
   );
 }

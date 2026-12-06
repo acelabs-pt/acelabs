@@ -44,6 +44,7 @@ import ListaCorrespondencias from "@/components/oportunidades/ListaCorrespondenc
 import { atualizarPorAngariacao, carregarDaAngariacao, responder, type Correspondencia } from "@/lib/oportunidades";
 import { linkWhatsapp } from "@/lib/whatsapp";
 import { BotaoLigar } from "@/components/crm/BotoesContacto";
+import ContornoVetorial from "@/components/ContornoVetorial";
 
 const BLOCOS_POR_VISTA = { mes: 3, trimestre: 9 } as const;
 type Vista = "tudo" | "mes" | "trimestre";
@@ -270,6 +271,7 @@ export default function PlanoAngariacao() {
           >
             {aCriar ? "A criar..." : "Criar plano"}
           </button>
+          <ContornoVetorial />
         </section>
       ) : (
         <>
@@ -293,10 +295,12 @@ export default function PlanoAngariacao() {
             </header>
 
             <ResumoExecucao feitas={execucao.feitas} atraso={execucao.atraso} planeadas={execucao.planeadas} total={execucao.total} />
+            <ContornoVetorial />
           </section>
 
           <section className={`${cartao} plano-painel`}>
             <ProximasAcoes ang={ang} acoes={acoes} onConcluir={concluir} onAbrir={setAberta} classeIcone={iconeCabecalho} />
+            <ContornoVetorial />
           </section>
 
           <section className={`${cartao} plano-painel space-y-4`}>
@@ -366,6 +370,7 @@ export default function PlanoAngariacao() {
               />
             </div>
             <LegendaPlano podeArrastar={execucao.planeadas + execucao.atraso > 0} />
+            <ContornoVetorial />
           </section>
 
           {editar && !ang.vendido_em && (
@@ -380,6 +385,7 @@ export default function PlanoAngariacao() {
               >
                 Aplicar aos próximos follow ups
               </button>
+              <ContornoVetorial />
             </section>
           )}
 
@@ -418,6 +424,7 @@ export default function PlanoAngariacao() {
               <button type="submit" disabled={!novaNome.trim()} className="w-full rounded-xl bg-azul py-2.5 text-sm font-semibold text-white disabled:opacity-50">
                 Juntar ao plano
               </button>
+              <ContornoVetorial />
             </form>
           )}
 
@@ -459,6 +466,7 @@ export default function PlanoAngariacao() {
                 Marcar como vendido
               </button>
             )}
+            <ContornoVetorial />
           </section>
         </>
       )}
@@ -559,6 +567,7 @@ export default function PlanoAngariacao() {
             </a>
           </div>
         )}
+        <ContornoVetorial />
       </section>
 
       {!ang.proprietario_id && <AssociarProprietario angariacaoId={ang.id} onAssociado={carregar} />}
@@ -599,6 +608,7 @@ export default function PlanoAngariacao() {
             {resumoImovel(ang) || "Sem dados do imóvel. Preenche para encontrarmos compradores com interesse."}
           </p>
         )}
+        <ContornoVetorial />
       </section>
 
       {corresp.length > 0 && (
@@ -614,6 +624,7 @@ export default function PlanoAngariacao() {
               await carregar();
             }}
           />
+          <ContornoVetorial />
         </section>
       )}
 

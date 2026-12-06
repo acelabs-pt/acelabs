@@ -10,6 +10,7 @@ import JuntarCalendario from "@/components/crm/JuntarCalendario";
 import type { Tarefa } from "@/lib/types";
 import { formatarDia, hojeISO } from "@/lib/datas";
 import type { Angariacao } from "@/lib/angariacao";
+import ContornoVetorial from "@/components/ContornoVetorial";
 
 type Tipo = "visita" | "proposta";
 type RegistoMeu = ImovelComprador & { compradores: { id: string; contactos: { nome: string } } };
@@ -354,6 +355,7 @@ function Registos({
         </button>
       </form>
       )}
+      <ContornoVetorial />
     </section>
   );
 }

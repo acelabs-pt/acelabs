@@ -19,6 +19,7 @@ import { TIPOLOGIAS, TIPOS_IMOVEL } from "@/lib/comprador";
 import { concluirTarefasDaFase } from "@/lib/proprietario";
 import { lerEcra } from "@/lib/cacheEcra";
 import { carregarAngariacoes, type EcraAngariacoes } from "@/lib/ecras";
+import ContornoVetorial from "@/components/ContornoVetorial";
 
 const REGIME = { exclusivo: "Em exclusivo", nao_exclusivo: "Não exclusivo" } as const;
 
@@ -128,6 +129,7 @@ export default function Angariacoes() {
                       Plano por montar
                     </p>
                   )}
+                  <ContornoVetorial />
                 </Link>
                 </SwipeLinha>
               </li>

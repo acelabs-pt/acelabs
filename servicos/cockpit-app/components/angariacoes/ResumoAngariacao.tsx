@@ -5,6 +5,7 @@ import { sbBrowser } from "@/lib/supabase-browser";
 import { dataLocal, diaDeHoje, type Angariacao } from "@/lib/angariacao";
 import { inicioDoDia } from "@/lib/datas";
 import { IconeCalendarioDias, IconeCasa, IconeDocumento } from "@/components/angariacoes/plano/IconesPlano";
+import ContornoVetorial from "@/components/ContornoVetorial";
 
 // Contagens de uma tabela (0 se a tabela ainda não existir)
 async function contar(tabela: string, coluna: string | null, angariacaoId: string, ateHoje = false): Promise<number> {
@@ -69,6 +70,7 @@ export default function ResumoAngariacao({ ang, versao }: { ang: Angariacao; ver
           <p className={`min-h-[1.1em] text-[0.6875rem] text-secundario ${q.nota ? "" : "invisible"}`}>{q.nota ?? "-"}</p>
         </div>
       ))}
+      <ContornoVetorial />
     </div>
   );
 }

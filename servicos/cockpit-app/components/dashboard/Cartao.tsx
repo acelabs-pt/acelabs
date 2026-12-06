@@ -1,3 +1,5 @@
+import ContornoVetorial from "@/components/ContornoVetorial";
+
 // Cartão do Dashboard: cabeçalho próprio (ícone, título e, à direita, uma ação) separado do corpo por uma linha.
 // "plano" tira a superfície (para blocos que vivam dentro de outro cartão).
 export default function Cartao({
@@ -44,6 +46,7 @@ export default function Cartao({
         {acao}
       </header>
       <div className="space-y-3 p-4 sm:p-5">{children}</div>
+      <ContornoVetorial />
     </section>
   );
 }

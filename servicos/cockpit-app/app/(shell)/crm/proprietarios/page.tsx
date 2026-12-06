@@ -281,7 +281,7 @@ function Cartao({ p, proxima, atrasado, compacto, ultimo }: { p: Proprietario; p
     </p>
   );
   return (
-    <Link href={`/crm/proprietarios/${p.id}`} className={`block rounded-2xl border border-linha bg-white ${compacto ? "rounded-xl p-3" : "p-4"} ${p.estado === "angariado" || p.estado === "perdido" ? "" : barraInatividade(ultimo, p.created_at)}`}>
+    <Link href={`/crm/proprietarios/${p.id}`} className={`block rounded-2xl border border-linha bg-white ${compacto ? "cartao-funil rounded-xl p-3" : "p-4"} ${p.estado === "angariado" || p.estado === "perdido" ? "" : barraInatividade(ultimo, p.created_at)}`}>
       <div className="flex items-start justify-between gap-2">
         <div className="min-w-0">
           <div className="flex flex-wrap items-baseline gap-x-2">
