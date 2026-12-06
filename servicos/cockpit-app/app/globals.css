@@ -287,6 +287,42 @@ html[data-tema="escuro"] .cartao-funil.cartao-funil {
     linear-gradient(90deg, rgba(148, 166, 200, 0.4) 0%, rgba(148, 166, 200, 0.26) 50%, rgba(148, 166, 200, 0.16) 100%);
 }
 
+/* Dashboard, CRM (entrada e listas) e Angariações (lista e cada angariação): acabamento dos cartões da pré-visualização da apresentação comercial
+   (docs/produto-agente/apresentacao-comercial.html, classes .dc e .dbd). Valores copiados de lá: fundo da app #0b0f17, cartão
+   com raio de 20px e duas camadas a 135 graus (véu azul a desaparecer aos 80% por cima de uma base #1a2332 -> #0b0f17).
+   Sem contorno exterior (nem a terceira camada da referência, nem o traço SVG, nem a luz ambiente). */
+html[data-tema="escuro"] body:is([data-pagina="dashboard"], [data-pagina="crm"], [data-pagina="angariacoes"])::before { background: #0b0f17; }
+html[data-tema="escuro"] body:is([data-pagina="dashboard"], [data-pagina="crm"], [data-pagina="angariacoes"]) .cartao-vidro.cartao-vidro {
+  --vidro-raio: 20px;
+  border-radius: 20px;
+  background-color: #0b0f17 !important;
+  background-origin: padding-box;
+  background-clip: padding-box;
+  background-image:
+    linear-gradient(135deg, rgba(110, 170, 235, 0.16) 0%, rgba(110, 170, 235, 0.05) 40%, rgba(110, 170, 235, 0) 80%),
+    linear-gradient(135deg, #1a2332 0%, #0b0f17 100%);
+}
+html[data-tema="escuro"] body:is([data-pagina="dashboard"], [data-pagina="crm"], [data-pagina="angariacoes"]) .cartao-vidro.cartao-vidro::before,
+html[data-tema="escuro"] body:is([data-pagina="dashboard"], [data-pagina="crm"], [data-pagina="angariacoes"]) .cartao-vidro.cartao-vidro::after { content: none; }
+html[data-tema="escuro"] body:is([data-pagina="dashboard"], [data-pagina="crm"], [data-pagina="angariacoes"]) .cartao-vidro > .contorno-svg { display: none; }
+/* Listas de compradores e proprietários (Lista e Funil), na mesma página marcada "crm": os cartões (a caixa de pesquisa e os
+   cartões de cada cliente) levam o mesmo fundo da referência, sem contorno. Os seletores ganham à regra geral dos cartões
+   (por isso repetem os :not) e aos cartões do funil. */
+html[data-tema="escuro"] body:is([data-pagina="crm"], [data-pagina="angariacoes"]) :is(div, section, li, article, form, aside, details, a).bg-white:is(.rounded-2xl, .rounded-3xl):is(.border-linha, .shadow-sm):not(.fixed):not(.cartao-dashboard):not(.cartao-vidro),
+html[data-tema="escuro"] body:is([data-pagina="crm"], [data-pagina="angariacoes"]) .cartao-funil.cartao-funil {
+  border: 0;
+  border-radius: 20px;
+  box-shadow: none;
+  background-color: #0b0f17;
+  background-origin: padding-box;
+  background-clip: padding-box;
+  background-image:
+    linear-gradient(135deg, rgba(110, 170, 235, 0.16) 0%, rgba(110, 170, 235, 0.05) 40%, rgba(110, 170, 235, 0) 80%),
+    linear-gradient(135deg, #1a2332 0%, #0b0f17 100%);
+}
+/* a barra fixa do cabeçalho no mesmo tom do fundo (#0b0f17): parada não se vê; com scroll continua a desfocar o que passa por baixo */
+html[data-tema="escuro"] body:is([data-pagina="dashboard"], [data-pagina="crm"], [data-pagina="angariacoes"]) .cabecalho-fixo { background: rgba(11, 15, 23, 0.55); }
+
 /* Entrada do CRM: divisórias finas dos dois cartões e um realce muito leve ao passar ou carregar (sem mudar de tamanho). */
 .crm-divisoria-esq { border-left: 1px solid var(--linha); }
 .crm-numeros { border-top: 1px solid var(--linha); }
