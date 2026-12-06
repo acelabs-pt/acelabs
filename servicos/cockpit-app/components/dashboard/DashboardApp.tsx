@@ -1,7 +1,6 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import AtalhosCrm from "@/components/dashboard/AtalhosCrm";
 import Metas from "@/components/dashboard/Metas";
 import Hoje from "@/components/dashboard/Hoje";
 import { carregarDados, type Dados } from "@/lib/painel";
@@ -69,7 +68,6 @@ export default function DashboardApp() {
           {new Date().toLocaleDateString("pt-PT", { weekday: "long", day: "numeric", month: "long" })}
         </p>
       </div>
-      <AtalhosCrm />
       {erro && <p className="rounded-xl bg-red-50 px-4 py-3 text-sm text-red-700">{erro}</p>}
       {!dados ? (
         !erro && <p className="text-sm text-secundario">A carregar...</p>
