@@ -27,7 +27,7 @@ type Tarefa = TarefaVisita & { contacto_id: string | null };
 
 const env = (n: string) => Deno.env.get(n) ?? "";
 const responder = (corpo: unknown, status = 200) => Response.json(corpo, { status, headers: CORS });
-const voltar = (resultado: string) => Response.redirect(`${APP}/conta?google=${resultado}`, 302);
+const voltar = (resultado: string) => Response.redirect(`${APP}/google-ligado?r=${resultado}`, 302);
 
 // O "state" leva quem pediu a ligação, assinado e com prazo de 10 minutos.
 async function selo(texto: string): Promise<string> {

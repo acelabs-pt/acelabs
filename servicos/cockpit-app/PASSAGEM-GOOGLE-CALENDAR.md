@@ -28,6 +28,9 @@ Na janela de uma tarefa ou marcação há "Adicionar ao Google Calendar" para ju
   O isolamento está testado em `unidade-multiempresa`.
 - SQL: `migracao_google_calendar_sync.sql` (pode correr-se outra vez).
 - `middleware.ts` deixa `api/google/` de fora e `next.config.mjs` reencaminha `/api/google/callback` para a função.
+- Regresso do Google: a função redireciona para `/google-ligado` (página pública, `app/google-ligado/`). No Android o
+  `AndroidManifest.xml` tem um link da app para `/google-ligado` e `/convite/` (verificado por `public/.well-known/assetlinks.json`,
+  com a impressão digital da chave `cockpit-release.keystore`); a `PonteNativa` leva o regresso para `/conta`. Exige APK novo.
 - Código principal: `components/GoogleCalendar.tsx`, `components/calendario/BotaoGoogle.tsx`,
   `supabase/functions/google-calendar/index.ts`.
 - Testes: `npm run testar -- unidade-visitas unidade-multiempresa`.
@@ -42,5 +45,5 @@ fora do git.
 
 - Teste real, incluindo num iPhone com o Cockpit no ecrã principal (é onde o regresso do Google pode falhar).
 - Falar do Google Calendar na política de privacidade (`site/privacidade-cockpit.html`).
-- Na app das lojas o cartão está escondido: o Google recusa o login dentro de uma app, falta abrir no browser do sistema.
+- Na app das lojas o cartão aparece e a autorização abre no browser do telemóvel (o Google recusa o login dentro do WebView). Por testar num APK/iPhone reais.
 - Dois sentidos (trazer do Google as mudanças de hora): por decidir.

@@ -1,0 +1,10 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "pt.acelabs.cockpit",
+      "sha256_cert_fingerprints": ["4B:89:C2:E8:6C:C9:4F:8C:8C:EC:1F:FD:E2:1B:2C:70:09:B9:CC:68:C1:D2:40:71:78:3A:88:30:00:A9:D3:A2"]
+    }
+  }
+]

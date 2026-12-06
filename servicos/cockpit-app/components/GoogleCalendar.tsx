@@ -12,8 +12,9 @@ const CATEGORIAS = [
 ] as const;
 
 // Cartão da Conta: ligar o Google Calendar, para as visitas passarem sozinhas para lá.
-// Não aparece enquanto a base de dados não tiver migracao_google_calendar_sync.sql, nem na app das lojas
-// (o Google recusa o login dentro de uma app; falta abrir no browser do sistema).
+// Não aparece enquanto a base de dados não tiver migracao_google_calendar_sync.sql.
+// Também aparece na app das lojas: o Google recusa o login dentro do WebView, mas o endereço do Google não está em
+// allowNavigation (capacitor.config.ts), por isso abre no browser do telemóvel; ao voltar à app o estado é relido.
 export default function GoogleCalendar() {
   const [estado, setEstado] = useState<"ativa" | "caiu" | "nao" | null>(null);
   const [aTratar, setATratar] = useState(false);
@@ -22,12 +23,19 @@ export default function GoogleCalendar() {
 
   useEffect(() => {
     if (new URLSearchParams(window.location.search).get("google") === "erro") setErro("Não ficou ligado. Tenta outra vez e aceita o acesso ao calendário.");
-    sbBrowser()
-      .rpc("google_estado")
-      .then(({ data, error }) => setEstado(error ? null : ((data as "ativa" | "caiu" | null) ?? "nao")));
-    sbBrowser()
-      .rpc("google_opcoes")
-      .then(({ data }) => data && setOpcoes(lerOpcoes(data)));
+    const ler = () => {
+      sbBrowser()
+        .rpc("google_estado")
+        .then(({ data, error }) => setEstado(error ? null : ((data as "ativa" | "caiu" | null) ?? "nao")));
+      sbBrowser()
+        .rpc("google_opcoes")
+        .then(({ data }) => data && setOpcoes(lerOpcoes(data)));
+    };
+    ler();
+    // Na app das lojas a autorização faz-se no browser do telemóvel: ao voltar, relê.
+    const aoVoltar = () => document.visibilityState === "visible" && ler();
+    document.addEventListener("visibilitychange", aoVoltar);
+    return () => document.removeEventListener("visibilitychange", aoVoltar);
   }, []);
 
   async function guardar(novas: Opcoes) {
@@ -46,7 +54,7 @@ export default function GoogleCalendar() {
     setErro(null);
     const { data, error } = await sbBrowser().functions.invoke("google-calendar", { body: { acao } });
     if (error) setErro("Não foi possível. Tenta daqui a pouco.");
-    else if (acao === "ligar") return void window.location.assign((data as { url: string }).url);
+    else if (acao === "ligar") return void window.location.assign((data as { url: string }).url); // na app das lojas o Capacitor abre-o no browser do telemóvel
     else setEstado("nao");
     setATratar(false);
   }
@@ -54,7 +62,7 @@ export default function GoogleCalendar() {
   if (!estado) return null;
   const botao = "w-full rounded-xl py-3 text-base font-semibold disabled:opacity-50";
   return (
-    <section className="space-y-3 rounded-3xl border border-linha bg-white p-5" data-so-web>
+    <section className="space-y-3 rounded-3xl border border-linha bg-white p-5">
       <h2 className="text-sm font-semibold text-tinta">Google Calendar</h2>
       <p className="text-sm text-secundario">
         {estado === "ativa"

@@ -5,7 +5,7 @@ import { COOKIE_CLIENTE, configSb, modoVariosClientes } from "@/lib/clientes";
 // Sem sessão só se pode entrar, pedir um link de recuperação ou usar o link recebido por email (convite ou recuperação).
 const ROTAS_PUBLICAS = ["/login", "/recuperar", "/nova-password"];
 // Não precisam de cliente escolhido: é por aqui que se escolhe (ecrã do código, ou link de convite com o código no endereço).
-const ROTAS_SEM_CLIENTE = ["/cliente", "/convite"];
+const ROTAS_SEM_CLIENTE = ["/cliente", "/convite", "/google-ligado"];
 
 export async function middleware(req: NextRequest) {
   const caminho = req.nextUrl.pathname;

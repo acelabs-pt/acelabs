@@ -281,8 +281,8 @@ Para pôr a funcionar, por esta ordem:
 4. Correr o `cron.schedule` comentado no fim do SQL.
 5. Deploy da app (o regresso do Google passa por um rewrite em `next.config.mjs`).
 
-Por fazer: na app das lojas o cartão não aparece (o Google recusa o login dentro de uma app, falta abrir no browser do
-sistema); falar do Google Calendar na política de privacidade; pedir a verificação do Google se aparecer o aviso.
+Por fazer: testar na app das lojas (o cartão aparece lá e a autorização abre no browser do telemóvel, porque o Google recusa o login
+dentro do WebView; ao voltar à app o estado é relido); falar do Google Calendar na política de privacidade; pedir a verificação do Google se aparecer o aviso.
 Testes: `npm run testar -- unidade-visitas unidade-multiempresa`.
 
 Estado (2026-12-05): publicado (SQL, função, cron `google-calendar` e app). Projeto Google Cloud `cockpit-calendario`, na conta

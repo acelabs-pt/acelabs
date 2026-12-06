@@ -33,6 +33,8 @@ export default function PonteNativa() {
         try {
           const u = new URL(url);
           if (u.hostname === window.location.hostname && u.pathname.startsWith("/convite/")) window.location.href = u.pathname + u.search + u.hash;
+          // Regresso da autorização do Google (feita no browser do telemóvel): volta ao cartão em Conta, que relê o estado.
+          if (u.hostname === window.location.hostname && u.pathname.startsWith("/google-ligado")) window.location.href = "/conta";
         } catch {
           // endereço inválido: ignora
         }
