@@ -1,11 +1,25 @@
 import { exigirSocio } from "@/lib/sessao";
 import { data as formatarData, hojeLisboa } from "@/lib/texto";
-import { alternarPasso, apagarPasso, criarPasso, guardarReuniao } from "../../acoes";
+import { alternarPasso, apagarPasso, criarPasso, editarPasso, guardarReuniao } from "../../acoes";
 import { Formulario } from "@/components/Formulario";
 import BotaoConfirmar from "@/components/BotaoConfirmar";
 import { Cartao, Etiqueta, Numero, Titulo, Vazio, campo, rotulo } from "@/components/ui";
 
 type Passo = { id: string; texto: string; feito: boolean; responsavel: string | null };
+
+function Responsavel({ id, valor }: { id: string; valor?: string | null }) {
+  return (
+    <div>
+      <label htmlFor={id} className={rotulo}>Responsável</label>
+      <select id={id} name="responsavel" defaultValue={valor ?? ""} className={campo}>
+        <option value="">Sem responsável</option>
+        <option value="Miguel">Miguel</option>
+        <option value="Pedro">Pedro</option>
+        <option value="Os dois">Os dois</option>
+      </select>
+    </div>
+  );
+}
 
 const dias = (de: string, ate: string) => Math.round((Date.parse(ate) - Date.parse(de)) / 86400000);
 
@@ -63,21 +77,13 @@ export default async function Reuniao() {
                   <label htmlFor="p-texto" className={rotulo}>Novo ponto</label>
                   <input id="p-texto" name="texto" required placeholder="O que há a tratar até à reunião" className={campo} />
                 </div>
-                <div>
-                  <label htmlFor="p-resp" className={rotulo}>Responsável</label>
-                  <select id="p-resp" name="responsavel" defaultValue="" className={campo}>
-                    <option value="">Sem responsável</option>
-                    <option value="Miguel">Miguel</option>
-                    <option value="Pedro">Pedro</option>
-                    <option value="Os dois">Os dois</option>
-                  </select>
-                </div>
+                <Responsavel id="p-resp" />
               </div>
             </Formulario>
             {passos.length ? (
               <ul className="mt-4 divide-y divide-linha">
                 {passos.map((p) => (
-                  <li key={p.id} className="flex items-center gap-2 py-2">
+                  <li key={p.id} className="flex flex-wrap items-center gap-x-1 gap-y-2 py-2">
                     <form action={alternarPasso} className="min-w-0 flex-1">
                       <input type="hidden" name="id" value={p.id} />
                       <input type="hidden" name="feito" value={String(p.feito)} />
@@ -91,7 +97,22 @@ export default async function Reuniao() {
                         {p.responsavel && <Etiqueta cor={p.feito ? "cinza" : "azul"}>{p.responsavel}</Etiqueta>}
                       </button>
                     </form>
-                    <form action={apagarPasso}>
+                    <details className="shrink-0 [&[open]]:order-last [&[open]]:basis-full">
+                      <summary className="inline-flex min-h-[44px] cursor-pointer list-none items-center rounded-full px-4 text-sm font-semibold text-azul hover:bg-azul-suave [&::-webkit-details-marker]:hidden">Editar</summary>
+                      <div className="mt-2 rounded-2xl border border-linha p-4">
+                        <Formulario acao={editarPasso} botao="Guardar" limpar={false}>
+                          <input type="hidden" name="id" value={p.id} />
+                          <div className="grid gap-4 sm:grid-cols-3 [&>*]:min-w-0">
+                            <div className="sm:col-span-2">
+                              <label htmlFor={`e-texto-${p.id}`} className={rotulo}>Ponto</label>
+                              <input id={`e-texto-${p.id}`} name="texto" required defaultValue={p.texto} className={campo} />
+                            </div>
+                            <Responsavel id={`e-resp-${p.id}`} valor={p.responsavel} />
+                          </div>
+                        </Formulario>
+                      </div>
+                    </details>
+                    <form action={apagarPasso} className="shrink-0">
                       <input type="hidden" name="id" value={p.id} />
                       <BotaoConfirmar texto="Apagar" pergunta="Apagar este ponto?" />
                     </form>

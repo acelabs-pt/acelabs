@@ -893,6 +893,19 @@ export async function criarPasso(_: Resposta, f: FormData): Promise<Resposta> {
   return { ok: true, aviso: "Ponto adicionado." };
 }
 
+export async function editarPasso(_: Resposta, f: FormData): Promise<Resposta> {
+  const { s } = await exigirSocio();
+  const id = txt(f, "id");
+  const texto = txt(f, "texto");
+  if (!texto) return { erro: "Escreve o ponto." };
+  const responsavel = opc(f, "responsavel");
+  if (responsavel && !["Miguel", "Pedro", "Os dois"].includes(responsavel)) return { erro: "Responsável inválido." };
+  const { error } = await s.from("proximos_passos").update({ texto, responsavel }).eq("id", id);
+  if (error) return erroDe(error)!;
+  atualizar();
+  return { ok: true, aviso: "Ponto guardado." };
+}
+
 export async function alternarPasso(f: FormData) {
   const { s } = await exigirSocio();
   await s.from("proximos_passos").update({ feito: txt(f, "feito") !== "true" }).eq("id", txt(f, "id"));
