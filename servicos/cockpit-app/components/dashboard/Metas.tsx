@@ -46,7 +46,7 @@ export default function Metas({ dados, onAlterado, plano = false }: { dados: Dad
       valor_anual: Math.round(novas.anual[x.id] ?? 0),
       taxa_conversao: x.id === "visitas" ? novas.visitasPorTransacao : x.id === "reunioes_angariacao" ? novas.reunioesPorAngariacao : null,
     }));
-    const r1 = await sb.from("metas").upsert(linhas, { onConflict: "ano,metrica" });
+    const r1 = await sb.from("metas").upsert(linhas, { onConflict: "empresa_id,ano,metrica" });
     const r2 = await sb.from("metas_config").upsert({ ano: novas.ano, semanas_uteis: novas.semanasUteis, faturacao_anual: novas.faturacaoAnual });
     if (r1.error || r2.error) return setErro(`Não foi possível guardar as metas. (${(r1.error ?? r2.error)?.message})`);
     setEditar(false);
