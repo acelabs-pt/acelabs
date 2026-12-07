@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { InputEuros } from "@/components/crm/Campos";
-import { calcular, fmtNum, type Metas } from "@/lib/metricas";
+import { calcular, fmtNum, metaDoPeriodo, type Metas } from "@/lib/metricas";
 
 type Txt = string;
 const num = (v: Txt): number | null => (v.trim() === "" || isNaN(Number(v)) || Number(v) < 0 ? null : Number(v));
@@ -58,7 +58,7 @@ export default function MetasForm({
 
   const porPeriodo = (anual: string) => {
     const n = num(anual);
-    return n == null ? null : `${fmtNum(n / 12)} por mês · ${fmtNum(n / sem)} por semana`;
+    return n == null ? null : `${fmtNum(metaDoPeriodo(n, "mes", sem))} por mês · ${fmtNum(n / sem)} por semana`;
   };
 
   return (

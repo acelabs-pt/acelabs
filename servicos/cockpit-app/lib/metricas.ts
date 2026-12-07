@@ -37,12 +37,17 @@ export function limites(p: Periodo, ref: Date = new Date()): { ini: Date; fim: D
 
 export const dentro = (d: Date, l: { ini: Date; fim: Date }) => d >= l.ini && d < l.fim;
 
-/** Meta de um período a partir da meta anual: semana = anual / semanas úteis, mês = anual / 12, trimestre = anual / 4. */
+/**
+ * Meta de um período a partir da meta anual, sempre pelas semanas de trabalho: semana = anual / semanas úteis,
+ * mês = 52/12 semanas, trimestre = 13 semanas, nunca acima da meta anual. Com 52 semanas dá anual / 12 e anual / 4;
+ * com um ano curto (ex. só as 4 semanas de dezembro) o mês e o trimestre ficam iguais à meta toda.
+ */
 export function metaDoPeriodo(anual: number, p: Periodo, semanasUteis: number): number {
   if (p === "ano") return anual;
-  if (p === "mes") return anual / 12;
-  if (p === "trimestre") return anual / 4;
-  return anual / Math.max(1, semanasUteis);
+  const porSemana = anual / Math.max(1, semanasUteis);
+  if (p === "mes") return Math.min(anual, porSemana * (52 / 12));
+  if (p === "trimestre") return Math.min(anual, porSemana * 13);
+  return porSemana;
 }
 
 /** Calculadora do desenho: metas anuais de visitas e reuniões a partir das taxas de conversão. */
