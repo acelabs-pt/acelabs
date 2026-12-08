@@ -273,7 +273,11 @@ tipo, tipologia, preço até 10% acima do orçamento); a IA só dá a nota e a e
 
 Variáveis na Vercel: `MERCADO_SEGREDO` (obrigatória) e `ANTHROPIC_API_KEY` (sem ela as sugestões aparecem sem nota). A chave da Anthropic é própria do Cockpit (nome `cockpit-imoveis`), separada da do CPCV; em local fica em `.env.mercado.local`. Para avaliar, vão as notas do consultor e os dados dos anúncios, não o nome do comprador.
 
-Zonas sem alertas: de hora a hora a rotina do Gmail chama `/api/mercado/zonas` (função `mercado_zonas_sem_alertas`, com o mesmo segredo) e manda um email a `AVISAR_PARA` (por omissão pedro@acelabs.pt) com as zonas onde há compradores a procurar e não chega nenhum alerta há 14 dias, e o link da pesquisa a guardar no idealista. Cada zona é lembrada no máximo uma vez por semana. Os alertas lidos vão para o lixo ao fim de 30 dias.
+Zonas sem alertas: de hora a hora a rotina do Gmail chama `/api/mercado/zonas` (função `mercado_zonas_sem_alertas`, com o mesmo segredo) e manda um email a `AVISAR_PARA` (por omissão pedro@acelabs.pt) com as zonas onde há compradores a procurar e não chega nenhum alerta há 14 dias, e o link da pesquisa a guardar no idealista. Cada zona é lembrada no máximo uma vez por semana. As mensagens de alerta já lidas vão para o lixo ao fim de 30 dias, uma a uma (nunca a conversa inteira).
+
+Falhas: se o Cockpit não responder ou recusar o segredo, a rotina pára sem avançar (nenhum alerta se perde) e à 3.ª volta seguida manda um email a `AVISAR_PARA` (depois um por dia, se continuar). Um email com um problema só dele (remetente desconhecido, vazio, grande demais) é posto de parte com a etiqueta "Cockpit/sem anúncios" e a fila segue. A lógica da rotina está testada em `testes/unidade-alertas-gmail.mjs` (Gmail e Cockpit simulados).
+
+Estado em produção (só lê): `node integracoes/estado-mercado.mjs` mostra os anúncios por portal, o que entrou hoje, as sugestões por empresa e as zonas sem alertas. Trocar o segredo: `node integracoes/mercado-segredo.mjs trocar` e seguir os passos que escreve (Supabase, Vercel, rotina do Gmail).
 
 Instalar, por esta ordem:
 

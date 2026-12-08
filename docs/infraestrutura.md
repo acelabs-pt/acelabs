@@ -69,8 +69,8 @@ Se parar de funcionar: ver "Incidentes".
 | `RESEND_API_KEY` | Vercel `acelabs-api` (Production). Opcional também em `ace-labs`. | Enviar o email do formulário |
 | `ANTHROPIC_API_KEY` | Vercel `cpcv-engine` e `servicos/cpcv-engine/.env.local` | Extração de dados do CPCV |
 | Supabase (URL e chaves) | Vercel `cpcv-engine` e `.env.local` | Base de dados do CPCV |
-| `ANTHROPIC_API_KEY` (chave `cockpit-imoveis`) | Vercel `cockpit` (Production) e `.env.mercado.local` da cópia `cockpit-imoveis` | Notas dos Imóveis do mercado (Claude Haiku). Separada da do CPCV (2026-12-08) |
-| `MERCADO_SEGREDO` | Vercel `cockpit` (Production), propriedades do Apps Script na conta prn266, `.env.mercado.local`; no Supabase só o sha256 (`mercado_config`) | Protege `/api/mercado/recolher` e `/api/mercado/zonas`. Trocar com `node integracoes/mercado-segredo.mjs` |
+| `ANTHROPIC_API_KEY` (chave `cockpit-imoveis`) | Vercel `cockpit` (Production) e `servicos/cockpit-app/.env.mercado.local` | Notas dos Imóveis do mercado (Claude Haiku). Separada da do CPCV (2026-12-08) |
+| `MERCADO_SEGREDO` | Vercel `cockpit` (Production), propriedades do Apps Script na conta prn266, `servicos/cockpit-app/.env.mercado.local`; no Supabase só o sha256 (`mercado_config`) | Protege `/api/mercado/recolher` e `/api/mercado/zonas`. Trocar com `node integracoes/mercado-segredo.mjs` |
 | `NEXT_PUBLIC_SUPABASE_URL` e `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Vercel `cockpit` (Production, tipo "config") e `servicos/cockpit-app/.env.local` | Ligação do Cockpit ao Supabase. A chave anon é pública por desenho. A `service_role` nunca vai para a Vercel |
 
 CPCV: um projeto Supabase por cliente. Cockpit: um projeto partilhado com várias empresas. Nunca reutilizar chaves entre projetos diferentes.
@@ -89,7 +89,7 @@ CPCV: um projeto Supabase por cliente. Cockpit: um projeto partilhado com vária
    (`vercel env rm` e `vercel env add RESEND_API_KEY production`, em `infra/acelabs-api`); redeploy;
    testar; revogar a antiga.
 2. Anthropic: criar nova, atualizar `cpcv-engine` e `.env.local`, redeploy, revogar a antiga.
-3. Segredo do mercado (`MERCADO_SEGREDO`): gerar novo, mudar na Vercel `cockpit`, no `mercado_config` do Supabase partilhado (`node integracoes/mercado-segredo.mjs sql`) e nas propriedades do Apps Script do prn266; redeploy.
+3. Segredo do mercado (`MERCADO_SEGREDO`), em `servicos/cockpit-app`: `node integracoes/mercado-segredo.mjs trocar` (gera o novo no `.env.mercado.local` e mantém as outras linhas), correr no Supabase partilhado o que sai de `... sql`, na Vercel `cockpit` `env rm` + `... segredo | vercel env add MERCADO_SEGREDO production` e deploy, e por fim a propriedade `MERCADO_SEGREDO` do Apps Script do prn266. Entre o primeiro e o último passo a rotina falha e não avança: nenhum alerta se perde.
 4. Rodar sempre que uma chave tenha passado por chat, ecrã partilhado ou ficheiro temporário.
 
 ## Incidentes
@@ -98,7 +98,7 @@ CPCV: um projeto Supabase por cliente. Cockpit: um projeto partilhado com vária
   (`curl`). `400` = validação OK. `500 server_misconfigured` = falta `RESEND_API_KEY`. `502` = Resend
   recusou (ver Resend → Logs e se o domínio continua verificado).
 - **Site em baixo ou página partida**: reverter o último commit em `main` (`git revert <sha>` e push).
-- **Imóveis do mercado sem anúncios novos**: no Apps Script do prn266 ver o Registo de execução e se o acionador de `recolher` existe; `POST https://cockpit.acelabs.pt/api/mercado/recolher` sem segredo deve dar `401`. Zonas sem alertas chegam por email a pedro@acelabs.pt.
+- **Imóveis do mercado sem anúncios novos**: no Apps Script do prn266 ver o Registo de execução e se o acionador de `recolher` existe; `POST https://cockpit.acelabs.pt/api/mercado/recolher` sem segredo deve dar `401`. Zonas sem alertas chegam por email a pedro@acelabs.pt; à 3.ª volta seguida a falhar, a rotina também avisa por email. Estado em produção: `node integracoes/estado-mercado.mjs` (em `servicos/cockpit-app`).
 - **Chave exposta**: revogar primeiro, depois criar nova, depois atualizar.
 - **Fonte ou serviço externo bloqueado**: a CSP está em `site/vercel.json`; ver consola do browser.
 

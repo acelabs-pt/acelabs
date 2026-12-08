@@ -18,7 +18,8 @@
 // por semana, enquanto continuar sem alertas.
 //
 // Se o Cockpit estiver em baixo ou o segredo estiver errado, não avança: os emails ficam para a volta seguinte,
-// nenhum se perde. Emails em que não se encontrou nenhum anúncio ficam com a etiqueta "Cockpit/sem anúncios",
+// nenhum se perde; à 3.ª volta seguida a falhar manda um email a AVISAR_PARA (e depois um por dia, se continuar).
+// Um email com um problema só dele (remetente desconhecido, vazio, grande demais) é posto de parte e a fila segue. Emails em que não se encontrou nenhum anúncio ficam com a etiqueta "Cockpit/sem anúncios",
 // para se ver o que mudou no formato; os que foram lidos ficam com "Cockpit/lido". Os lidos vão para o lixo ao fim
 // de DIAS_GUARDAR dias (o Gmail apaga o lixo 30 dias depois), para a caixa não encher.
 
@@ -28,6 +29,7 @@ var DIAS_GUARDAR = 30; // os alertas já lidos pelo Cockpit vão para o lixo dep
 var AVISAR_PARA = "pedro@acelabs.pt";
 var HORAS_ENTRE_VERIFICACOES = 1;
 var DIAS_ENTRE_LEMBRETES = 7;
+var FALHAS_PARA_AVISAR = 3; // voltas seguidas a falhar (Cockpit em baixo, segredo errado) até avisar AVISAR_PARA por email
 var ETIQUETA_LIDO = "Cockpit/lido";
 var ETIQUETA_SEM_ANUNCIOS = "Cockpit/sem anúncios";
 
@@ -51,37 +53,51 @@ function recolher() {
     });
     mensagens.sort(function (a, b) { return a.getDate().getTime() - b.getDate().getTime(); });
 
+    var falhou = false;
     for (var i = 0; i < mensagens.length; i++) {
       var m = mensagens[i];
-      var r = UrlFetchApp.fetch(url, {
-        method: "post",
-        contentType: "application/json",
-        headers: { Authorization: "Bearer " + segredo },
-        payload: JSON.stringify({ html: m.getBody(), de: m.getFrom(), assunto: m.getSubject() }),
-        muteHttpExceptions: true,
-        followRedirects: false,
-      });
+      var r;
+      try {
+        r = UrlFetchApp.fetch(url, {
+          method: "post",
+          contentType: "application/json",
+          headers: { Authorization: "Bearer " + segredo },
+          payload: JSON.stringify({ html: m.getBody(), de: m.getFrom(), assunto: m.getSubject() }),
+          muteHttpExceptions: true,
+          followRedirects: false,
+        });
+      } catch (e) {
+        falhou = registarFalha(props, "o Cockpit não respondeu (" + e + ")");
+        break;
+      }
       var codigo = r.getResponseCode();
-      if (codigo === 422) {
-        // remetente que o Cockpit ainda não conhece: marca e segue (não pára a fila)
-        m.getThread().addLabel(etiqueta(ETIQUETA_SEM_ANUNCIOS));
-      } else if (codigo !== 200) {
-        console.warn("Cockpit respondeu " + codigo + ": " + r.getContentText().slice(0, 200));
-        break; // tenta outra vez na próxima volta, a partir deste email
-      } else {
+      if (codigo === 200) {
         var resposta = JSON.parse(r.getContentText());
         console.log(m.getSubject() + " -> " + JSON.stringify(resposta));
         m.getThread().addLabel(etiqueta(resposta.lidos ? ETIQUETA_LIDO : ETIQUETA_SEM_ANUNCIOS));
+      } else if (codigo >= 400 && codigo < 500 && codigo !== 401 && codigo !== 408 && codigo !== 429) {
+        // problema deste email (remetente desconhecido, vazio, grande demais): marca e segue, não pára a fila
+        console.warn("Email posto de parte (" + codigo + "): " + m.getSubject());
+        m.getThread().addLabel(etiqueta(ETIQUETA_SEM_ANUNCIOS));
+      } else {
+        // Cockpit em baixo ou segredo errado: tenta outra vez na próxima volta, a partir deste email (nenhum se perde)
+        falhou = registarFalha(props, "o Cockpit respondeu " + codigo + ": " + r.getContentText().slice(0, 200));
+        break;
       }
       props.setProperty("ULTIMO", String(m.getDate().getTime()));
+      props.deleteProperty("FALHAS");
     }
 
-    // Limpeza: os alertas já lidos e antigos vão para o lixo ("Cockpit/lido" pesquisa-se como cockpit-lido)
+    // Limpeza: as mensagens já lidas e antigas vão para o lixo, uma a uma ("Cockpit/lido" pesquisa-se como cockpit-lido).
+    // Uma a uma, e não a conversa inteira: um alerta novo que caia na mesma conversa fica onde está.
+    var limite = Date.now() - DIAS_GUARDAR * 864e5;
     GmailApp.search("label:cockpit-lido older_than:" + DIAS_GUARDAR + "d", 0, 100).forEach(function (conversa) {
-      conversa.moveToTrash();
+      conversa.getMessages().forEach(function (msg) {
+        if (msg.getDate().getTime() < limite && !msg.isInTrash()) msg.moveToTrash();
+      });
     });
 
-    verificarZonas(props, url, segredo);
+    if (!falhou) verificarZonas(props, url, segredo);
   } finally {
     lock.releaseLock();
   }
@@ -91,16 +107,23 @@ function recolher() {
 function verificarZonas(props, url, segredo) {
   var agora = Date.now();
   if (agora - Number(props.getProperty("ZONAS_VERIFICADAS") || 0) < HORAS_ENTRE_VERIFICACOES * 36e5) return;
-  var r = UrlFetchApp.fetch(url.replace(/\/recolher$/, "/zonas"), {
-    method: "post",
-    headers: { Authorization: "Bearer " + segredo },
-    muteHttpExceptions: true,
-    followRedirects: false,
-  });
-  if (r.getResponseCode() !== 200) {
-    console.warn("Zonas: o Cockpit respondeu " + r.getResponseCode());
+  var r;
+  try {
+    r = UrlFetchApp.fetch(url.replace(/\/recolher$/, "/zonas"), {
+      method: "post",
+      headers: { Authorization: "Bearer " + segredo },
+      muteHttpExceptions: true,
+      followRedirects: false,
+    });
+  } catch (e) {
+    registarFalha(props, "zonas: o Cockpit não respondeu (" + e + ")");
     return;
   }
+  if (r.getResponseCode() !== 200) {
+    registarFalha(props, "zonas: o Cockpit respondeu " + r.getResponseCode() + ": " + r.getContentText().slice(0, 200));
+    return;
+  }
+  props.deleteProperty("FALHAS");
   props.setProperty("ZONAS_VERIFICADAS", String(agora));
   var avisadas = JSON.parse(props.getProperty("ZONAS_AVISADAS") || "{}");
   var porAvisar = JSON.parse(r.getContentText()).zonas.filter(function (z) {
@@ -134,6 +157,27 @@ function chaveZona(z) {
 
 function paraLink(nome) {
   return nome.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+}
+
+/**
+ * Conta as voltas seguidas a falhar; à 3.ª (e depois uma vez por dia, se continuar) manda um email a AVISAR_PARA.
+ * Um sucesso põe a conta a zero. Devolve true, para quem chama saber que esta volta falhou.
+ */
+function registarFalha(props, motivo) {
+  console.warn(motivo);
+  var falhas = Number(props.getProperty("FALHAS") || 0) + 1;
+  props.setProperty("FALHAS", String(falhas));
+  if (falhas === FALHAS_PARA_AVISAR || (falhas > FALHAS_PARA_AVISAR && falhas % 96 === 0)) {
+    MailApp.sendEmail(
+      props.getProperty("AVISAR_PARA") || AVISAR_PARA,
+      "Cockpit: a rotina dos alertas está a falhar",
+      "A rotina do Gmail (" + Session.getEffectiveUser().getEmail() + ") falhou " + falhas + " vezes seguidas a falar com o Cockpit.\n\n" +
+        "Último erro: " + motivo + "\n\n" +
+        "Os alertas não se perdem: ficam no Gmail e seguem quando o Cockpit voltar a responder. Se o erro for 401, o segredo " +
+        "da rotina não é o da Vercel (docs/infraestrutura.md, \"Rotação de chaves\")."
+    );
+  }
+  return true;
 }
 
 /** Corre uma vez: põe recolher() a correr de 15 em 15 minutos e faz já a primeira volta. */

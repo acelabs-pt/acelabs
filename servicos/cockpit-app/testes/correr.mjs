@@ -34,7 +34,7 @@ const falha = (msg) => {
   process.exit(1);
 };
 const TODOS = [
-  "unidade-importacao.ts", "unidade-correspondencias.ts", "unidade-mercado.ts", "unidade-mercado-sql.mjs", "unidade-ics.ts", "unidade-visitas.ts", "conta.js", "dashboard.js", "gestos.js", "gestos-crm.js",
+  "unidade-importacao.ts", "unidade-correspondencias.ts", "unidade-mercado.ts", "unidade-mercado-sql.mjs", "unidade-alertas-gmail.mjs", "unidade-ics.ts", "unidade-visitas.ts", "conta.js", "dashboard.js", "gestos.js", "gestos-crm.js",
   "pesquisa.js", "chamadas.js", "proximos-comprador.js", "funis.js", "calendario.js", "calendario-telemovel.js", "exportar.js", "exportar-tudo.js", "whatsapp.js", "importar.js",
   "documentos.js", "semrede.js", "nativo.js", "erro-nativo.js", "clientes.js", "gerar-clientes.js", "unidade-multiempresa.mjs", "isolamento-empresas.js", "acessibilidade.js",
 ];
