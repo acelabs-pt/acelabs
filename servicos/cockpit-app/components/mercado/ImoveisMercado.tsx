@@ -81,7 +81,15 @@ export default function ImoveisMercado({ compradorId, nome, telemovel, versao = 
     <section className="space-y-3 rounded-3xl border border-linha bg-white py-5">
       <div className="flex items-start justify-between gap-3 px-5">
         <div className="min-w-0">
-          <h3 className="text-sm font-semibold text-tinta">Imóveis do mercado</h3>
+          <h3 className="flex items-center gap-2 text-sm font-semibold text-tinta">
+            Imóveis do mercado
+            <span
+              title="Funcionalidade nova, em testes: confirma sempre no anúncio antes de enviar ao comprador."
+              className="rounded-full bg-ambar-fundo px-2 py-0.5 text-[11px] font-semibold text-ambar-texto"
+            >
+              Em testes
+            </span>
+          </h3>
           <p className="text-xs text-secundario">
             {aProcurar ? `A procurar para ${primeiro}…` : cartoes.length ? `${cartoes.length} que podem servir${novas ? ` · ${novas} por ver` : ""}` : "Do idealista e outros portais"}
           </p>
