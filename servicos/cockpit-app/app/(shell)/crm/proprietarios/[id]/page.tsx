@@ -142,6 +142,8 @@ export default function FichaProprietario() {
     if (!p || !reuniao) return;
     const quando = new Date(localParaISO(reuniao));
     const campos: Record<string, unknown> = { reuniao_em: quando.toISOString() };
+    // marcar a reunião tira o proprietário de "Lead" e passa-o para "Reunião agendada"
+    if (p.estado === "lead") Object.assign(campos, { estado: "reuniao_marcada", estado_desde: new Date().toISOString() });
     await atualizar(campos);
     await agendarFollowUps({ id: p.id, contacto_id: p.contacto_id, nome: p.contactos.nome }, quando);
     await carregar();
@@ -436,7 +438,7 @@ export default function FichaProprietario() {
           {p.estado !== "perdido" ? (
             <button onClick={() => mudarEstado("perdido")} className="underline">Marcar como perdido</button>
           ) : (
-            <button onClick={() => mudarEstado("reuniao_marcada")} className="underline">Reativar</button>
+            <button onClick={() => mudarEstado(p.reuniao_em ? "reuniao_marcada" : "lead")} className="underline">Reativar</button>
           )}
         </p>
       </section>

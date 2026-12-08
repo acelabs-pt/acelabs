@@ -1,6 +1,7 @@
 import { sbBrowser } from "@/lib/supabase-browser";
 
 export type EstadoProprietario =
+  | "lead"
   | "reuniao_marcada"
   | "reuniao_angariacao"
   | "dossier_enviado"
@@ -8,10 +9,12 @@ export type EstadoProprietario =
   | "angariado"
   | "perdido";
 
-// Funil do desenho. "perdido" fica fora do funil.
+// Funil do desenho. "perdido" fica fora do funil. Todo o proprietário novo entra como "lead" e só passa a "reunião agendada"
+// quando o consultor marca a reunião de angariação (ver marcarReuniao na ficha). Os ids antigos mantêm-se, só os nomes mudaram.
 export const FUNIL_PROP: { id: EstadoProprietario; label: string }[] = [
-  { id: "reuniao_marcada", label: "Marcação de reunião" },
-  { id: "reuniao_angariacao", label: "Reunião de angariação" },
+  { id: "lead", label: "Lead" },
+  { id: "reuniao_marcada", label: "Reunião agendada" },
+  { id: "reuniao_angariacao", label: "Reunião realizada" },
   { id: "dossier_enviado", label: "Envio de dossiê digital" },
   { id: "follow_up", label: "Em processo de follow-up" },
   { id: "angariado", label: "Angariado" },
