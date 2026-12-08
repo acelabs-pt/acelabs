@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { sbBrowser } from "@/lib/supabase-browser";
 import AgendarTarefa from "@/components/crm/AgendarTarefa";
+import { BotoesPasso, EditarPasso, eliminarPasso } from "@/components/crm/AcoesPasso";
 import { moverTarefaPara, reporTarefa } from "@/lib/tarefas";
 import DetalheItem from "@/components/calendario/DetalheItem";
 import type { Tarefa } from "@/lib/types";
@@ -40,6 +41,8 @@ export default function AgendaDoComprador({
   const [recarregar, setRecarregar] = useState(0);
   const [naoFeitas, setNaoFeitas] = useState<{ id: string; titulo: string; inicio: string | null; nao_feita_em: string }[]>([]);
   const [verNaoFeitas, setVerNaoFeitas] = useState(false);
+  const [verTodosPassos, setVerTodosPassos] = useState(false);
+  const [editarPasso, setEditarPasso] = useState<string | null>(null);
   // Tarefa agendada aberta na janela (mudar dia e hora, apagar).
   const [aberta, setAberta] = useState<Tarefa | null>(null);
   const primeiro = nome.split(" ")[0];
@@ -108,11 +111,14 @@ export default function AgendaDoComprador({
       ) : !enviar && !escritura && agendadas.length === 0 ? (
         <p className="text-sm text-secundario">Nada por fazer com {primeiro}.</p>
       ) : (
-        <div className="space-y-3">
-          {escritura && <Passo titulo={`Agendar escritura com ${primeiro}`} nota="Fecha sozinho quando marcas a escritura como agendada." />}
-          {enviar && <Passo titulo={`Enviar novas opções de imóveis a ${primeiro}`} nota="Fecha sozinho quando registas um imóvel como enviado." />}
-          {agendadas.map((t) => (
-            <div key={t.id} className="flex items-start gap-2.5 text-sm">
+        (() => {
+          // só os 3 primeiros passos; o resto fica atrás de "Ver mais"
+          const passos = [
+            ...(escritura ? [<Passo key="escritura" titulo={`Agendar escritura com ${primeiro}`} nota="Fecha sozinho quando marcas a escritura como agendada." />] : []),
+            ...(enviar ? [<Passo key="enviar" titulo={`Enviar novas opções de imóveis a ${primeiro}`} nota="Fecha sozinho quando registas um imóvel como enviado." />] : []),
+            ...agendadas.map((t) => (
+            <div key={t.id}>
+            <div className="flex items-start gap-2.5 text-sm">
               <input type="checkbox" onChange={() => feita(t)} aria-label="Marcar como feita" className="mt-1" />
               <button type="button" onClick={() => setAberta(t)} className="min-w-0 text-left text-tinta">
                 {t.titulo}
@@ -122,9 +128,25 @@ export default function AgendaDoComprador({
                   </span>
                 )}
               </button>
+              <BotoesPasso titulo={t.titulo} onEditar={() => setEditarPasso(t.id)} onEliminar={async () => { if (await eliminarPasso(t)) setRecarregar((v) => v + 1); }} />
             </div>
-          ))}
-        </div>
+            {editarPasso === t.id && (
+              <EditarPasso t={t} onFechar={() => setEditarPasso(null)} aoMudar={() => setRecarregar((v) => v + 1)} />
+            )}
+            </div>
+            )),
+          ];
+          return (
+            <div className="space-y-3">
+              {verTodosPassos ? passos : passos.slice(0, 3)}
+              {passos.length > 3 && (
+                <button type="button" onClick={() => setVerTodosPassos((v) => !v)} aria-expanded={verTodosPassos} className="text-sm font-medium text-azul-escuro">
+                  {verTodosPassos ? "Ver menos" : `Ver mais (${passos.length - 3})`}
+                </button>
+              )}
+            </div>
+          );
+        })()
       )}
 
       {aberta && (

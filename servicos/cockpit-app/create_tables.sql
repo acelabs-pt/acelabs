@@ -116,7 +116,7 @@ create table proprietarios (
   valor numeric(12,2),
 
   estado text not null default 'lead' check (estado in (
-    'lead', 'reuniao_marcada', 'reuniao_angariacao', 'dossier_enviado', 'follow_up', 'angariado', 'perdido'
+    'lead', 'reuniao_marcada', 'reuniao_angariacao', 'follow_up', 'angariado', 'perdido'
   )),
   estado_desde timestamptz not null default now(),
   reuniao_em timestamptz,    -- base de todos os follow-ups automáticos (2h, 2d, 7d, 14d, 22d, 30d)

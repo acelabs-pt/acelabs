@@ -22,7 +22,7 @@ async function inserir(tabela, linhas, lote = 1000) {
 
 const concelhos = [['Braga', 'Braga'], ['Braga', 'Guimarães'], ['Braga', 'Barcelos'], ['Porto', 'Porto'], ['Porto', 'Maia'], ['Viana do Castelo', 'Viana do Castelo']];
 const estadosC = ['lead_qualificada', 'imoveis_enviados', 'visitas_realizadas', 'propostas_efetuadas', 'cpcv', 'escritura', 'negocio_concluido', 'perdido'];
-const estadosP = ['lead', 'reuniao_marcada', 'reuniao_angariacao', 'dossier_enviado', 'follow_up', 'angariado', 'perdido'];
+const estadosP = ['lead', 'reuniao_marcada', 'reuniao_angariacao', 'follow_up', 'angariado', 'perdido'];
 const canais = ['Idealista', 'Imovirtual', 'Meta', 'Placa', 'Referência', 'Site da imobiliária'];
 const tipos = ['Apartamento', 'Moradia', 'Terreno'];
 const tipologias = ['T0', 'T1', 'T2', 'T3', 'T4'];

@@ -4,24 +4,22 @@ export type EstadoProprietario =
   | "lead"
   | "reuniao_marcada"
   | "reuniao_angariacao"
-  | "dossier_enviado"
   | "follow_up"
   | "angariado"
   | "perdido";
 
-// Funil do desenho. "perdido" fica fora do funil. Todo o proprietário novo entra como "lead" e só passa a "reunião agendada"
+// Funil do desenho. "perdido" fica fora do funil. O envio do dossiê digital é só uma tarefa (não é etapa, decisão do Miguel 2026-12-08). Todo o proprietário novo entra como "lead" e só passa a "reunião agendada"
 // quando o consultor marca a reunião de angariação (ver marcarReuniao na ficha). Os ids antigos mantêm-se, só os nomes mudaram.
 export const FUNIL_PROP: { id: EstadoProprietario; label: string }[] = [
   { id: "lead", label: "Lead" },
   { id: "reuniao_marcada", label: "Reunião agendada" },
   { id: "reuniao_angariacao", label: "Reunião realizada" },
-  { id: "dossier_enviado", label: "Envio de dossiê digital" },
   { id: "follow_up", label: "Em processo de follow-up" },
   { id: "angariado", label: "Angariado" },
 ];
 
 export function labelEstadoProp(e: EstadoProprietario): string {
-  return e === "perdido" ? "Perdido" : FUNIL_PROP.find((f) => f.id === e)!.label;
+  return e === "perdido" ? "Perdido" : FUNIL_PROP.find((f) => f.id === e)?.label ?? e;
 }
 
 export function indiceFunilProp(e: EstadoProprietario): number {
@@ -139,7 +137,6 @@ export async function agendarFollowUps(
 // Ao avançar no funil, as tarefas dessa fase ficam como feitas (em "angariado" apagam-se as que faltam, ver abaixo).
 const TAREFAS_POR_ESTADO: Partial<Record<EstadoProprietario, string[]>> = {
   reuniao_angariacao: ["reuniao"],
-  dossier_enviado: ["dossier"],
   follow_up: ["vendido"],
 };
 
@@ -174,10 +171,9 @@ export async function concluirTarefasDaFase(propId: string, estado: EstadoPropri
 }
 
 // Ao marcar uma tarefa como feita, o proprietário avança para esta fase do funil.
-// "agradecimento" não tem fase própria (acontece depois da reunião).
+// "agradecimento" e "dossier" não têm fase própria (acontecem depois da reunião).
 export const ESTADO_POR_TAREFA: Record<string, EstadoProprietario> = {
   reuniao: "reuniao_angariacao",
-  dossier: "dossier_enviado",
   vendido: "follow_up",
   fu1: "follow_up",
   fu2: "follow_up",

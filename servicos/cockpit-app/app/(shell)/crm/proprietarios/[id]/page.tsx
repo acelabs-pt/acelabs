@@ -14,6 +14,7 @@ import BotaoExportar from "@/components/crm/BotaoExportar";
 import ContactosRegistados from "@/components/crm/ContactosRegistados";
 import DocumentosProprietario from "@/components/crm/DocumentosProprietario";
 import AgendarTarefa from "@/components/crm/AgendarTarefa";
+import { BotoesPasso, EditarPasso, eliminarPasso } from "@/components/crm/AcoesPasso";
 import MensagemAgradecimento from "@/components/crm/MensagemAgradecimento";
 import FormProprietario, { paraContactoProp, paraProprietario, valoresIniciaisProp } from "@/components/crm/FormProprietario";
 import {
@@ -41,6 +42,9 @@ export default function FichaProprietario() {
   const router = useRouter();
   const [p, setP] = useState<Proprietario | null>(null);
   const [tarefas, setTarefas] = useState<Tarefa[]>([]);
+  // Próximos passos: só os 3 próximos por fazer; o resto (incluindo feitas e não feitas) fica atrás de "Ver mais".
+  const [verTodosPassos, setVerTodosPassos] = useState(false);
+  const [editarPasso, setEditarPasso] = useState<string | null>(null);
   // Tarefa aberta na janela (mudar dia e hora, apagar), a partir de "Próximos passos".
   const [aberta, setAberta] = useState<string | null>(null);
   const [corresp, setCorresp] = useState<Correspondencia[]>([]);
@@ -336,9 +340,15 @@ export default function FichaProprietario() {
         <h3 className="text-sm font-semibold text-tinta">Próximos passos</h3>
         {tarefas.length === 0 ? (
           <p className="text-sm text-secundario">Sem tarefas. Marca a reunião para gerar o plano de follow up.</p>
-        ) : (
+        ) : (() => {
+          const porFazer = tarefas.filter((t) => !t.feita && !t.nao_feita_em);
+          const visiveis = verTodosPassos ? tarefas : porFazer.slice(0, 3);
+          const escondidas = tarefas.length - porFazer.slice(0, 3).length;
+          return (
+          <>
+          {visiveis.length === 0 && <p className="text-sm text-secundario">Nada por fazer.</p>}
           <ul className="space-y-1.5">
-            {tarefas.map((t) => (
+            {visiveis.map((t) => (
               <li key={t.id}>
                 {t.nao_feita_em ? (
                   <div className="flex items-start justify-between gap-2 text-sm">
@@ -349,9 +359,12 @@ export default function FichaProprietario() {
                         {t.inicio ? `${formatarDia(new Date(t.inicio))} ${formatarHora(t.inicio)}` : ""}
                       </span>
                     </span>
-                    <button type="button" onClick={() => reporNaoFeita(t)} className="shrink-0 text-xs font-medium text-azul underline">
-                      Repor
-                    </button>
+                    <span className="ml-auto flex shrink-0 items-center gap-1">
+                      <button type="button" onClick={() => reporNaoFeita(t)} className="shrink-0 text-xs font-medium text-azul underline">
+                        Repor
+                      </button>
+                      <BotoesPasso titulo={t.titulo} onEditar={() => setEditarPasso(t.id)} onEliminar={async () => { if (await eliminarPasso(t)) await carregar(); }} />
+                    </span>
                   </div>
                 ) : (
                   <>
@@ -370,8 +383,9 @@ export default function FichaProprietario() {
                       </span>
                     )}
                   </button>
+                  <BotoesPasso titulo={t.titulo} onEditar={() => setEditarPasso(t.id)} onEliminar={async () => { if (await eliminarPasso(t)) await carregar(); }} />
                 </div>
-                {!t.feita && t.inicio && (
+                {!t.feita && t.inicio && editarPasso !== t.id && (
                   <label className="ml-6 mt-1 flex w-fit items-center gap-1.5 text-xs text-secundario">
                     <input type="checkbox" checked={!!t.google_calendar_em} onChange={() => alternarGoogle(t)} />
                     Google Calendar
@@ -379,10 +393,20 @@ export default function FichaProprietario() {
                 )}
                   </>
                 )}
+                {editarPasso === t.id && (
+                  <EditarPasso t={t} onFechar={() => setEditarPasso(null)} aoMudar={async (e) => { if (e) setErro(e); await carregar(); }} />
+                )}
               </li>
             ))}
           </ul>
-        )}
+          {escondidas > 0 && (
+            <button type="button" onClick={() => setVerTodosPassos((v) => !v)} aria-expanded={verTodosPassos} className="text-sm font-medium text-azul-escuro">
+              {verTodosPassos ? "Ver menos" : `Ver mais (${escondidas})`}
+            </button>
+          )}
+          </>
+          );
+        })()}
         <AgendarTarefa origem="proprietario" clienteId={p.id} contactoId={p.contacto_id} aoCriar={carregar} />
       </section>
 

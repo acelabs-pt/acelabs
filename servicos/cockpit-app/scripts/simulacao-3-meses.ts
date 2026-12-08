@@ -149,7 +149,7 @@ const PROPRIETARIOS: ProprietarioDemo[] = [
   { nome: "Cláudia Mota", canal: "Meta", estado: "reuniao_marcada", desde: -14, tipo: null, tipologia: null, valor: null, zona: ["Braga", "Barcelos", null], notas: "Sem tipologia nem valor de propósito, para testar os vazios." },
   { nome: "Alberto Ramos", canal: "Referência", estado: "reuniao_marcada", desde: -2, tipo: "Apartamento", tipologia: "T3", valor: 275000, zona: ["Braga", "Guimarães", "Azurém"], reuniao: 1 },
   { nome: "Joaquim Pereira", canal: "Placa", estado: "reuniao_angariacao", desde: -1, tipo: "Moradia", tipologia: "T3", valor: 340000, zona: ["Braga", "Braga", "Adaúfe"], reuniao: -1 },
-  { nome: "Lurdes Martins", canal: "Idealista", estado: "dossier_enviado", desde: -4, tipo: "Apartamento", tipologia: "T3", valor: 305000, zona: ["Porto", "Matosinhos", "Leça da Palmeira"], reuniao: -6 },
+  { nome: "Lurdes Martins", canal: "Idealista", estado: "reuniao_angariacao", desde: -4, tipo: "Apartamento", tipologia: "T3", valor: 305000, zona: ["Porto", "Matosinhos", "Leça da Palmeira"], reuniao: -6 },
   { nome: "Isabel Meireles", canal: "Site da imobiliária", estado: "follow_up", desde: -17, criado: -30, tipo: "Apartamento", tipologia: "T2", valor: 225000, zona: ["Braga", "Braga", "Gualtar"], reuniao: -17 },
   { nome: "Armindo Costa", canal: "Meta", estado: "perdido", desde: -60, criado: -85, tipo: "Moradia", tipologia: "T4", valor: 480000, zona: ["Braga", "Guimarães", "Caldelas"], notas: "Preferiu outra agência (comissão mais baixa)." },
   { nome: "Carlos Vieira", canal: "Placa", estado: "angariado", desde: -12, tipo: "Apartamento", tipologia: "T3", valor: 285000, zona: ["Braga", "Guimarães", "Azurém"], ang: "a1" },
@@ -411,7 +411,7 @@ PROPRIETARIOS.forEach((p, i) => {
     const passada = p.reuniao < 0;
     tarefas.push(doProp(i, `Reunião de angariação: ${p.nome}`, dias(p.reuniao, 18, 30), "evento", passada, `proprietario:${props[i].id}:reuniao`));
   }
-  if (p.estado === "dossier_enviado") {
+  if (p.nome === "Lurdes Martins") { // dossiê já enviado (é tarefa, não etapa do funil)
     tarefas.push(doProp(i, `Enviar Dossier Digital + página de Instagram a ${p.nome}`, dias(-4, 10), "tarefa", true, `proprietario:${props[i].id}:dossier`));
     tarefas.push(doProp(i, `Partilhar um imóvel vendido com ${p.nome} (exemplo, de forma natural)`, dias(1, 10), "tarefa", false, `proprietario:${props[i].id}:vendido`));
   }
