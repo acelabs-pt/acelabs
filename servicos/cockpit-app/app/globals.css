@@ -3,21 +3,22 @@
 @tailwind utilities;
 
 :root {
-  --background: #f5f5f7;
-  --foreground: #1d1d1f;
-  --linha: rgba(0, 0, 0, 0.08);
+  /* Tema claro (por omissão). Cada valor é redefinido no bloco do modo escuro, por isso mudar estes não mexe no escuro. */
+  --background: #f6f7fa;
+  --foreground: #152033;
+  --linha: rgba(100, 116, 139, 0.12);
   --cartao: #ffffff;
-  --c-tinta: 29 29 31;
-  --c-secundario: 110 110 115;
-  --c-bege: 237 235 229;
-  --c-azul: 0 113 227;
-  --c-azul-escuro: 0 89 179;
-  --c-verde: 31 174 90;
-  --c-ambar: 255 159 10;
-  --c-ambar-fundo: 255 244 229;
-  --c-ambar-texto: 154 91 0;
-  --c-azul-suave: 234 242 253;
-  --c-verde-suave: 230 246 236;
+  --c-tinta: 21 32 51;          /* #152033 */
+  --c-secundario: 100 116 139;  /* #64748B */
+  --c-bege: 237 241 248;        /* #EDF1F8 */
+  --c-azul: 35 71 120;          /* #234778: azul-marinho dos botões e estados ativos */
+  --c-azul-escuro: 28 59 101;   /* #1C3B65: hover */
+  --c-verde: 31 160 86;
+  --c-ambar: 230 140 20;
+  --c-ambar-fundo: 253 243 228;
+  --c-ambar-texto: 150 88 0;
+  --c-azul-suave: 220 229 242;  /* #DCE5F2: fundo dos ícones e realces suaves */
+  --c-verde-suave: 228 244 234;
 }
 
 /* Modo escuro (Conta > Aspeto). O html leva data-tema="escuro" (ver lib/tema.ts); as cores da marca mudam pelas variáveis acima e as
@@ -390,18 +391,18 @@ html[data-tema="escuro"] .sub-vidro::before {
 /* ---------- Metas do Dashboard (arco, faturação e conquistas) ----------
    Paleta própria do cartão, em variáveis: claro por omissão, escuro com a paleta pedida (verde só para conquistas). */
 .metas-painel {
-  --m-int: #f5f8fc;
-  --m-borda: rgba(0, 113, 227, 0.08);
-  --m-trilho: #e3e8ef;
-  --m-azul: #0071e3;
-  --m-azul-icone: #0071e3;
-  --m-verde: #1fae5a;
-  --m-verde-q: #1fae5a;
-  --m-feito-bg: #e3f5ea;
-  --m-feito-borda: rgba(31, 174, 90, 0.35);
-  --m-falta-bg: #edf1f6;
-  --m-q-falta: #dde3eb;
-  --m-icone-falta: #9aa6b6;
+  --m-int: #f2f5fa;
+  --m-borda: rgba(30, 55, 90, 0.08);
+  --m-trilho: #d6dde8;
+  --m-azul: #234778;
+  --m-azul-icone: #315d91;
+  --m-verde: #1f9f56;
+  --m-verde-q: #2fb36a;
+  --m-feito-bg: #e2f3e9;
+  --m-feito-borda: rgba(31, 159, 86, 0.3);
+  --m-falta-bg: #fbfcfe;
+  --m-q-falta: #d6dde8;
+  --m-icone-falta: #8a98ae;
   --m-texto: rgb(var(--c-tinta));
   --m-texto2: rgb(var(--c-secundario));
   --m-brilho: rgba(31, 174, 90, 0.25);
@@ -425,7 +426,7 @@ html[data-tema="escuro"] .metas-painel {
 }
 /* Uma só superfície: os blocos interiores não têm fundo, contorno nem sombra (o contorno fica transparente para não mudar medidas);
    separam-se só por linhas muito ténues. */
-.metas-painel { --m-linha: rgba(0, 0, 0, 0.07); }
+.metas-painel { --m-linha: rgba(30, 55, 90, 0.08); }
 html[data-tema="escuro"] .metas-painel { --m-linha: rgba(255, 255, 255, 0.06); }
 .metas-interior { background: transparent; border: 1px solid transparent; box-shadow: none; }
 .metas-divisorias > * + * { border-top: 1px solid var(--m-linha); }
@@ -485,22 +486,22 @@ html[data-tema="escuro"] .metas-painel { --m-linha: rgba(255, 255, 255, 0.06); }
 .plano-painel {
   --p-texto: rgb(var(--c-tinta));
   --p-texto2: rgb(var(--c-secundario));
-  --p-azul: #0071e3;
-  --p-azul-claro: #0071e3;
-  --p-verde: #1fae5a;
-  --p-laranja: #c27a12;
-  --p-trilho: #e3e8ef;
-  --p-linha: rgba(0, 0, 0, 0.07);
-  --p-linha-v: rgba(0, 0, 0, 0.03);
-  --p-linha-v-forte: rgba(0, 0, 0, 0.06);
-  --p-pilula: rgba(0, 0, 0, 0.04);
-  --p-coluna-hoje: rgba(0, 113, 227, 0.05);
-  --p-linha-hoje: rgba(0, 113, 227, 0.6);
-  --p-plan-bg: #eef2f7; --p-plan-ic: #8394aa; --p-plan-bd: #d8e0ea;
-  --p-feita-bg: #e3f5ea; --p-feita-ic: #1a9a50; --p-feita-bd: rgba(31, 174, 90, 0.45); --p-feita-brilho: rgba(31, 174, 90, 0.2);
-  --p-atraso-bg: #fff2df; --p-atraso-ic: #b8730f; --p-atraso-bd: rgba(198, 140, 57, 0.55);
-  --p-fu-bg: #e7f0fc; --p-fu-ic: #0071e3;
-  --p-rotulo-fundo: #ffffff;
+  --p-azul: #315d91;
+  --p-azul-claro: #234778;
+  --p-verde: #1f9f56;
+  --p-laranja: #b8730f;
+  --p-trilho: #d6dde8;
+  --p-linha: rgba(30, 55, 90, 0.08);
+  --p-linha-v: rgba(100, 116, 139, 0.05);
+  --p-linha-v-forte: rgba(100, 116, 139, 0.1);
+  --p-pilula: rgba(100, 116, 139, 0.08);
+  --p-coluna-hoje: rgba(35, 71, 120, 0.05);
+  --p-linha-hoje: rgba(35, 71, 120, 0.55);
+  --p-plan-bg: #fbfcfe; --p-plan-ic: #8a98ae; --p-plan-bd: #d6dde8;
+  --p-feita-bg: #e2f3e9; --p-feita-ic: #1a8f4c; --p-feita-bd: rgba(31, 159, 86, 0.4); --p-feita-brilho: rgba(31, 159, 86, 0.16);
+  --p-atraso-bg: #fdf1df; --p-atraso-ic: #a8650a; --p-atraso-bd: rgba(198, 140, 57, 0.5);
+  --p-fu-bg: #dce5f2; --p-fu-ic: #315d91;
+  --p-rotulo-fundo: #e6ebf3;
 }
 html[data-tema="escuro"] .plano-painel {
   --p-texto: #e3eaf5;
@@ -555,7 +556,7 @@ html[data-tema="escuro"] .plano-painel {
 .plano-estado[data-tom="verde"] { background: color-mix(in srgb, var(--p-feita-bg) 80%, transparent); color: var(--p-feita-ic); }
 .plano-estado[data-tom="laranja"] { background: color-mix(in srgb, var(--p-atraso-bg) 80%, transparent); color: var(--p-atraso-ic); }
 .plano-estado[data-tom="neutro"] { background: var(--p-pilula); color: var(--p-texto2); }
-.plano-icone-azul { color: #0071e3; }
+.plano-icone-azul { color: #315d91; }
 html[data-tema="escuro"] .plano-icone-azul { color: #75b6ff; }
 
 @media (prefers-reduced-motion: reduce) {
@@ -591,7 +592,7 @@ h2 {
 
 /* Foco visível para teclado */
 :focus-visible {
-  outline: 2px solid #0071e3;
+  outline: 2px solid rgb(var(--c-azul));
   outline-offset: 2px;
 }
 
@@ -794,12 +795,12 @@ html[data-app="nativa"] [data-so-web] {
 }
 
 /* Face ID: enquanto a app nativa está bloqueada, só o ecrã de bloqueio se vê (marcado em app/layout.tsx e BloqueioFaceId). */
-html[data-bloqueado="1"] body { background: #f5f5f7; }
+html[data-bloqueado="1"] body { background: var(--background); }
 html[data-bloqueado="1"] body > *:not([data-bloqueio]) { visibility: hidden; }
 
-/* Dashboard: fundo branco ligeiramente azulado (a página põe data-pagina="dashboard" no body). */
+/* Dashboard: o mesmo fundo do resto da app no claro (a página põe data-pagina="dashboard" no body). */
 body[data-pagina="dashboard"] {
-  --background: #f6f9ff;
+  --background: #f6f7fa;
 }
 /* Botões de fundo "tinta" (escuro no claro): no modo escuro a tinta é clara, por isso o texto passa a escuro. */
 html[data-tema="escuro"] .bg-tinta.text-white { color: #0b0f17; }
@@ -912,3 +913,141 @@ html[data-abertura="nao"] #abertura {
   .abertura-icone, .abertura-agulha, .abertura-preenchido, html[data-abertura="sair"] .abertura-icone svg { animation: none; }
   html[data-abertura="sair"] #abertura { animation: abertura-fundo 0.25s ease forwards; }
 }
+
+/* =====================================================================================================================
+   Tema claro: cartões neutros bem definidos (gradiente suave da esquerda para a direita, contorno quase invisível e sombra
+   muito leve) e estados ativos em azul-marinho sólido. Tudo limitado a html:not([data-tema="escuro"]), por isso o escuro não muda.
+   As cores da marca estão no :root do topo do ficheiro; aqui ficam os tokens próprios do claro, num só sítio.
+   ===================================================================================================================== */
+html:not([data-tema="escuro"]) {
+  /* superfícies */
+  --claro-cartao: linear-gradient(90deg, #e4e9f2 0%, #e9edf5 50%, #eff2f8 100%);
+  --claro-cartao-sombra: 0 0 0 1px rgba(30, 55, 90, 0.06), 0 2px 4px rgba(20, 35, 60, 0.05);
+  --claro-sub: rgba(255, 255, 255, 0.5);               /* blocos dentro de um cartão */
+  --claro-sub-borda: rgba(30, 55, 90, 0.06);
+  --claro-sidebar: #eef1f6;
+  --claro-campo: #ffffff;
+  --claro-campo-borda: rgba(30, 55, 90, 0.14);
+  /* texto e ícones */
+  --claro-texto3: #8491a3;
+  --claro-icone: #315d91;
+  --claro-icone-fundo: #dce5f2;
+  /* botões: ativo (preenchido) e inativo */
+  --claro-ativo: #234778;
+  --claro-ativo-hover: #1c3b65;
+  --claro-ativo-pressed: #173253;
+  --claro-ativo-texto: #ffffff;
+  --claro-inativo-fundo: rgba(100, 116, 139, 0.08);
+  --claro-inativo-texto: #4a5b78;
+  --claro-inativo-borda: rgba(30, 55, 90, 0.12);
+  color-scheme: light;
+}
+/* fundo liso, sem o brilho azul no canto */
+html:not([data-tema="escuro"]) body::before { background: var(--background); }
+
+/* ---------- Cartões: gradiente neutro, contorno de 1px em sombra (não muda medidas) e sombra muito leve */
+html:not([data-tema="escuro"]) :is(.cartao-dashboard, .cartao-vidro, .quadro-glossy, .cartao-funil),
+html:not([data-tema="escuro"]) :is(div, section, li, article, form, aside, details, a).bg-white:is(.rounded-2xl, .rounded-3xl):is(.border-linha, .shadow-sm, .border):not(.fixed) {
+  border-color: transparent !important;
+  box-shadow: var(--claro-cartao-sombra) !important;
+  background-color: transparent !important;
+  background-origin: border-box;
+  background-clip: border-box;
+  background-image: var(--claro-cartao);
+}
+/* sub-cartões (dentro de um cartão): véu claro, sem segundo gradiente */
+html:not([data-tema="escuro"]) .quadro-glossy.sub-vidro {
+  background-image: none;
+  background-color: var(--claro-sub) !important;
+  box-shadow: 0 0 0 1px var(--claro-sub-borda) !important;
+}
+/* linhas interiores dos cartões: finas e discretas */
+html:not([data-tema="escuro"]) :is(.cartao-dashboard, .cartao-vidro) > header { border-bottom-color: rgba(30, 55, 90, 0.08); }
+/* ícone do título de cada cartão */
+html:not([data-tema="escuro"]) .cartao-vidro header > span:first-child.bg-gradient-to-br {
+  background-image: none;
+  background-color: var(--claro-icone-fundo);
+  box-shadow: none;
+  color: var(--claro-icone);
+}
+/* blocos brancos dentro dos cartões (linhas de imóveis, caixas de texto informativo) */
+html:not([data-tema="escuro"]) :is(.cartao-dashboard, .cartao-vidro, .quadro-glossy, .bg-white) .bg-white:is(.rounded-xl, .rounded-lg):not(.shadow-sm):not(input):not(select):not(textarea) {
+  background-color: var(--claro-sub);
+  border-color: var(--claro-sub-borda);
+}
+/* ícones azuis soltos */
+html:not([data-tema="escuro"]) .text-azul { color: var(--claro-icone); }
+
+/* ---------- Navegação */
+html:not([data-tema="escuro"]) nav.fixed.bg-white {
+  background-color: var(--claro-sidebar);
+  border-color: rgba(30, 55, 90, 0.08);
+}
+html:not([data-tema="escuro"]) nav .bg-gradient-to-br {
+  background-image: none;
+  background-color: var(--claro-icone-fundo);
+  box-shadow: none;
+  color: var(--claro-icone);
+}
+html:not([data-tema="escuro"]) nav a:not(.text-tinta) svg { color: #5b6f8c; }
+html:not([data-tema="escuro"]) nav a:hover { background-color: rgba(100, 116, 139, 0.07); }
+
+/* ---------- Botões preenchidos (ações principais, botão +, opções ativas): azul-marinho sólido, sem gradiente nem brilho */
+html:not([data-tema="escuro"]) :is(.bg-azul, .bg-tinta).text-white,
+html:not([data-tema="escuro"]) .bg-black.text-white { background-color: var(--claro-ativo); color: var(--claro-ativo-texto); }
+html:not([data-tema="escuro"]) :is(.bg-azul, .bg-tinta).text-white:is(button, a):not(:disabled):hover { background-color: var(--claro-ativo-hover); }
+html:not([data-tema="escuro"]) :is(.bg-azul, .bg-tinta).text-white:is(button, a):not(:disabled):active { background-color: var(--claro-ativo-pressed); }
+html:not([data-tema="escuro"]) .bg-tinta.text-white:is(.shadow-lg, .shadow-md) { box-shadow: 0 6px 16px -6px rgba(23, 50, 83, 0.35); }
+html:not([data-tema="escuro"]) .bg-black:not(.text-white) { background-color: rgb(var(--c-tinta)); }
+
+/* ---------- Seletores segmentados (Hoje/Semana, Lista/Funil, Semana/Mês/Trimestre/Ano, Compradores/Proprietários, Aspeto...) */
+html:not([data-tema="escuro"]) :is(.bg-black\/5, .bg-azul-suave.p-1):is(.rounded-xl, .rounded-full, .rounded-lg, .rounded-\[11px\]) {
+  background-color: var(--claro-inativo-fundo);
+  border-color: var(--claro-inativo-borda);
+}
+html:not([data-tema="escuro"]) :is(.bg-black\/5, .bg-azul-suave.p-1) > :is(button, a, span):not(.bg-white) { color: var(--claro-inativo-texto); }
+html:not([data-tema="escuro"]) :is(.bg-black\/5, .bg-azul-suave.p-1) > .bg-white:is(.shadow-sm, .shadow) {
+  background-color: var(--claro-ativo);
+  box-shadow: none;
+  color: var(--claro-ativo-texto);
+}
+html:not([data-tema="escuro"]) :is(.bg-black\/5, .bg-azul-suave.p-1) > .bg-white:is(.shadow-sm, .shadow) :is(svg, span) { color: inherit; }
+
+/* ---------- Filtros em pílula (Todos / Compradores / Proprietários...): ativo preenchido, inativo com contorno fino */
+html:not([data-tema="escuro"]) .rounded-full.border-azul.bg-black\/10 {
+  background-color: var(--claro-ativo);
+  border-color: var(--claro-ativo);
+  color: var(--claro-ativo-texto);
+}
+html:not([data-tema="escuro"]) .rounded-full.border.border-black\/10:not(.bg-white) { border-color: var(--claro-inativo-borda); color: var(--claro-inativo-texto); }
+
+/* ---------- Botões inativos e cores soltas do Tailwind */
+html:not([data-tema="escuro"]) .bg-black\/5, html:not([data-tema="escuro"]) .hover\:bg-black\/5:hover { background-color: var(--claro-inativo-fundo); }
+html:not([data-tema="escuro"]) :is(button, a).bg-black\/5:is(.text-secundario, .text-tinta\/70) { color: var(--claro-inativo-texto); }
+html:not([data-tema="escuro"]) :is(.bg-black\/10, .bg-black\/15, .bg-black\/20) { background-color: rgba(100, 116, 139, 0.14); }
+html:not([data-tema="escuro"]) :is(.border-black\/5, .border-black\/10, .border-black\/15, .border-black\/20) { border-color: var(--claro-inativo-borda); }
+html:not([data-tema="escuro"]) :is(.border-azul\/20, .border-azul\/40) { border-color: var(--claro-inativo-borda); }
+html:not([data-tema="escuro"]) .bg-\[\#f5f5f7\] { background-color: var(--background); }
+
+/* ---------- Campos */
+html:not([data-tema="escuro"]) :is(input:not([type="checkbox"]):not([type="radio"]):not([type="range"]), select, textarea) {
+  background-color: var(--claro-campo);
+  color: rgb(var(--c-tinta));
+}
+html:not([data-tema="escuro"]) :is(input, select, textarea)::placeholder { color: var(--claro-texto3); }
+html:not([data-tema="escuro"]) :is(input, select, textarea).border-linha { border-color: var(--claro-campo-borda); }
+html:not([data-tema="escuro"]) :is(input[type="checkbox"], input[type="radio"], input[type="range"]) { accent-color: var(--claro-ativo); }
+
+/* ---------- Janelas, folhas e menus (fixed): opacos, com sombra muito leve para se lerem por cima */
+html:not([data-tema="escuro"]) .fixed.bg-white:not(nav) { box-shadow: 0 10px 40px -12px rgba(21, 32, 51, 0.18); }
+
+/* ---------- Cabeçalho fixo no mesmo tom do fundo */
+html:not([data-tema="escuro"]) .cabecalho-fixo { background: color-mix(in srgb, var(--background) 88%, transparent); }
+
+/* ---------- Plano de comercialização: azuis da fase e da etiqueta "hoje" no tom do tema */
+html:not([data-tema="escuro"]) .plano-fase[data-estado="atual"],
+html:not([data-tema="escuro"]) .plano-etiqueta-hoje,
+html:not([data-tema="escuro"]) .plano-estado[data-tom="azul"] { background: var(--claro-icone-fundo); color: var(--claro-ativo); box-shadow: none; }
+
+/* ---------- Cabeçalhos presos dentro de um cartão (ex. dia e semana do Calendário): opacos, no tom do cartão */
+html:not([data-tema="escuro"]) .sticky.bg-white { background-color: var(--background); background-image: var(--claro-cartao); }
