@@ -34,8 +34,8 @@ tentar registar).
   Cockpit e do CPCV de cada cliente e ver o estado da instalação. **Corre só em localhost, nunca se publica.** Ver LEIAME.md
   dentro da pasta. A lista de clientes e as chaves ficam fora do git.
 - `servicos/torre/` - **Torre**, painel de gestão interno dos sócios (o "ERP" da Ace Labs): contas, movimentos, extratos,
-  débitos diretos, quem pagou o quê e quanto a empresa deve a cada sócio. **Publicado** (Vercel `acelabs1`, por CLI, só o
-  Pedro), com Supabase próprio, login por nome e PIN de 6 algarismos (sem 2FA, decisão do Pedro, 2026-11-06). A `service_role` nunca vai para a Vercel. Fases 2 e 3
+  débitos diretos, quem pagou o quê e quanto a empresa deve a cada sócio. **Publicado** (Vercel `acelabs1`, por CLI, o Pedro
+  ou o Miguel com o token, ver "Trabalho a dois no Cockpit"), com Supabase próprio, login por nome e PIN de 6 algarismos (sem 2FA, decisão do Pedro, 2026-11-06). A `service_role` nunca vai para a Vercel. Fases 2 e 3
   (faturas lidas pelo QR da AT e por IA, ligadas aos movimentos; pesquisa Ctrl K; resultados e IVA; tesouraria com previsão e
   autonomia; clientes, fornecedores e contratos com MRR) publicadas a 2026-11-06; o aspeto segue o do Cockpit.
   Comercial (simplificado a 2026-11-29): só um simulador da subscrição mensal por número de consultores, com fee de construção.
@@ -158,9 +158,14 @@ Commit e push apenas com confirmação explícita do utilizador antes de cada ex
   Nunca deixar uma regra "autenticado total" numa tabela do projeto partilhado: vê-se entre empresas.
 - Antes do push: `git pull --rebase`. Nunca force-push.
 - Não retirar funcionalidade que o outro fez sem combinar primeiro.
-- **Publicar o Cockpit é só com o Pedro.** A equipa Vercel `acelabs1` passou a Pro (2026-11-29), mas só com o lugar do Pedro
-  (decisão do Pedro: um lugar para o Miguel custaria mais 20 USD/mês): o Miguel não tem acesso ao projeto `cockpit` e não consegue fazer deploy. O Git está desligado da
-  Vercel, por isso um push **não** põe nada no ar.
+- **O Miguel também pode publicar (o Pedro deu acesso ao Miguel, que o confirmou a 2026-11-30).** A equipa Vercel `acelabs1`
+  só tem o lugar do Pedro (um lugar para o Miguel custaria mais 20 USD/mês), por isso o acesso é por um token do Pedro, guardado em
+  `servicos/cockpit-app/.env.vercel` (fora do git, `VERCEL_TOKEN=...`). Usar assim, sem imprimir o token em lado nenhum:
+  `set -a && . servicos/cockpit-app/.env.vercel && set +a`, depois `npx vercel@latest deploy --prod --scope acelabs1 --token "$VERCEL_TOKEN"`
+  na pasta do projeto (`servicos/cockpit-app` para o Cockpit, `servicos/torre` para a Torre). O token tem o poder do Pedro na equipa:
+  só deploys dos projetos `cockpit` e `torre`; não apagar nem alterar mais nada na Vercel. O `vercel link` reescreve o `.env.local`
+  da pasta: guardar uma cópia antes e repô-la depois. O Git está desligado da Vercel, por isso um push **não** põe nada no ar.
+  Quem publica já não precisa de pedir ao Pedro; o resto desta secção (passagem ao Pedro) só vale se o Miguel não tiver o token.
 - Quando o Miguel quiser ver as alterações dele no iPhone (`cockpit-gamma-one.vercel.app`), o Claude do Miguel faz o push
   e termina **sempre** a dizer ao Miguel: "Avisa o Pedro para fazer deploy", com uma mensagem de passagem pronta a enviar:
   commits, ficheiros SQL a correr no Demo (por ordem), testes corridos e o que ver no iPhone. Nunca dizer ao Miguel que
