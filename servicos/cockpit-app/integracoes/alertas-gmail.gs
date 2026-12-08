@@ -30,6 +30,8 @@ var AVISAR_PARA = "pedro@acelabs.pt";
 var HORAS_ENTRE_VERIFICACOES = 1;
 var DIAS_ENTRE_LEMBRETES = 7;
 var FALHAS_PARA_AVISAR = 3; // voltas seguidas a falhar (Cockpit em baixo, segredo errado) até avisar AVISAR_PARA por email
+var MAXIMO_CONVERSAS = 500; // o que se vai buscar ao Gmail por volta, 100 de cada vez
+var MINUTOS_POR_VOLTA = 4; // o Google corta aos 6 minutos: o que faltar fica para a volta seguinte
 var ETIQUETA_LIDO = "Cockpit/lido";
 var ETIQUETA_SEM_ANUNCIOS = "Cockpit/sem anúncios";
 
@@ -46,15 +48,22 @@ function recolher() {
     // after: é ao segundo e por conversa; uma hora de margem e o filtro por data de cada mensagem acertam o resto
     var pesquisa = "from:(" + REMETENTES.join(" OR ") + ") after:" + Math.floor(ultimo / 1000 - 3600);
     var mensagens = [];
-    GmailApp.search(pesquisa, 0, 100).forEach(function (conversa) {
-      conversa.getMessages().forEach(function (m) {
-        if (m.getDate().getTime() > ultimo) mensagens.push(m);
+    var comecou = Date.now();
+    // Todas as conversas, não só as 100 mais recentes: depois de uma paragem as mais antigas ficavam por ler.
+    for (var inicio = 0; inicio < MAXIMO_CONVERSAS; inicio += 100) {
+      var conversas = GmailApp.search(pesquisa, inicio, 100);
+      conversas.forEach(function (conversa) {
+        conversa.getMessages().forEach(function (m) {
+          if (m.getDate().getTime() > ultimo && eDePortal(m.getFrom())) mensagens.push(m);
+        });
       });
-    });
+      if (conversas.length < 100) break;
+    }
     mensagens.sort(function (a, b) { return a.getDate().getTime() - b.getDate().getTime(); });
 
     var falhou = false;
     for (var i = 0; i < mensagens.length; i++) {
+      if (Date.now() - comecou > MINUTOS_POR_VOLTA * 60e3) break; // vão do mais antigo para o mais novo: o resto segue depois
       var m = mensagens[i];
       var r;
       try {
@@ -143,12 +152,25 @@ function verificarZonas(props, url, segredo) {
     linhas.join("\n\n") +
     "\n\nPara os Imóveis do mercado funcionarem nestas zonas, entra no idealista com a conta " + conta +
     ", abre a pesquisa (o link acima, ou procura pelo nome se não abrir a zona certa), deixa só \"comprar\" e carrega em" +
-    " \"Guardar pesquisa\" com alertas por email.\n\nCada zona volta a ser lembrada daqui a " + DIAS_ENTRE_LEMBRETES +
-    " dias se continuar sem alertas.\n\nRotina do Gmail do Cockpit (" + conta + ")";
+    " \"Guardar pesquisa\" com alertas por email imediatos. Se já a guardaste, vê se os alertas estão no spam dessa conta." +
+    "\n\nCada zona volta a ser lembrada daqui a " + DIAS_ENTRE_LEMBRETES + " dias se continuar sem alertas.\n\nRotina do Gmail do Cockpit (" + conta + ")";
   var assunto = "Cockpit: " + porAvisar.length + (porAvisar.length === 1 ? " zona precisa" : " zonas precisam") + " de uma pesquisa guardada";
   MailApp.sendEmail(props.getProperty("AVISAR_PARA") || AVISAR_PARA, assunto, corpo);
   porAvisar.forEach(function (z) { avisadas[chaveZona(z)] = agora; });
   props.setProperty("ZONAS_AVISADAS", JSON.stringify(avisadas));
+}
+
+/**
+ * O "from:" do Gmail também procura no nome que o remetente escolhe ("idealista.pt" <alguem@gmail.com>), por isso
+ * confirma-se o endereço verdadeiro: tem de ser do domínio de um portal, ou de um subdomínio dele.
+ */
+function eDePortal(de) {
+  var m = String(de).match(/<([^<>]*)>\s*$/);
+  var endereco = (m ? m[1] : String(de)).trim().toLowerCase();
+  var dominio = endereco.slice(endereco.lastIndexOf("@") + 1);
+  return REMETENTES.some(function (r) {
+    return endereco === r || dominio === r || dominio.slice(-(r.length + 1)) === "." + r;
+  });
 }
 
 function chaveZona(z) {
@@ -187,6 +209,33 @@ function instalar() {
   });
   ScriptApp.newTrigger("recolher").timeBased().everyMinutes(15).create();
   recolher();
+}
+
+/**
+ * Diagnóstico à mão (escolher "testar" e carregar em Executar): escreve no registo se o Cockpit aceita o segredo, quantos
+ * alertas há por ler, o último lido, os acionadores e as falhas seguidas. Não lê nem marca nenhum email.
+ */
+function testar() {
+  var props = PropertiesService.getScriptProperties();
+  var url = props.getProperty("COCKPIT_URL");
+  if (!url || !props.getProperty("MERCADO_SEGREDO")) throw new Error("Faltam COCKPIT_URL e MERCADO_SEGREDO nas propriedades do script.");
+  var r = UrlFetchApp.fetch(url.replace(/\/recolher$/, "/zonas"), {
+    method: "post",
+    headers: { Authorization: "Bearer " + props.getProperty("MERCADO_SEGREDO") },
+    muteHttpExceptions: true,
+    followRedirects: false,
+  });
+  var codigo = r.getResponseCode();
+  console.log("Cockpit: " + codigo + (codigo === 200 ? " (segredo certo; " + JSON.parse(r.getContentText()).zonas.length + " zonas sem alertas)" : " (" + r.getContentText().slice(0, 120) + ")"));
+  var ultimo = props.getProperty("ULTIMO");
+  var desde = Number(ultimo || Date.now() - DIAS_INICIAIS * 864e5);
+  var porLer = GmailApp.search("from:(" + REMETENTES.join(" OR ") + ") after:" + Math.floor(desde / 1000 - 3600), 0, 100).length;
+  console.log(
+    "Conversas de alertas por ler: " + porLer + "; último lido: " + (ultimo ? new Date(Number(ultimo)).toISOString() : "nenhum") +
+      "; no spam: " + GmailApp.search("in:spam from:(" + REMETENTES.join(" OR ") + ")", 0, 100).length +
+      "; acionadores: " + ScriptApp.getProjectTriggers().map(function (t) { return t.getHandlerFunction(); }).join(", ") +
+      "; falhas seguidas: " + (props.getProperty("FALHAS") || 0)
+  );
 }
 
 /** Para voltar a ler tudo desde o início (por exemplo depois de mudar a leitura no Cockpit). */

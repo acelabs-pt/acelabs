@@ -51,13 +51,14 @@ function mundo({ respostas = [], zonas = [], mensagens = [] } = {}) {
     }) },
     LockService: { getScriptLock: () => ({ tryLock: () => true, releaseLock() {} }) },
     GmailApp: {
-      search: (q) => {
+      search: (q, inicio = 0, max = 500) => {
+        if (q.startsWith("in:spam")) return [];
         if (q.startsWith("label:cockpit-lido")) {
           const dias = Number(q.match(/older_than:(\d+)d/)[1]);
           return [...conversas.keys()].filter((id) => etiquetas.get(id)?.has("Cockpit/lido") && conversas.get(id).some((m) => !m.lixo && m.data < Date.now() - dias * DIA)).map(conv);
         }
         const depois = Number(q.match(/after:(\d+)/)[1]) * 1000;
-        return [...conversas.keys()].filter((id) => conversas.get(id).some((m) => !m.lixo && m.data > depois && /idealista|imovirtual/.test(m.de ?? "idealista"))).map(conv);
+        return [...conversas.keys()].filter((id) => conversas.get(id).some((m) => !m.lixo && m.data > depois && /idealista|imovirtual/.test(m.de ?? "idealista"))).slice(inicio, inicio + max).map(conv);
       },
       getUserLabelByName: (n) => ({ nome: n }),
       createLabel: (n) => ({ nome: n }),
@@ -70,7 +71,7 @@ function mundo({ respostas = [], zonas = [], mensagens = [] } = {}) {
       return { getResponseCode: () => r, getContentText: () => (r === 200 ? JSON.stringify({ lidos: 2, novos: 2 }) : "{\"erro\":\"x\"}") };
     } },
     MailApp: { sendEmail: (para, assunto, corpo) => enviados.push({ para, assunto, corpo }) },
-    Session: { getEffectiveUser: () => ({ getEmail: () => "prn266@gmail.com" }) },
+    Session: { getEffectiveUser: () => ({ getEmail: () => "alertas@example.com" }) },
     ScriptApp: { getProjectTriggers: () => [], newTrigger: () => ({ timeBased: () => ({ everyMinutes: () => ({ create() {} }) }) }) },
   };
   vm.createContext(ctx);
@@ -120,5 +121,29 @@ w.recolher();
 const [velha, nova] = w.conversas.get("d");
 ok("limpeza: a mensagem de 40 dias vai para o lixo", velha.lixo === true);
 ok("limpeza: a de hoje fica", nova.lixo === false);
+
+// 5. Só o endereço verdadeiro conta: o nome que o remetente escolhe não chega
+w = mundo({ mensagens: [
+  { conversa: "falso", data: agora - 5e6, de: '"idealista.pt" <alguem@gmail.com>' },
+  { conversa: "parecido", data: agora - 4e6, de: "alertas <x@falsoidealista.pt>" },
+  { conversa: "disfarce", data: agora - 3e6, de: '"x <a@idealista.pt>" <alguem@gmail.com>' },
+  { conversa: "sub", data: agora - 2e6, de: "idealista <alertas@mail.idealista.pt>" },
+  { conversa: "simples", data: agora - 1e6, de: "noreply@imovirtual.com" },
+] });
+w.recolher();
+const lidas = [...w.etiquetas.keys()].sort().join();
+ok("remetente: só passam os endereços dos portais (com subdomínios)", lidas === "simples,sub", lidas);
+ok("remetente: os falsos não chegam ao Cockpit", w.pedidos.filter((u) => u.endsWith("/recolher")).length === 2);
+
+// 6. Mais de 100 conversas por ler (depois de uma paragem): vão todas
+w = mundo({ mensagens: Array.from({ length: 230 }, (_, i) => ({ conversa: "c" + i, data: agora - (230 - i) * 1000 })) });
+w.recolher();
+ok("230 conversas por ler: vão as 230", w.pedidos.filter((u) => u.endsWith("/recolher")).length === 230);
+
+// 7. Sem tempo na volta: pára sem perder nada
+w = mundo({ mensagens: [{ conversa: "a", data: agora - 1e6 }] });
+vm.runInContext("MINUTOS_POR_VOLTA = -1", w.ctx);
+w.recolher();
+ok("sem tempo: não avança o ULTIMO nem marca", !w.props.has("ULTIMO") && !w.etiquetas.size);
 
 console.log(out.join("\n"));

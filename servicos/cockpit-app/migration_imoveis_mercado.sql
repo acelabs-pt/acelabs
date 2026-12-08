@@ -265,6 +265,7 @@ grant execute on function mercado_serve(compradores, imoveis_mercado) to authent
 -- 4b. Zonas sem alertas: onde há compradores a procurar e não chega nenhum anúncio há p_dias dias. A rotina do Gmail
 --     pede esta lista (com o segredo da recolha) e manda um email a dizer que falta guardar uma pesquisa nos portais.
 --     Devolve só nomes de zonas e contagens: nada de nomes de compradores nem de empresas.
+--     As empresas de demonstração e de ensaio (compradores inventados) não contam.
 -- ---------------------------------------------------------------------------
 create or replace function mercado_zonas_sem_alertas(p_segredo text, p_dias integer default 14)
 returns table (distrito text, concelho text, compradores integer, empresas integer)
@@ -281,7 +282,7 @@ begin
   select z.distrito, z.concelho, count(distinct c.id)::integer, count(distinct c.empresa_id)::integer
   from comprador_zonas z
   join compradores c on c.id = z.comprador_id
-  join empresas e on e.id = c.empresa_id and not e.suspensa
+  join empresas e on e.id = c.empresa_id and not e.suspensa and coalesce(e.codigo, '') not in ('demo', 'ensaio')
   where c.estado = any(array['lead_qualificada', 'imoveis_enviados', 'visitas_realizadas', 'propostas_efetuadas'])
     and z.distrito is not null
     and not exists (
