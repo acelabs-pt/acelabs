@@ -50,12 +50,12 @@ export default function Casca({ nome, contadores, children }: { nome: string; co
       <Paleta />
       <div className={TAMANHOS[modo].margem}>
         {/* Telemóvel: botão do menu, marca e pesquisa; o menu abre de lado. */}
-        <header className="sticky top-0 z-10 flex items-center justify-between gap-3 border-b border-linha bg-[#f5f5f7]/90 px-4 py-2.5 backdrop-blur sm:hidden">
+        <header className="sticky top-0 z-10 flex items-center justify-between gap-3 border-b border-linha bg-background/90 px-4 py-2.5 backdrop-blur sm:hidden">
           <button type="button" onClick={() => setGaveta(true)} aria-label="Abrir menu" className="relative flex h-10 w-10 items-center justify-center rounded-full bg-black/5 text-tinta">
             <Icone tamanho={20}>
               <path d="M4 7h16M4 12h16M4 17h16" />
             </Icone>
-            {contadores.faturas + contadores.movimentos > 0 && <span className="absolute right-1.5 top-1.5 h-2.5 w-2.5 rounded-full bg-azul ring-2 ring-[#f5f5f7]" aria-hidden />}
+            {contadores.faturas + contadores.movimentos > 0 && <span className="absolute right-1.5 top-1.5 h-2.5 w-2.5 rounded-full bg-azul ring-2 ring-background" aria-hidden />}
           </button>
           <Link href="/" aria-label="Torre, início">
             <Logotipo tamanho={26} className="text-lg" />

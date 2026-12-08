@@ -39,14 +39,14 @@ export default function GraficoCaixa({ pontos }: { pontos: Ponto[] }) {
 
   return (
     <svg viewBox={`0 0 ${L} ${A}`} role="img" aria-label={resumo} className="numero h-auto w-full">
-      {min < 0 && max > 0 && <line x1={mx} x2={L - mx} y1={y(0)} y2={y(0)} stroke="#ff9f0a" strokeWidth={1.5} strokeDasharray="5 4" />}
+      {min < 0 && max > 0 && <line x1={mx} x2={L - mx} y1={y(0)} y2={y(0)} stroke="rgb(var(--c-ambar))" strokeWidth={1.5} strokeDasharray="5 4" />}
       <path d={area} fill="rgba(0,113,227,0.10)" />
-      <path d={linha} fill="none" stroke="#0071e3" strokeWidth={2.5} strokeLinejoin="round" />
-      <circle cx={x(0)} cy={y(pontos[0].saldo)} r={4} fill="#0071e3" />
-      <circle cx={x(ultimo)} cy={y(pontos[ultimo].saldo)} r={4} fill="#0071e3" />
-      {iMin !== 0 && iMin !== ultimo && <circle cx={x(iMin)} cy={y(vals[iMin])} r={4.5} fill={negativo ? "#ff9f0a" : "#1d1d1f"} />}
-      <text x={x(0) + 4} y={y(pontos[0].saldo) - 9} fontSize={12} fontWeight={600} fill="#1d1d1f">{euros(pontos[0].saldo)}</text>
-      <text x={x(ultimo) - 4} y={y(pontos[ultimo].saldo) - 9} fontSize={12} fontWeight={600} fill="#1d1d1f" textAnchor="end">{euros(pontos[ultimo].saldo)}</text>
+      <path d={linha} fill="none" stroke="rgb(var(--c-azul))" strokeWidth={2.5} strokeLinejoin="round" />
+      <circle cx={x(0)} cy={y(pontos[0].saldo)} r={4} fill="rgb(var(--c-azul))" />
+      <circle cx={x(ultimo)} cy={y(pontos[ultimo].saldo)} r={4} fill="rgb(var(--c-azul))" />
+      {iMin !== 0 && iMin !== ultimo && <circle cx={x(iMin)} cy={y(vals[iMin])} r={4.5} fill={negativo ? "rgb(var(--c-ambar))" : "rgb(var(--c-tinta))"} />}
+      <text x={x(0) + 4} y={y(pontos[0].saldo) - 9} fontSize={12} fontWeight={600} fill="rgb(var(--c-tinta))">{euros(pontos[0].saldo)}</text>
+      <text x={x(ultimo) - 4} y={y(pontos[ultimo].saldo) - 9} fontSize={12} fontWeight={600} fill="rgb(var(--c-tinta))" textAnchor="end">{euros(pontos[ultimo].saldo)}</text>
       {iMin !== 0 && iMin !== ultimo && (
         <text x={x(iMin)} y={y(vals[iMin]) + 18} fontSize={12} fontWeight={600} fill={negativo ? "#9a5b00" : "#6e6e73"} textAnchor="middle">{euros(vals[iMin])}</text>
       )}

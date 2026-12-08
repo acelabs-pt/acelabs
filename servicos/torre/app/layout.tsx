@@ -15,11 +15,18 @@ export const metadata: Metadata = {
     apple: "/icones/180.png",
   },
 };
-export const viewport: Viewport = { width: "device-width", initialScale: 1, themeColor: "#ffffff" };
+export const viewport: Viewport = { width: "device-width", initialScale: 1, themeColor: "#0d0f14" };
+
+// Aspeto escuro por omissão; só fica claro se a pessoa o escolher. Aplica-se antes de a página aparecer, para não piscar.
+const TEMA_INICIAL =
+  '(function(){try{if(localStorage.getItem("torre-tema")!=="claro")document.documentElement.setAttribute("data-tema","escuro")}catch(e){document.documentElement.setAttribute("data-tema","escuro")}})();';
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="pt-PT">
+    <html lang="pt-PT" suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: TEMA_INICIAL }} />
+      </head>
       <body className="font-sans">{children}</body>
     </html>
   );

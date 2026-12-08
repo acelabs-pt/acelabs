@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { sair } from "@/app/acoes";
 import { Logotipo } from "@/components/Logotipo";
+import BotaoAspeto from "@/components/BotaoAspeto";
 
 // Menu lateral, como no Cockpit em ecrã largo. Três tamanhos: aberto (ícone e nome), recolhido (só ícones) e, no
 // telemóvel, uma gaveta que abre de lado. As secções agrupam o que se faz todos os dias, o dinheiro e a gestão.
@@ -245,16 +246,18 @@ function Corpo({
                       href={item.href}
                       title={item.texto}
                       aria-current={a ? "page" : undefined}
-                      className={`relative flex items-center gap-3 rounded-2xl px-3 py-2.5 text-sm font-medium ${t.centrar} ${a ? "bg-azul-suave text-azul" : "text-secundario hover:bg-black/5 hover:text-tinta"}`}
+                      className={`relative flex items-center gap-3 rounded-2xl px-3 py-2.5 text-sm font-medium ${t.centrar} ${a ? "text-tinta" : "text-secundario hover:bg-black/5 hover:text-tinta"}`}
                     >
-                      <Icone>{item.icone}</Icone>
+                      <span className={`grid h-8 w-8 shrink-0 place-items-center rounded-2xl ${a ? "bg-gradient-to-br from-azul-escuro to-azul text-white shadow-[0_6px_16px_-4px_rgba(10,132,255,0.65)]" : ""}`}>
+                        <Icone>{item.icone}</Icone>
+                      </span>
                       <span className={t.texto}>{item.texto}</span>
                       {n > 0 && (
                         <>
                           <span className={`${t.texto} numero ml-auto rounded-full bg-azul px-1.5 py-0.5 text-[7.5px] font-bold leading-none text-white`} aria-label={`${n} por tratar`}>
                             {n > 99 ? "99+" : n}
                           </span>
-                          <span className={`${t.so_icones} absolute right-2.5 top-2 h-2.5 w-2.5 rounded-full bg-azul ring-2 ring-white`} aria-hidden />
+                          <span className={`${t.so_icones} absolute right-2.5 top-2 h-2.5 w-2.5 rounded-full bg-azul ring-2 ring-background`} aria-hidden />
                         </>
                       )}
                     </Link>
@@ -281,6 +284,7 @@ function Corpo({
             </Icone>
             <span className={t.texto}>Mudar PIN</span>
           </Link>
+          <BotaoAspeto classeTexto={t.texto} centrar={t.centrar} />
           <form action={sair} className="w-full">
             <button title="Sair" className={`flex w-full items-center gap-3 rounded-2xl px-3 py-2 text-secundario hover:bg-black/5 hover:text-tinta ${t.centrar}`}>
               <Icone tamanho={20}>

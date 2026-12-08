@@ -2,7 +2,64 @@
 @tailwind components;
 @tailwind utilities;
 
-/* A mesma pele do Cockpit (servicos/cockpit-app/app/globals.css): cinzento claro, brilho azul no canto, cartões brancos. */
+/* A mesma pele do Cockpit (servicos/cockpit-app/app/globals.css): mesmas variáveis de cor, claro e escuro. */
+:root {
+  --background: #f8f9fc;
+  --foreground: #152033;
+  --linha: rgba(100, 116, 139, 0.12);
+  --cartao: #ffffff;
+  --c-tinta: 21 32 51;
+  --c-secundario: 100 116 139;
+  --c-bege: 237 241 248;
+  --c-azul: 77 127 184;
+  --c-azul-escuro: 58 102 153;
+  --c-verde: 31 160 86;
+  --c-ambar: 230 140 20;
+  --c-ambar-fundo: 253 243 228;
+  --c-ambar-texto: 150 88 0;
+  --c-azul-suave: 214 227 246;
+  --c-verde-suave: 228 244 234;
+}
+html[data-tema="escuro"] {
+  color-scheme: dark;
+  --background: #0d0f14;
+  --foreground: #f1ede7;
+  --linha: rgba(255, 255, 255, 0.08);
+  --cartao: #171b24;
+  --c-tinta: 241 237 231;
+  --c-secundario: 172 166 158;
+  --c-bege: 30 34 44;
+  --c-azul: 96 146 210;
+  --c-azul-escuro: 150 180 220;
+  --c-verde: 48 209 88;
+  --c-ambar: 255 179 64;
+  --c-ambar-fundo: 59 42 14;
+  --c-ambar-texto: 255 194 102;
+  --c-azul-suave: 30 37 52;
+  --c-verde-suave: 20 52 36;
+}
+html[data-tema="escuro"] body::before {
+  background:
+    radial-gradient(70rem 45rem at 0% 0%, rgba(46, 60, 92, 0.26), rgba(46, 60, 92, 0) 65%),
+    radial-gradient(60rem 42rem at 100% 100%, rgba(150, 96, 52, 0.09), rgba(150, 96, 52, 0) 70%),
+    linear-gradient(180deg, #11141b 0%, #0e1117 55%, #0c0e13 100%);
+}
+html[data-tema="escuro"] .bg-white { background-color: var(--cartao); }
+html[data-tema="escuro"] .bg-white\/60, html[data-tema="escuro"] .bg-white\/85 { background-color: rgba(23, 27, 36, 0.7); }
+html[data-tema="escuro"] .bg-\[\#f5f5f7\]\/90 { background-color: rgba(13, 15, 20, 0.85); }
+html[data-tema="escuro"] .border-black\/5, html[data-tema="escuro"] .border-black\/10 { border-color: rgba(255, 255, 255, 0.14); }
+html[data-tema="escuro"] .bg-black\/5, html[data-tema="escuro"] .hover\:bg-black\/5:hover { background-color: rgba(255, 255, 255, 0.07); }
+html[data-tema="escuro"] .bg-black\/10 { background-color: rgba(255, 255, 255, 0.14); }
+html[data-tema="escuro"] .text-red-600 { color: #ff6b62; }
+html[data-tema="escuro"] .text-red-700 { color: #ff8a80; }
+html[data-tema="escuro"] .bg-red-50 { background-color: rgba(255, 80, 70, 0.14); }
+html[data-tema="escuro"] .border-red-200 { border-color: rgba(255, 80, 70, 0.4); }
+html[data-tema="escuro"] input, html[data-tema="escuro"] select, html[data-tema="escuro"] textarea { background-color: #090d14; color: var(--foreground); }
+html[data-tema="escuro"] .quadro-glossy {
+  background-image: linear-gradient(90deg, rgba(27, 35, 53, 0.6) 0%, rgba(21, 26, 38, 0.16) 100%);
+  border: 1px solid rgba(148, 166, 200, 0.2);
+  box-shadow: none;
+}
 
 /* Tamanho base reduzido (9,6px em vez de 16px): o Tailwind usa rem, por isso tudo encolhe em proporção. */
 html {
@@ -10,9 +67,10 @@ html {
 }
 
 body {
-  background: #f5f5f7;
-  color: #1d1d1f;
+  background: var(--background);
+  color: var(--foreground);
   -webkit-font-smoothing: antialiased;
+  font-variant-numeric: tabular-nums;
 }
 
 body::before {

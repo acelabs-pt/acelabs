@@ -206,7 +206,7 @@ export default function FormFatura({
           {movimentos.map((m) => (
             <li key={m.id}>
               <label className={`flex cursor-pointer items-center gap-3 rounded-2xl border px-4 py-3 ${mov === m.id ? "border-azul bg-azul-suave" : "border-linha bg-white hover:border-azul/30"}`}>
-                <input type="radio" name="movimento_id" value={m.id} checked={mov === m.id} onChange={() => setMov(m.id)} className="h-5 w-5 shrink-0 accent-[#0071e3]" />
+                <input type="radio" name="movimento_id" value={m.id} checked={mov === m.id} onChange={() => setMov(m.id)} className="h-5 w-5 shrink-0 accent-azul" />
                 <span className="min-w-0 flex-1">
                   <span className="block truncate text-base text-tinta">{m.descricao}</span>
                   <span className="flex flex-wrap gap-x-2 gap-y-1 text-xs text-secundario">
@@ -224,7 +224,7 @@ export default function FormFatura({
           ))}
           <li>
             <label className={`flex cursor-pointer items-center gap-3 rounded-2xl border px-4 py-3 ${mov === "" ? "border-azul bg-azul-suave" : "border-linha bg-white"}`}>
-              <input type="radio" name="movimento_id" value="" checked={mov === ""} onChange={() => setMov("")} className="h-5 w-5 shrink-0 accent-[#0071e3]" />
+              <input type="radio" name="movimento_id" value="" checked={mov === ""} onChange={() => setMov("")} className="h-5 w-5 shrink-0 accent-azul" />
               <span className="text-base text-tinta">{movimentos.length ? "Nenhum destes (ainda não paga, ou o extrato ainda não entrou)" : "Ainda sem movimento: não encontrei nenhum pagamento parecido"}</span>
             </label>
           </li>
