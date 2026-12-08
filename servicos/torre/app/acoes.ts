@@ -881,13 +881,23 @@ export async function guardarReuniao(_: Resposta, f: FormData): Promise<Resposta
   return { ok: true, aviso: "Reunião guardada." };
 }
 
-export async function criarPasso(_: Resposta, f: FormData): Promise<Resposta> {
-  const { s } = await exigirSocio();
+// Campos comuns a criar e editar um ponto.
+function lerPasso(f: FormData) {
   const texto = txt(f, "texto");
   if (!texto) return { erro: "Escreve o ponto." };
   const responsavel = opc(f, "responsavel");
   if (responsavel && !["Miguel", "Pedro", "Os dois"].includes(responsavel)) return { erro: "Responsável inválido." };
-  const { error } = await s.from("proximos_passos").insert({ texto, responsavel });
+  const dia = txt(f, "prazo");
+  const prazo = dia ? lerData(dia) : null;
+  if (dia && !prazo) return { erro: "A data limite não é válida." };
+  return { campos: { texto, responsavel, prazo, urgente: f.get("urgente") === "on", notas: opc(f, "notas") } };
+}
+
+export async function criarPasso(_: Resposta, f: FormData): Promise<Resposta> {
+  const { s } = await exigirSocio();
+  const p = lerPasso(f);
+  if (!p.campos) return { erro: p.erro };
+  const { error } = await s.from("proximos_passos").insert(p.campos);
   if (error) return erroDe(error)!;
   atualizar();
   return { ok: true, aviso: "Ponto adicionado." };
@@ -895,12 +905,9 @@ export async function criarPasso(_: Resposta, f: FormData): Promise<Resposta> {
 
 export async function editarPasso(_: Resposta, f: FormData): Promise<Resposta> {
   const { s } = await exigirSocio();
-  const id = txt(f, "id");
-  const texto = txt(f, "texto");
-  if (!texto) return { erro: "Escreve o ponto." };
-  const responsavel = opc(f, "responsavel");
-  if (responsavel && !["Miguel", "Pedro", "Os dois"].includes(responsavel)) return { erro: "Responsável inválido." };
-  const { error } = await s.from("proximos_passos").update({ texto, responsavel }).eq("id", id);
+  const p = lerPasso(f);
+  if (!p.campos) return { erro: p.erro };
+  const { error } = await s.from("proximos_passos").update(p.campos).eq("id", txt(f, "id"));
   if (error) return erroDe(error)!;
   atualizar();
   return { ok: true, aviso: "Ponto guardado." };
@@ -908,12 +915,27 @@ export async function editarPasso(_: Resposta, f: FormData): Promise<Resposta> {
 
 export async function alternarPasso(f: FormData) {
   const { s } = await exigirSocio();
-  await s.from("proximos_passos").update({ feito: txt(f, "feito") !== "true" }).eq("id", txt(f, "id"));
+  const feito = txt(f, "feito") !== "true";
+  await s.from("proximos_passos").update({ feito, feito_em: feito ? new Date().toISOString() : null }).eq("id", txt(f, "id"));
   atualizar();
 }
 
+export async function arquivarPasso(f: FormData) {
+  const { s } = await exigirSocio();
+  const arquivado_em = txt(f, "repor") === "true" ? null : new Date().toISOString();
+  await s.from("proximos_passos").update({ arquivado_em }).eq("id", txt(f, "id"));
+  atualizar();
+}
+
+export async function arquivarFeitos() {
+  const { s } = await exigirSocio();
+  await s.from("proximos_passos").update({ arquivado_em: new Date().toISOString() }).eq("feito", true).is("arquivado_em", null);
+  atualizar();
+}
+
+// Só se apaga de vez o que já está no arquivo.
 export async function apagarPasso(f: FormData) {
   const { s } = await exigirSocio();
-  await s.from("proximos_passos").delete().eq("id", txt(f, "id"));
+  await s.from("proximos_passos").delete().eq("id", txt(f, "id")).not("arquivado_em", "is", null);
   atualizar();
 }

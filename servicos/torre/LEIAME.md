@@ -287,3 +287,10 @@ criar contas é mais do que ler reportes). A chave de administrador do Cockpit n
 
 Rodar o segredo: gerar um novo e repetir os passos 2 e 3 (e um deploy da Torre). Quem tiver o segredo consegue criar contas no Cockpit:
 nunca o pôr no repositório nem enviá-lo por mensagem.
+
+## Próxima reunião (2026-12-08)
+
+Cada ponto tem responsável, data limite, notas e marca de urgente. A lista filtra por responsável ("Os dois" aparece no filtro de cada
+um), mostra primeiro os urgentes e os de prazo mais próximo, e assinala os atrasados. Em vez de apagar arquiva-se (um a um ou "Arquivar
+os feitos"); do arquivo pode repor-se ou apagar de vez. "Copiar lista" leva os pontos por tratar, do filtro escolhido, para uma mensagem.
+SQL: `supabase/migration_reuniao.sql` (aplicado ao Supabase da Torre a 2026-12-08).

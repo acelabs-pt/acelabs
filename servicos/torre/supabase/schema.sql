@@ -264,6 +264,12 @@ create table if not exists public.proximos_passos (
   criado_em timestamptz not null default now()
 );
 alter table public.proximos_passos add column if not exists responsavel text check (responsavel in ('Miguel', 'Pedro', 'Os dois'));
+-- Data limite, urgência, notas e arquivo dos pontos (2026-12-08).
+alter table public.proximos_passos add column if not exists prazo date;
+alter table public.proximos_passos add column if not exists urgente boolean not null default false;
+alter table public.proximos_passos add column if not exists notas text;
+alter table public.proximos_passos add column if not exists feito_em timestamptz;
+alter table public.proximos_passos add column if not exists arquivado_em timestamptz;
 create index if not exists proximos_passos_feito on public.proximos_passos (feito, criado_em);
 
 -- Objetivos mensais (ver migration_objetivos.sql).
