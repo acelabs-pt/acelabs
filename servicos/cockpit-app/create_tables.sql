@@ -287,6 +287,48 @@ create table feedback (
 );
 create index on feedback (criado_em desc);
 
+-- Imóveis do mercado (anúncios dos portais, lidos dos emails de alerta): base partilhada por todas as empresas.
+-- Só a função mercado_registar escreve (migration_imoveis_mercado.sql, que também cria as funções e as regras finais).
+create table imoveis_mercado (
+  id uuid primary key default gen_random_uuid(),
+  portal text not null,
+  id_portal text not null,
+  fonte text not null default 'email',
+  link text not null,
+  foto text,
+  titulo text,
+  resumo text,
+  preco numeric(12,2),
+  tipo_imovel text,
+  tipologia text,
+  area_m2 numeric(8,2),
+  distrito text,
+  concelho text,
+  freguesia text,
+  anunciante text check (anunciante in ('particular', 'profissional')),
+  primeiro_visto date not null default current_date,
+  ultimo_visto date not null default current_date,
+  ativo boolean not null default true,
+  preco_anterior numeric(12,2),
+  unique (portal, id_portal)
+);
+
+-- Imóveis do mercado sugeridos a cada comprador (de cada empresa).
+create table sugestoes_mercado (
+  id uuid primary key default gen_random_uuid(),
+  comprador_id uuid not null references compradores(id) on delete cascade,
+  imovel_id uuid not null references imoveis_mercado(id) on delete cascade,
+  nota smallint check (nota between 0 and 10),
+  porque text,
+  confirmar text,
+  estado text not null default 'nova' check (estado in ('nova', 'enviada', 'descartada')),
+  motivo text not null default 'novo' check (motivo in ('novo', 'baixou')),
+  avisada boolean not null default false,
+  created_at timestamptz not null default now(),
+  unique (comprador_id, imovel_id)
+);
+create index on sugestoes_mercado (comprador_id, estado);
+
 -- ---------------------------------------------------------------------------
 -- Triggers updated_at
 -- ---------------------------------------------------------------------------
@@ -305,7 +347,7 @@ begin
   foreach t in array array[
     'contactos', 'compradores', 'comprador_imoveis', 'comprador_documentos',
     'proprietarios', 'chamadas', 'angariacoes', 'angariacao_acoes', 'tarefas', 'metas',
-    'metas_config', 'metas_semanas', 'visitas_externas', 'propostas_externas'
+    'metas_config', 'metas_semanas', 'visitas_externas', 'propostas_externas', 'sugestoes_mercado'
   ] loop
     execute format('alter table %I enable row level security', t);
     execute format(
@@ -314,6 +356,10 @@ begin
     );
   end loop;
 end $$;
+
+-- Imóveis do mercado: quem tem sessão lê; ninguém escreve pela app.
+alter table imoveis_mercado enable row level security;
+create policy "leitura geral" on imoveis_mercado for select to authenticated using (true);
 
 -- Reportes: cada utilizador cria e vê só os seus (sem alterar nem apagar). A multiempresa junta-lhe a empresa.
 alter table feedback enable row level security;

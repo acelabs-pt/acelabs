@@ -17,7 +17,8 @@ const csp = [
   `script-src 'self' 'unsafe-inline'${dev ? " 'unsafe-eval'" : ""}`,
   "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
   "font-src 'self' https://fonts.gstatic.com",
-  "img-src 'self' data: blob:",
+  // miniaturas dos imóveis do mercado: o endereço vem do email de alerta do portal (não se guardam fotos)
+  "img-src 'self' data: blob: https://*.idealista.pt https://*.idealista.com https://ireland.apollo.olxcdn.com https://media.casasapo.pt https://prod-images.custojusto.pt",
   // Ouvir o áudio gravado em "Reportar um problema" antes de o enviar.
   "media-src 'self' blob:",
   `connect-src 'self' https://fonts.googleapis.com https://fonts.gstatic.com${varios ? origensClientes.map((u) => ` ${u.origin} wss://${u.host}`).join("") : supabase ? ` ${supabase.origin} wss://${supabase.host}` : ""}${dev ? " ws:" : ""}`,

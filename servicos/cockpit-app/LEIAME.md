@@ -259,6 +259,34 @@ da pasta da empresa e ninguém os lê pela app: os sócios leem pelo email (link
 Se a função ou o Resend falharem, o reporte fica gravado na mesma. App nativa: o microfone precisa de `NSMicrophoneUsageDescription`
 (iOS, `scripts/configurar-ios.mjs`) e de `RECORD_AUDIO` (Android, manifesto); só entram na app das lojas numa compilação nova.
 
+## 15. Imóveis do mercado
+
+A ficha de cada comprador mostra anúncios que lhe podem servir. Os anúncios entram pelos alertas por email dos portais e ficam numa tabela comum a
+todas as empresas (`imoveis_mercado`); as sugestões (`sugestoes_mercado`) são de cada empresa.
+
+`integracoes/alertas-gmail.gs` (Google Apps Script, de 15 em 15 min) envia cada email novo para `POST /api/mercado/recolher`,
+com `Authorization: Bearer <MERCADO_SEGREDO>`. Não se usa nenhuma API dos portais.
+
+A rota escreve pela função SQL `mercado_registar`, protegida pelo segredo (a base só guarda a impressão sha256). A
+`service_role` não vai para a Vercel. O cruzamento com os compradores está em SQL (`mercado_serve`: zona,
+tipo, tipologia, preço até 10% acima do orçamento); a IA só dá a nota e a explicação (`/api/mercado/sugerir`).
+
+Variáveis na Vercel: `MERCADO_SEGREDO` (obrigatória) e `ANTHROPIC_API_KEY` (sem ela as sugestões aparecem sem nota). A chave da Anthropic é própria do Cockpit (nome `cockpit-imoveis`), separada da do CPCV; em local fica em `.env.mercado.local`. Para avaliar, vão as notas do consultor e os dados dos anúncios, não o nome do comprador.
+
+Instalar, por esta ordem:
+
+1. Correr `migration_imoveis_mercado.sql` no Supabase partilhado, **antes** do deploy.
+2. `node integracoes/mercado-segredo.mjs sql` e correr o SQL que sai.
+3. `node integracoes/mercado-segredo.mjs segredo | vercel env add MERCADO_SEGREDO production`, juntar as outras variáveis e fazer deploy.
+4. Na caixa de email dos alertas, guardar pesquisas nos portais com aviso por email.
+5. Em script.google.com, com essa conta, colar `integracoes/alertas-gmail.gs`, definir as propriedades `COCKPIT_URL` e
+   `MERCADO_SEGREDO` e correr `instalar`.
+
+Testes: `npm run testar -- unidade-mercado unidade-mercado-sql unidade-multiempresa`.
+Ensaio local sem Supabase real: `node local/arrancar.mjs` e depois `node local/alerta-exemplo.mjs real`.
+
+Ainda não há: aviso no telemóvel quando entram imóveis novos (a coluna `sugestoes_mercado.avisada` já existe).
+
 ## O que ainda não existe
 
 - **Vários utilizadores no mesmo cliente** (agência com agentes e gestor): hoje quem entra vê tudo. Está desenhado, não construído.

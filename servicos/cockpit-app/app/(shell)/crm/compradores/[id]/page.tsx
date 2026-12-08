@@ -10,6 +10,7 @@ import FormComprador, { guardarComoProprietario, guardarZonas, nomeZona, paraCom
 import type { Localizacao } from "@/components/crm/SeletorLocalizacao";
 import SwipeLinha from "@/components/gestos/SwipeLinha";
 import ListaCorrespondencias from "@/components/oportunidades/ListaCorrespondencias";
+import ImoveisMercado from "@/components/mercado/ImoveisMercado";
 import ContactosRegistados from "@/components/crm/ContactosRegistados";
 import AgendaDoComprador from "@/components/crm/AgendaDoComprador";
 import BotaoExportar from "@/components/crm/BotaoExportar";
@@ -84,6 +85,7 @@ export default function FichaComprador() {
   const [corresp, setCorresp] = useState<Correspondencia[]>([]);
   const [propExistente, setPropExistente] = useState<Proprietario | null>(null);
   const [agendaVersao, setAgendaVersao] = useState(0);
+  const [mercadoVersao, setMercadoVersao] = useState(0);
   const [erro, setErro] = useState<string | null>(null);
   const [editar, setEditar] = useState(false);
   const [fichaAberta, setFichaAberta] = useState(false);
@@ -340,7 +342,10 @@ export default function FichaComprador() {
             const r2 = await sb.from("compradores").update(paraComprador(v)).eq("id", c.id);
             const eZonas = await guardarZonas(c.id, v);
             const eProp = await guardarComoProprietario(c.contacto_id, v);
-            if (!r1.error && !r2.error && !eZonas) await atualizarPorComprador(c.id);
+            if (!r1.error && !r2.error && !eZonas) {
+              await atualizarPorComprador(c.id);
+              setMercadoVersao((n) => n + 1); // critérios novos: procurar outra vez no mercado
+            }
             setAGuardar(false);
             if (r1.error || r2.error || eZonas || eProp) return setErro(eZonas ?? eProp ?? "Não foi possível guardar.");
             setEditar(false);
@@ -431,6 +436,8 @@ export default function FichaComprador() {
         </>
         )}
       </section>
+
+      <ImoveisMercado compradorId={c.id} nome={c.contactos.nome} telemovel={c.contactos.telemovel} versao={mercadoVersao} />
 
       <AgendaDoComprador compradorId={c.id} contactoId={c.contacto_id} nome={c.contactos.nome} versao={agendaVersao} />
 
