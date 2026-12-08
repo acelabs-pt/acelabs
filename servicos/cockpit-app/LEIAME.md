@@ -273,6 +273,8 @@ tipo, tipologia, preço até 10% acima do orçamento); a IA só dá a nota e a e
 
 Variáveis na Vercel: `MERCADO_SEGREDO` (obrigatória) e `ANTHROPIC_API_KEY` (sem ela as sugestões aparecem sem nota). A chave da Anthropic é própria do Cockpit (nome `cockpit-imoveis`), separada da do CPCV; em local fica em `.env.mercado.local`. Para avaliar, vão as notas do consultor e os dados dos anúncios, não o nome do comprador.
 
+Zonas sem alertas: de hora a hora a rotina do Gmail chama `/api/mercado/zonas` (função `mercado_zonas_sem_alertas`, com o mesmo segredo) e manda um email a `AVISAR_PARA` (por omissão pedro@acelabs.pt) com as zonas onde há compradores a procurar e não chega nenhum alerta há 14 dias, e o link da pesquisa a guardar no idealista. Cada zona é lembrada no máximo uma vez por semana. Os alertas lidos vão para o lixo ao fim de 30 dias.
+
 Instalar, por esta ordem:
 
 1. Correr `migration_imoveis_mercado.sql` no Supabase partilhado, **antes** do deploy.

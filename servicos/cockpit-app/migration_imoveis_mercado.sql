@@ -262,6 +262,40 @@ revoke all on function mercado_serve(compradores, imoveis_mercado) from public, 
 grant execute on function mercado_serve(compradores, imoveis_mercado) to authenticated, service_role;
 
 -- ---------------------------------------------------------------------------
+-- 4b. Zonas sem alertas: onde há compradores a procurar e não chega nenhum anúncio há p_dias dias. A rotina do Gmail
+--     pede esta lista (com o segredo da recolha) e manda um email a dizer que falta guardar uma pesquisa nos portais.
+--     Devolve só nomes de zonas e contagens: nada de nomes de compradores nem de empresas.
+-- ---------------------------------------------------------------------------
+create or replace function mercado_zonas_sem_alertas(p_segredo text, p_dias integer default 14)
+returns table (distrito text, concelho text, compradores integer, empresas integer)
+language plpgsql stable security definer set search_path = public
+as $$
+#variable_conflict use_column
+begin
+  if p_segredo is null or length(p_segredo) < 20 or not exists (
+    select 1 from mercado_config where chave = 'segredo_sha256' and valor = encode(sha256(convert_to(p_segredo, 'UTF8')), 'hex')
+  ) then
+    raise exception 'Sem acesso.' using errcode = '42501';
+  end if;
+  return query
+  select z.distrito, z.concelho, count(distinct c.id)::integer, count(distinct c.empresa_id)::integer
+  from comprador_zonas z
+  join compradores c on c.id = z.comprador_id
+  join empresas e on e.id = c.empresa_id and not e.suspensa
+  where c.estado = any(array['lead_qualificada', 'imoveis_enviados', 'visitas_realizadas', 'propostas_efetuadas'])
+    and z.distrito is not null
+    and not exists (
+      select 1 from imoveis_mercado i
+      where i.distrito = z.distrito and (z.concelho is null or i.concelho = z.concelho)
+        and i.ultimo_visto >= current_date - greatest(coalesce(p_dias, 14), 1)
+    )
+  group by z.distrito, z.concelho
+  order by 3 desc, 1, 2;
+end $$;
+revoke all on function mercado_zonas_sem_alertas(text, integer) from public, authenticated;
+grant execute on function mercado_zonas_sem_alertas(text, integer) to anon, service_role;
+
+-- ---------------------------------------------------------------------------
 -- 5. Avisos (opcional, depois de publicar a função mercado-avisar, ver LEIAME.md secção "Imóveis do mercado"):
 --    de 15 em 15 minutos, uma notificação por empresa com as sugestões novas. Trocar <PROJECT_REF> e <CRON_SECRET>.
 -- select cron.schedule(

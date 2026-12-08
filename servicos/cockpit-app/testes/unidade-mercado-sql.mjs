@@ -215,5 +215,24 @@ ok("apagar a empresa B apaga as sugestões dela", r.rows[0].n === 0);
 r = await admin("select count(*)::int n from imoveis_mercado");
 ok("e a base partilhada fica", r.rows[0].n >= 6);
 
+// 10. Zonas sem alertas (para avisar que falta guardar uma pesquisa)
+const zonas = (papel, segredo) => como(papel, null, "select * from mercado_zonas_sem_alertas($1)", [segredo]);
+await comprador(ea, "Alberto", { tipo: "Apartamento" }, [["Viana do Castelo", "Ponte de Lima", null]]);
+await comprador(ea, "Adriana", { tipo: "Apartamento" }, [["Viana do Castelo", "Ponte de Lima", "Arcozelo"]]);
+await comprador(ea, "Aurora (já comprou)", { estado: "negocio_concluido" }, [["Faro", "Lagos", null]]);
+r = await zonas("anon", "segredo-errado-mas-comprido-o-suficiente");
+ok("zonas sem alertas: sem o segredo, nada", !!r.erro);
+r = await como("authenticated", ua, "select * from mercado_zonas_sem_alertas($1)", [SEGREDO]);
+ok("zonas sem alertas: um agente não chama a função", !!r.erro);
+r = await zonas("anon", SEGREDO);
+const pl = r.rows?.find((z) => z.concelho === "Ponte de Lima");
+ok("zonas sem alertas: Ponte de Lima, com 2 compradores", pl?.compradores === 2 && pl?.empresas === 1, JSON.stringify(r.rows ?? r.erro));
+ok("zonas sem alertas: Guimarães tem anúncios recentes e não aparece", !r.rows?.some((z) => z.concelho === "Guimarães"));
+ok("zonas sem alertas: quem já comprou não conta", !r.rows?.some((z) => z.concelho === "Lagos"));
+ok("zonas sem alertas: só zonas e contagens", r.rows?.every((z) => Object.keys(z).sort().join() === "compradores,concelho,distrito,empresas"));
+await admin("update imoveis_mercado set ultimo_visto = current_date - 30, ativo = true where concelho = 'Guimarães'");
+r = await zonas("anon", SEGREDO);
+ok("zonas sem alertas: sem anúncios há 14 dias, Guimarães volta a aparecer", r.rows?.some((z) => z.concelho === "Guimarães"));
+
 await db.close();
 console.log(out.join("\n"));
