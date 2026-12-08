@@ -118,10 +118,10 @@ Deno.serve(async (req) => {
         return erro(e ? `Este email já tem conta no Cockpit, na empresa ${e.nome} (${e.codigo}).` : "Este email já tem conta no Cockpit, sem empresa. Fala com o Pedro.");
       }
 
-      // Empresa: a que existe com este código, ou uma nova.
+      // Regra do Pedro (2026-12-08): cada agente é uma empresa. Nunca se junta ninguém a uma que já existe, veria os clientes dela.
       let { data: emp } = await sb.from("empresas").select("id, codigo, nome, suspensa").eq("codigo", codigo).maybeSingle();
       let criada = false;
-      if (emp?.suspensa) return erro(`A empresa ${emp.nome} está suspensa. Reativa-a antes de convidar alguém.`);
+      if (emp) return erro(`Já existe a empresa ${emp.nome} com o código "${codigo}". Cada pessoa tem a sua empresa: usa outro código.`);
       if (!emp) {
         if (!empresaNome) return erro("Falta o nome da empresa nova.");
         const { data: nova, error } = await sb.from("empresas").insert({ codigo, nome: empresaNome }).select("id, codigo, nome, suspensa").single();

@@ -576,12 +576,11 @@ export async function criarAcessoCockpit(_: Resposta, f: FormData): Promise<Resp
   if (!t) return { erro: "Tester não encontrado." };
   const email = String(t.email ?? "").trim().toLowerCase();
   if (!email) return { erro: "Põe primeiro o email do tester (em Dados e feedback) e guarda." };
-  const existente = txt(f, "empresa_existente");
   const r = await criarContaCockpit({
     email,
     nome: String(t.nome),
-    empresa: existente || txt(f, "empresa_codigo").toLowerCase(),
-    empresa_nome: existente ? "" : txt(f, "empresa_nome"),
+    empresa: txt(f, "empresa_codigo").toLowerCase(),
+    empresa_nome: txt(f, "empresa_nome"),
     responsavel: txt(f, "responsavel"),
     quem: socio.nome,
     modo: txt(f, "modo") === "password" ? "password" : "convite",

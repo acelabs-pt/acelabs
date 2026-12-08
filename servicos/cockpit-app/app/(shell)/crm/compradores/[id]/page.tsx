@@ -437,7 +437,7 @@ export default function FichaComprador() {
         )}
       </section>
 
-      <ImoveisMercado compradorId={c.id} nome={c.contactos.nome} telemovel={c.contactos.telemovel} versao={mercadoVersao} />
+      <ImoveisMercado compradorId={c.id} nome={c.contactos.nome} telemovel={c.contactos.telemovel} versao={mercadoVersao} aoEnviar={carregar} />
 
       <AgendaDoComprador compradorId={c.id} contactoId={c.contacto_id} nome={c.contactos.nome} versao={agendaVersao} />
 
@@ -539,7 +539,7 @@ export default function FichaComprador() {
               <div className="rounded-xl border border-black/10 bg-white p-3">
               <div className="flex items-start justify-between gap-2">
                 {i.link ? (
-                  <a href={i.link} target="_blank" rel="noreferrer" className="min-w-0 truncate text-sm text-azul">{i.link}</a>
+                  <a href={i.link} target="_blank" rel="noreferrer" className="min-w-0 truncate text-sm text-azul">{i.descricao || i.link}</a>
                 ) : (
                   <p className="min-w-0 truncate text-sm text-tinta">{i.descricao}</p>
                 )}

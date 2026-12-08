@@ -4,13 +4,16 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { sbBrowser } from "@/lib/supabase-browser";
 import { linkWhatsapp } from "@/lib/whatsapp";
 import { juntarRepetidos, mensagemImovel, type SugestaoMercado } from "@/lib/mercado";
+import { desvios } from "@/lib/mercado-quase";
+import { registarEnvio } from "@/lib/mercado-envio";
+import type { PerfilComprador, Zona } from "@/lib/oportunidades";
 
 // Imóveis do mercado para um comprador: ao abrir a ficha (e logo a seguir a criar o comprador) procura na base
 // partilhada os anúncios que servem e mostra-os numa fila de cartões com foto, nota da IA e o link do anúncio.
-const NOMES_PORTAL: Record<string, string> = { idealista: "idealista", imovirtual: "Imovirtual", supercasa: "SUPERCASA", casasapo: "Casa Sapo", casafari: "CASAFARI", olx: "OLX", custojusto: "CustoJusto" };
-const eur = (n: number) => `${Math.round(n).toLocaleString("pt-PT")} €`;
+export const NOMES_PORTAL: Record<string, string> = { idealista: "idealista", imovirtual: "Imovirtual", supercasa: "SUPERCASA", casasapo: "Casa Sapo", casafari: "CASAFARI", olx: "OLX", custojusto: "CustoJusto" };
+export const eur = (n: number) => `${Math.round(n).toLocaleString("pt-PT")} €`;
 
-function Foto({ src, alt }: { src: string | null; alt: string }) {
+export function Foto({ src, alt }: { src: string | null; alt: string }) {
   const [falhou, setFalhou] = useState(false);
   if (!src || falhou)
     return (
@@ -25,23 +28,33 @@ function Foto({ src, alt }: { src: string | null; alt: string }) {
 }
 
 function corNota(n: number) {
-  return n >= 8 ? "bg-verde text-tinta" : n >= 5 ? "bg-ambar-fundo text-ambar-texto" : "bg-black/60 text-white";
+  return n >= 8 ? "bg-verde-suave text-tinta" : n >= 5 ? "bg-ambar-fundo text-ambar-texto" : "bg-black/60 text-white";
 }
 
-export default function ImoveisMercado({ compradorId, nome, telemovel, versao = 0 }: { compradorId: string; nome: string; telemovel: string | null; versao?: number }) {
-  const [itens, setItens] = useState<SugestaoMercado[] | null>(null);
+type Item = SugestaoMercado & { fora?: string[] };
+
+export default function ImoveisMercado({ compradorId, nome, telemovel, versao = 0, aoEnviar }: { compradorId: string; nome: string; telemovel: string | null; versao?: number; aoEnviar?: () => void }) {
+  const [itens, setItens] = useState<Item[] | null>(null);
   const [aProcurar, setAProcurar] = useState(false);
   const [aviso, setAviso] = useState<string | null>(null);
 
   const carregar = useCallback(async () => {
-    const { data } = await sbBrowser()
-      .from("sugestoes_mercado")
-      .select("id, comprador_id, nota, porque, confirmar, estado, motivo, imoveis_mercado(*)")
-      .eq("comprador_id", compradorId)
-      .neq("estado", "descartada");
+    const sb = sbBrowser();
+    const [{ data }, { data: perfil }, { data: zonas }] = await Promise.all([
+      sb.from("sugestoes_mercado").select("id, comprador_id, nota, porque, confirmar, estado, motivo, imoveis_mercado(*)").eq("comprador_id", compradorId).neq("estado", "descartada"),
+      sb.from("compradores").select("tipo_imovel, tipologia_minima, expectativa_valor, orcamentos").eq("id", compradorId).maybeSingle(),
+      sb.from("comprador_zonas").select("distrito, concelho, freguesia").eq("comprador_id", compradorId),
+    ]);
     // anúncios que já não aparecem há meses (ativo = false) saem da lista
-    const lista = ((data ?? []) as unknown as SugestaoMercado[]).filter((s) => s.imoveis_mercado && s.imoveis_mercado.ativo !== false);
-    lista.sort((a, b) => (b.nota ?? -1) - (a.nota ?? -1) || b.imoveis_mercado.primeiro_visto.localeCompare(a.imoveis_mercado.primeiro_visto));
+    // saem também os que deixaram de servir quando se mudaram os critérios (os já enviados ficam)
+    const lista = ((data ?? []) as unknown as SugestaoMercado[])
+      .filter((s) => s.imoveis_mercado && s.imoveis_mercado.ativo !== false)
+      .flatMap((s): Item[] => {
+        const falha = perfil ? desvios(perfil as unknown as PerfilComprador, (zonas ?? []) as Zona[], s.imoveis_mercado) : [];
+        return falha === null && s.estado !== "enviada" ? [] : [{ ...s, fora: falha ?? [] }];
+      });
+    // os certos primeiro, depois os quase; dentro de cada grupo, pela nota
+    lista.sort((a, b) => a.fora!.length - b.fora!.length || (b.nota ?? -1) - (a.nota ?? -1) || b.imoveis_mercado.primeiro_visto.localeCompare(a.imoveis_mercado.primeiro_visto));
     setItens(lista);
   }, [compradorId]);
 
@@ -75,7 +88,11 @@ export default function ImoveisMercado({ compradorId, nome, telemovel, versao = 
 
   const primeiro = nome.split(" ")[0];
   const cartoes = juntarRepetidos(itens ?? []);
-  const novas = cartoes.filter((s) => s.estado === "nova").length;
+  const enviados = cartoes.filter((s) => s.estado === "enviada").length;
+  const porVer = cartoes.filter((s) => s.estado === "nova");
+  const quase = porVer.filter((s) => s.fora?.length).length;
+  const certos = porVer.length - quase;
+  const resumo = [certos === 1 ? "1 certo" : certos ? `${certos} certos` : "Nenhum certo", quase ? `${quase} quase` : null, enviados ? (enviados === 1 ? "1 enviado" : `${enviados} enviados`) : null].filter(Boolean).join(" · ");
 
   return (
     <section className="space-y-3 rounded-3xl border border-linha bg-white py-5">
@@ -91,7 +108,7 @@ export default function ImoveisMercado({ compradorId, nome, telemovel, versao = 
             </span>
           </h3>
           <p className="text-xs text-secundario">
-            {aProcurar ? `A procurar para ${primeiro}…` : cartoes.length ? `${cartoes.length} que podem servir${novas ? ` · ${novas} por ver` : ""}` : "Do idealista e outros portais"}
+            {aProcurar ? `A procurar para ${primeiro}…` : cartoes.length ? resumo : "Do idealista e outros portais"}
           </p>
         </div>
         <button
@@ -137,6 +154,7 @@ export default function ImoveisMercado({ compradorId, nome, telemovel, versao = 
                   <p className="text-lg font-bold leading-tight text-tinta">{i.preco ? eur(i.preco) : "Preço por saber"}</p>
                   <p className="line-clamp-2 text-sm font-medium leading-snug text-tinta">{i.titulo}</p>
                   {meta && <p className="text-xs text-secundario">{meta}</p>}
+                  {!!s.fora?.length && <p className="self-start rounded-full bg-ambar-fundo px-2.5 py-0.5 text-xs font-semibold text-ambar-texto">{s.fora.join(", ")}</p>}
                   {s.repetidos.length > 0 && (
                     <p className="text-xs text-secundario">
                       Também em:{" "}
@@ -164,8 +182,9 @@ export default function ImoveisMercado({ compradorId, nome, telemovel, versao = 
                         onClick={() => {
                           window.open(whats, "_blank", "noopener");
                           mudar(s, "enviada");
+                          registarEnvio(compradorId, i).then(() => aoEnviar?.());
                         }}
-                        className="min-h-[40px] flex-1 rounded-full bg-verde text-sm font-semibold text-tinta"
+                        className="min-h-[40px] flex-1 rounded-full bg-tinta text-sm font-semibold text-white"
                       >
                         WhatsApp
                       </button>

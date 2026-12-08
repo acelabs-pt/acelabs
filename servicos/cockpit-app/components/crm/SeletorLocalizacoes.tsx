@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { DISTRITOS, concelhosDe, etiquetaLocal, freguesiasDe, type Local } from "@/lib/localizacoes";
 
 const SELECT = "w-full rounded-lg border border-black/10 bg-white px-2.5 py-1.5 text-sm disabled:opacity-50";
@@ -14,22 +14,27 @@ const mesmaZona = (a: Local, b: Local) =>
 export default function SeletorLocalizacoes({
   valor,
   onChange,
+  onPendente,
 }: {
   valor: Local[];
   onChange: (v: Local[]) => void;
+  /** O que está escolhido mas ainda não foi adicionado: quem guarda o formulário não o pode perder. */
+  onPendente?: (v: Local[]) => void;
 }) {
   const [distrito, setDistrito] = useState("");
   const [concelho, setConcelho] = useState("");
   const [marcadas, setMarcadas] = useState<string[]>([]);
 
   const freguesias = freguesiasDe(distrito, concelho);
+  const escolha: Local[] = !distrito ? [] : marcadas.length ? marcadas.map((f) => ({ distrito, concelho, freguesia: f })) : [concelho ? { distrito, concelho } : { distrito }];
+  useEffect(() => {
+    onPendente?.(escolha);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- só quando muda a escolha
+  }, [distrito, concelho, marcadas]);
 
   function adicionar() {
     if (!distrito) return;
-    const novas: Local[] = marcadas.length
-      ? marcadas.map((f) => ({ distrito, concelho, freguesia: f }))
-      : [concelho ? { distrito, concelho } : { distrito }];
-    onChange([...valor, ...novas.filter((n) => !valor.some((z) => mesmaZona(z, n)))]);
+    onChange([...valor, ...escolha.filter((n) => !valor.some((z) => mesmaZona(z, n)))]);
     setDistrito("");
     setConcelho("");
     setMarcadas([]);
@@ -56,7 +61,10 @@ export default function SeletorLocalizacoes({
           ))}
         </ul>
       ) : (
-        <p className="text-sm text-secundario">Ainda sem zonas.</p>
+        !escolha.length && <p className="text-sm text-secundario">Ainda sem zonas.</p>
+      )}
+      {onPendente && escolha.some((n) => !valor.some((z) => mesmaZona(z, n))) && (
+        <p className="text-sm text-azul-escuro">Ao guardar entra também: {escolha.map(etiquetaLocal).join("; ")}</p>
       )}
 
       <div className="space-y-2 rounded-lg border border-black/10 p-3">

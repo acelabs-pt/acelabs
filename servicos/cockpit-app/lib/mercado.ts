@@ -284,6 +284,10 @@ export function eArrendamento(titulo: string, preco: number | null | undefined, 
 }
 const eCasa = (tipo: string | null, tipologia: string | null) => tipo === "Apartamento" || tipo === "Moradia" || (!tipo && !!tipologia);
 
+// Onde acabam os anúncios num alerta, e textos de botões que não são o título.
+const RODAPE = /Ver todos os an(?:ú|&uacute;)ncios|Este an(?:ú|&uacute;)ncio ajusta-se/i;
+const BOTAO = /^(ver( \d+)? fotos?|ver an[úu]ncio|contactar|ver mais)$/i;
+
 export function lerAlerta(html: string, portal = "idealista", contexto = ""): AnuncioLido[] {
   const re = /<a\b[^>]*\bhref="([^"]+)"[^>]*>/gi;
   const inicios: { id: string; link: string; pos: number }[] = [];
@@ -295,12 +299,14 @@ export function lerAlerta(html: string, portal = "idealista", contexto = ""): An
     inicios.push({ ...r, pos: m.index });
   }
   const lidos: AnuncioLido[] = inicios.map((x, n) => {
-    const bloco = html.slice(x.pos, n + 1 < inicios.length ? inicios[n + 1].pos : x.pos + 6000);
+    // Os emails verdadeiros trazem milhares de caracteres de HTML por anúncio: o último vai até ao rodapé, não a um tamanho curto.
+    const ate = html.slice(x.pos, n + 1 < inicios.length ? inicios[n + 1].pos : x.pos + 40000);
+    const bloco = ate.split(RODAPE)[0].replace(/<[^>]*$/, ""); // sem a etiqueta cortada a meio
     const texto = limpar(bloco);
     // título: o texto do primeiro link deste anúncio que tenha texto (o da foto não tem)
     let titulo = "";
     const ancoras = /<a\b[^>]*\bhref="([^"]+)"[^>]*>([\s\S]*?)<\/a>/gi;
-    for (let a; !titulo && (a = ancoras.exec(bloco)); ) if (reconhecer(a[1], portal)?.id === x.id) titulo = limpar(a[2]);
+    for (let a; !titulo && (a = ancoras.exec(bloco)); ) if (reconhecer(a[1], portal)?.id === x.id && !BOTAO.test(limpar(a[2]))) titulo = limpar(a[2]);
     const foto = [...bloco.matchAll(/<img\b[^>]*\bsrc="(https:[^"]+)"/gi)].map((m) => entidades(m[1])).find((s) => !/(logo|icon|badge|pixel|track|spacer)/i.test(s)) ?? null;
     const preco = precoDe(texto);
     const resumo = texto
@@ -390,5 +396,20 @@ export function juntarRepetidos<T extends { imoveis_mercado: ImovelMercado }>(li
     saida.push(novo);
     if (chave) grupos.set(chave, novo);
   }
+  return saida;
+}
+
+/**
+ * Os anúncios a mostrar em "Procurar imóveis": juntam-se os repetidos de cada comprador e vai-se um a um por comprador
+ * (o melhor de cada, depois o segundo de cada...), para os 10 não serem todos do mesmo.
+ */
+export function escolherDez<T extends { comprador_id: string; nota: number | null; imoveis_mercado: ImovelMercado }>(lista: T[], quantos = 10): (T & { repetidos: T[] })[] {
+  const melhores = [...lista].sort((a, b) => (b.nota ?? -1) - (a.nota ?? -1) || b.imoveis_mercado.primeiro_visto.localeCompare(a.imoveis_mercado.primeiro_visto));
+  const porComprador = new Map<string, T[]>();
+  for (const s of melhores) porComprador.set(s.comprador_id, [...(porComprador.get(s.comprador_id) ?? []), s]);
+  const filas = [...porComprador.values()].map((v) => juntarRepetidos(v));
+  const saida: (T & { repetidos: T[] })[] = [];
+  for (let volta = 0; saida.length < quantos && filas.some((v) => v.length > volta); volta++)
+    for (const v of filas) if (v[volta] && saida.length < quantos) saida.push(v[volta]);
   return saida;
 }

@@ -75,7 +75,8 @@ export default async function AcessoCockpit({ tester, socio }: { tester: Tester;
   }
 
   // Ainda sem conta: criar.
-  const base = tester.agencia || tester.nome;
+  // Cada tester tem a sua empresa, com o nome da pessoa: duas da mesma agência não podem ver os clientes uma da outra.
+  const base = tester.nome;
   const meu = ["pedro", "miguel"].find((n) => socio.toLowerCase().startsWith(n)) ?? "";
   return (
     <Cartao titulo="Acesso ao Cockpit" acao={<Etiqueta cor="cinza">Sem conta</Etiqueta>}>
@@ -92,18 +93,6 @@ export default async function AcessoCockpit({ tester, socio }: { tester: Tester;
           logo pronta e a password aparece aqui: dás-lha e ela muda-a depois. Com <b className="text-tinta">convite</b>, ela recebe um email para escolher a password.
           Cada pessoa só vê os dados da sua empresa.
         </p>
-        {dados.empresas.length > 0 && (
-          <div>
-            <label htmlFor="ac-existente" className={rotulo}>Empresa</label>
-            <select id="ac-existente" name="empresa_existente" defaultValue="" className={campo}>
-              <option value="">Empresa nova (preencher abaixo)</option>
-              {dados.empresas.map((e) => (
-                <option key={e.codigo} value={e.codigo}>Juntar a {e.nome} ({e.codigo})</option>
-              ))}
-            </select>
-            <p className="mt-1 text-sm text-secundario">Um colega de uma agência que já está no Cockpit entra na empresa dela e vê os mesmos clientes.</p>
-          </div>
-        )}
         <div className="grid gap-4 sm:grid-cols-2 [&>*]:min-w-0">
           <div>
             <label htmlFor="ac-nome" className={rotulo}>Nome da empresa nova</label>

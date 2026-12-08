@@ -2,7 +2,9 @@
 // testes/dados-mercado/) e casos inventados para o que esse email não tem.
 import { readFileSync } from "node:fs";
 import path from "node:path";
-import { lerAlerta, zonaDoTexto, serveAoComprador, entidades, portalDoRemetente, normalizarAnuncio, textoComLinks, juntarRepetidos } from "@/lib/mercado";
+import { lerAlerta, zonaDoTexto, serveAoComprador, entidades, portalDoRemetente, normalizarAnuncio, textoComLinks, juntarRepetidos, escolherDez } from "@/lib/mercado";
+import { desvios, escolherQuase } from "@/lib/mercado-quase";
+import { zonasFinais } from "@/components/crm/FormComprador";
 
 const ok = (nome: string, cond: boolean, extra = "") => console.log(`${cond ? "OK   " : "FALHA"} ${nome}${extra ? ": " + extra : ""}`);
 
@@ -91,6 +93,44 @@ ok("sem preço nem tipologia fica de fora", normalizarAnuncio({ link: "https://w
 const repetido = (id: string, preco: number | null, area: number | null) => ({ id, imoveis_mercado: { preco, area_m2: area, tipologia: "T3", concelho: "Braga" } as any });
 const juntos = juntarRepetidos([repetido("a", 265000, 108), repetido("b", 265000, 108.2), repetido("c", 265000, 95), repetido("d", null, 108), repetido("e", null, 108)]);
 ok("o mesmo imóvel repetido fica num só cartão", juntos.map((x) => x.id).join("") === "acde" && juntos[0].repetidos.map((x) => x.id).join("") === "b", juntos.map((x) => x.id).join(""));
+
+// Alerta imediato verdadeiro (um só anúncio): milhares de caracteres de HTML entre a foto e o preço, e a foto diz "Ver 3 fotos".
+const enchimento = '<div class="mj-column-per-100" style="font-size:13px;text-align:left">'.repeat(150);
+const so = lerAlerta(
+  '<a href="https://www.idealista.pt/imovel/90000099/"><img src="https://img4.idealista.pt/a.jpg">Ver 3 fotos</a>' + enchimento +
+    '<a href="https://www.idealista.pt/imovel/90000099/">Moradia independente em Merelim (São Pedro) e Frossos</a>' + enchimento +
+    "<p>480.000 € 1.644 €/m²</p>" + enchimento + "<p>T4 292 m2</p><p>Ver todos os anúncios de Casas em Braga</p><p>T1 desde 90.000 €</p>",
+  "idealista", "Casas e apartamentos em Braga",
+)[0];
+ok("alerta imediato: título é o do anúncio", so?.titulo === "Moradia independente em Merelim (São Pedro) e Frossos", String(so?.titulo));
+ok("alerta imediato: preço, tipologia e área apesar do HTML comprido", so?.preco === 480000 && so?.tipologia === "T4" && so?.area_m2 === 292, `${so?.preco} ${so?.tipologia} ${so?.area_m2}`);
+ok("alerta imediato: sem HTML nem rodapé no resumo", !/<|Ver todos/.test(so?.resumo ?? ""), String(so?.resumo).slice(0, 80));
+
+// "Procurar imóveis": 10, a revezar entre compradores
+const sug = (comprador_id: string, n: number, nota: number | null) => ({ id: comprador_id + n, comprador_id, nota, imoveis_mercado: { preco: 100000 + n, area_m2: 90, tipologia: "T2", concelho: "Braga", primeiro_visto: "2026-12-01" } as any });
+const muitas = [...Array.from({ length: 20 }, (_, n) => sug("A", n, 9)), sug("B", 50, 4), sug("C", 60, null)];
+const dez = escolherDez(muitas);
+ok("procurar: são 10", dez.length === 10, String(dez.length));
+ok("procurar: cada comprador aparece logo no início", dez.slice(0, 3).map((x) => x.comprador_id).join("") === "ABC", dez.map((x) => x.comprador_id).join(""));
+ok("procurar: com menos de 10 mostra os que há", escolherDez([sug("A", 1, 5), sug("A", 2, 8)]).map((x) => x.id).join() === "A2,A1");
+
+// Quase certos: falham uma coisa só, nunca o concelho nem o tipo
+const quer = { tipo_imovel: "Moradia", tipologia_minima: "T3", expectativa_valor: 300000, orcamentos: null };
+const onde = [{ distrito: "Braga", concelho: "Braga", freguesia: "Gualtar" }];
+const casa = (x: object) => ({ id: "x", tipo_imovel: "Moradia", tipologia: "T3", distrito: "Braga", concelho: "Braga", freguesia: "Gualtar", preco: 300000, area_m2: 100, primeiro_visto: "2026-12-01", ...x }) as any;
+ok("quase: o certo não tem falhas", desvios(quer, onde, casa({}))?.length === 0);
+ok("quase: outra freguesia", desvios(quer, onde, casa({ freguesia: "Nogueira" }))?.[0] === "Noutra freguesia");
+ok("quase: 15% acima", desvios(quer, onde, casa({ preco: 345000 }))?.[0] === "15% acima do orçamento");
+ok("quase: um quarto a menos dentro do orçamento", desvios(quer, onde, casa({ tipologia: "T2", preco: 280000 }))?.[0] === "T2 em vez de T3");
+ok("quase: duas falhas não entra", desvios(quer, onde, casa({ freguesia: "Nogueira", preco: 345000 })) === null);
+ok("quase: 25% acima não entra", desvios(quer, onde, casa({ preco: 375000 })) === null);
+ok("quase: o concelho nunca se alarga", desvios(quer, onde, casa({ concelho: "Barcelos", freguesia: "x" })) === null);
+ok("quase: o tipo nunca se alarga", desvios(quer, onde, casa({ tipo_imovel: "Apartamento" })) === null);
+const mercado = [casa({ id: "certo" }), casa({ id: "f1", freguesia: "Nogueira", preco: 290000 }), casa({ id: "f2", freguesia: "Lamas", preco: 280000 }), casa({ id: "p1", preco: 345000 }), casa({ id: "t1", tipologia: "T2", preco: 250000 })];
+const quaseEscolhidos = escolherQuase(quer, onde, mercado, new Set(["f2"]), 3).map((x) => x.id).join();
+ok("quase: reveza motivos, sem os certos nem os já sugeridos", quaseEscolhidos === "f1,p1,t1", quaseEscolhidos);
+const zv = zonasFinais({ zonas: [{ distrito: "Braga", concelho: "Braga", freguesia: "" }], pendentes: [{ distrito: "Braga", concelho: "Barcelos", freguesia: "" }], distrito: "", concelho: "", freguesia: "" } as any);
+ok("formulário: a zona por adicionar conta na mesma", zv.map((z) => z.concelho).join() === "Braga,Barcelos", zv.map((z) => z.concelho).join());
 
 // 6. Regras (iguais às do SQL)
 const zonas = [{ distrito: "Braga", concelho: "Guimarães", freguesia: null }];

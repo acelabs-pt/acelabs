@@ -116,10 +116,10 @@ const ESQUEMA_AVALIACAO = {
 export type Avaliacao = { id: string; nota: number; porque: string; confirmar: string };
 
 // O nome do comprador não se envia: não faz falta para avaliar.
-export async function avaliarImoveis(notas: string, imoveis: ImovelMercado[]): Promise<Avaliacao[] | null> {
+export async function avaliarImoveis(notas: string, imoveis: ImovelMercado[], fora: Map<string, string> = new Map()): Promise<Avaliacao[] | null> {
   if (!process.env.ANTHROPIC_API_KEY || !imoveis.length) return null;
   const lista = imoveis
-    .map((i) => `- id ${i.id}: ${i.titulo ?? ""}; ${i.preco ?? "?"} EUR; ${i.tipologia ?? ""}; ${i.area_m2 ? i.area_m2 + " m2; " : ""}${i.concelho ?? ""}; ${i.resumo ?? ""}`)
+    .map((i) => `- id ${i.id}: ${i.titulo ?? ""}; ${i.preco ?? "?"} EUR; ${i.tipologia ?? ""}; ${i.area_m2 ? i.area_m2 + " m2; " : ""}${i.concelho ?? ""}; ${i.resumo ?? ""}${fora.has(i.id) ? `; FORA DO PEDIDO: ${fora.get(i.id)}` : ""}`)
     .join("\n");
   try {
     const r = await new Anthropic().messages.create({
@@ -129,7 +129,7 @@ export async function avaliarImoveis(notas: string, imoveis: ImovelMercado[]): P
       messages: [
         {
           role: "user",
-          content: `És assistente de um consultor imobiliário em Portugal. Estes imóveis já cumprem a zona, o tipo, a tipologia e o orçamento do comprador; avalia se lhe servem mesmo, usando só o que está no texto de cada anúncio e as notas do consultor.
+          content: `És assistente de um consultor imobiliário em Portugal. Estes imóveis já cumprem a zona, o tipo, a tipologia e o orçamento do comprador, exceto os que dizem "FORA DO PEDIDO" (há poucos certos e mostram-se os mais próximos: a nota deles reflete essa falha e nunca passa de 7). Avalia se lhe servem mesmo, usando só o que está no texto de cada anúncio e as notas do consultor.
 Notas do consultor: ${notas || "(sem notas: avalia pelos critérios gerais)"}
 Imóveis:
 ${lista}

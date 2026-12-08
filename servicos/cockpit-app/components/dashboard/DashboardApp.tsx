@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import Metas from "@/components/dashboard/Metas";
 import Hoje from "@/components/dashboard/Hoje";
+import AtalhoImoveis from "@/components/dashboard/AtalhoImoveis";
 import { carregarDados, type Dados } from "@/lib/painel";
 import { contar, garantirTarefasSemanais, type Contagens } from "@/lib/comprador";
 import { guardarEcra, lerEcra } from "@/lib/cacheEcra";
@@ -68,6 +69,7 @@ export default function DashboardApp() {
           {new Date().toLocaleDateString("pt-PT", { weekday: "long", day: "numeric", month: "long" })}
         </p>
       </div>
+      <AtalhoImoveis />
       {erro && <p className="rounded-xl bg-red-50 px-4 py-3 text-sm text-red-700">{erro}</p>}
       {!dados ? (
         !erro && <p className="text-sm text-secundario">A carregar...</p>

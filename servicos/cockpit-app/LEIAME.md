@@ -324,3 +324,15 @@ Estado (2026-12-05): publicado (SQL, função, cron `google-calendar` e app). Pr
 segredos do Supabase. A permissão é classificada pela Google como não sensível. Falta o teste com uma conta real.
 
 Opções do consultor e botão na janela da tarefa publicados a 2026-12-05. Ver PASSAGEM-GOOGLE-CALENDAR.md.
+
+### Procurar imóveis, quase certos e envio (2026-12-08)
+
+- **Ecrã "Procurar imóveis"** (`/imoveis`, cartão no Dashboard): 10 anúncios de cada vez para os compradores que ainda procuram,
+  a revezar entre eles, com filtro por comprador. Deslizar para a direita envia por WhatsApp, para a esquerda remove; há "Desfazer".
+- **Quase certos** (`lib/mercado-quase.ts`): com menos de 5 anúncios certos, juntam-se até 12 que falham uma coisa só (outra
+  freguesia do concelho, até 20% acima do orçamento, ou um quarto a menos). O concelho e o tipo nunca se alargam. Aparecem
+  identificados, não geram avisos e a IA dá-lhes no máximo 7. A mesma conta esconde sugestões antigas que deixaram de servir.
+- **Enviar** um anúncio regista-o na lista de imóveis do comprador e passa um lead a "Imóveis enviados" (`lib/mercado-envio.ts`).
+- **Formulário do comprador:** mostra quantos anúncios servem enquanto se preenche (sem IA) e a zona escolhida conta mesmo sem
+  carregar em "Adicionar zona".
+- **Custo da IA** (medido a 2026-12-08, claude-haiku-5-5): cerca de 0,0012 USD por avaliação de 12 anúncios.

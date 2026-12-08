@@ -5,6 +5,7 @@ import { Campo, Escolha, Euros, InputEuros, Texto } from "@/components/crm/Campo
 import type { Localizacao } from "@/components/crm/SeletorLocalizacao";
 import SeletorLocalizacao from "@/components/crm/SeletorLocalizacao";
 import SeletorLocalizacoes from "@/components/crm/SeletorLocalizacoes";
+import PreVisaoMercado from "@/components/mercado/PreVisaoMercado";
 import { atualizarPorProprietario } from "@/lib/oportunidades";
 import { paraProprietario, type ValoresProprietario } from "@/components/crm/FormProprietario";
 import type { Proprietario } from "@/lib/proprietario";
@@ -36,6 +37,8 @@ export type ValoresComprador = {
   freguesia: string;
   // Zonas já escolhidas. distrito/concelho/freguesia acima são só a zona que está a ser escolhida.
   zonas: Localizacao[];
+  /** Escolhidas no seletor mas sem carregar em "Adicionar zona": contam na mesma. */
+  pendentes?: Localizacao[];
   tipologia_minima: string;
   expectativa_valor: string;
   orcamentos: { tipologia: string; valor: string }[];
@@ -114,10 +117,10 @@ export function paraContacto(v: ValoresComprador) {
 
 const mesmaZona = (a: Localizacao, b: Localizacao) => a.distrito === b.distrito && a.concelho === b.concelho && a.freguesia === b.freguesia;
 
-/** Zonas escolhidas, mais a que ficou a meio no seletor (para não se perder se não carregar em "Juntar zona"). */
+/** Zonas escolhidas, mais o que ficou a meio no seletor (para não se perder se não carregar em "Adicionar zona"). */
 export function zonasFinais(v: ValoresComprador): Localizacao[] {
-  const meio = { distrito: v.distrito, concelho: v.concelho, freguesia: v.freguesia };
-  return meio.distrito && !v.zonas.some((z) => mesmaZona(z, meio)) ? [...v.zonas, meio] : v.zonas;
+  const meio = [...(v.pendentes ?? []), { distrito: v.distrito, concelho: v.concelho, freguesia: v.freguesia }];
+  return meio.reduce((lista, m) => (m.distrito && !lista.some((z) => mesmaZona(z, m)) ? [...lista, m] : lista), v.zonas);
 }
 
 export const nomeZona = (z: Localizacao) => [z.distrito, z.concelho, z.freguesia].filter(Boolean).join(", ");
@@ -198,6 +201,7 @@ export default function FormComprador({
   onSubmit: (v: ValoresComprador) => void;
 }) {
   const [v, setV] = useState(inicial);
+  const [versaoZonas, setVersaoZonas] = useState(0); // limpa o seletor depois de "Usar o concelho todo"
   const set = <K extends keyof ValoresComprador>(k: K) => (valor: ValoresComprador[K]) =>
     setV((x) => ({ ...x, [k]: valor }));
 
@@ -256,10 +260,28 @@ export default function FormComprador({
         </div>
         {/* seletor do Miguel (várias freguesias de uma vez); grava em comprador_zonas via guardarZonas */}
         <SeletorLocalizacoes
+          key={versaoZonas}
           valor={v.zonas.map((z) => ({ distrito: z.distrito, concelho: z.concelho || undefined, freguesia: z.freguesia || undefined }))}
           onChange={(ls) => setV((x) => ({ ...x, zonas: ls.map((l) => ({ distrito: l.distrito, concelho: l.concelho ?? "", freguesia: l.freguesia ?? "" })) }))}
+          onPendente={(ls) => setV((x) => ({ ...x, pendentes: ls.map((l) => ({ distrito: l.distrito, concelho: l.concelho ?? "", freguesia: l.freguesia ?? "" })) }))}
         />
         <Euros label="Expectativa de valor" value={v.expectativa_valor} onChange={set("expectativa_valor")} />
+        <PreVisaoMercado
+          perfil={{
+            tipo_imovel: v.tipo_imovel || null,
+            tipologia_minima: v.tipologia_minima || null,
+            expectativa_valor: Number(v.expectativa_valor) || null,
+            orcamentos: v.orcamentos.filter((o) => o.tipologia && o.valor).map((o) => ({ tipologia: o.tipologia, valor: Number(o.valor) })),
+          }}
+          zonas={zonasFinais(v).map((z) => ({ distrito: z.distrito, concelho: z.concelho || null, freguesia: z.freguesia || null }))}
+          aoAlargar={() => {
+            setVersaoZonas((n) => n + 1);
+            setV((x) => {
+              const largas = zonasFinais(x).map((z) => ({ ...z, freguesia: "" }));
+              return { ...x, distrito: "", concelho: "", freguesia: "", pendentes: [], zonas: largas.filter((z, i) => largas.findIndex((y) => mesmaZona(y, z)) === i) };
+            });
+          }}
+        />
         <Campo label="Orçamento por tipologia (opcional)">
           <div className="space-y-2">
             {v.orcamentos.map((o, i) => (
