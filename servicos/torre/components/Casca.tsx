@@ -12,13 +12,13 @@ import { Logotipo } from "@/components/Logotipo";
 
 /** Tudo o que rodeia as páginas: menu lateral (ou gaveta no telemóvel), pesquisa, largar faturas e avisos. */
 export default function Casca({ nome, contadores, children }: { nome: string; contadores: { faturas: number; movimentos: number }; children: React.ReactNode }) {
-  const [modo, setModo] = useState<Modo>("auto");
+  const [modo, setModo] = useState<Modo>("aberta");
   const [gaveta, setGaveta] = useState(false);
   const caminho = usePathname();
 
   useEffect(() => {
     try {
-      const m = localStorage.getItem("torre_menu");
+      const m = localStorage.getItem("torre_menu2");
       if (m === "aberta" || m === "fechada") setModo(m);
     } catch {
       /* sem armazenamento: fica no automático */
@@ -33,12 +33,11 @@ export default function Casca({ nome, contadores, children }: { nome: string; co
   }, [gaveta]);
 
   function alternar() {
-    const largo = window.matchMedia("(min-width: 1024px)").matches;
-    const aberto = modo === "aberta" || (modo === "auto" && largo);
+    const aberto = modo === "aberta";
     const novo: Modo = aberto ? "fechada" : "aberta";
     setModo(novo);
     try {
-      localStorage.setItem("torre_menu", novo);
+      localStorage.setItem("torre_menu2", novo);
     } catch {
       /* ignora */
     }
