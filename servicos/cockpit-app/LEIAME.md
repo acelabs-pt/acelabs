@@ -327,7 +327,7 @@ Opções do consultor e botão na janela da tarefa publicados a 2026-12-05. Ver 
 
 ### Procurar imóveis, quase certos e envio (2026-12-08)
 
-- **Ecrã "Procurar imóveis"** (`/imoveis`, cartão no Dashboard): 10 anúncios de cada vez para os compradores que ainda procuram,
+- **Ecrã "Procurar imóveis"** (`/imoveis`): 10 anúncios de cada vez para os compradores que ainda procuram,
   a revezar entre eles, com filtro por comprador. Deslizar para a direita envia por WhatsApp, para a esquerda remove; há "Desfazer".
 - **Quase certos** (`lib/mercado-quase.ts`): com menos de 5 anúncios certos, juntam-se até 12 que falham uma coisa só (outra
   freguesia do concelho, até 20% acima do orçamento, ou um quarto a menos). O concelho e o tipo nunca se alargam. Aparecem
@@ -347,5 +347,4 @@ Opções do consultor e botão na janela da tarefa publicados a 2026-12-05. Ver 
   `sugestoes_mercado`; os últimos 15 motivos do comprador vão para a IA na avaliação seguinte.
 - **Notas baixas escondidas:** abaixo de 5/10 ficam atrás de "Ver mais N com nota baixa".
 - **Cartões compactos** em `/imoveis`: tocar abre os botões; a dica de deslizar só aparece nas 3 primeiras visitas.
-- **Dashboard:** o atalho mostra quantos anúncios novos há para os compradores que procuram.
 - O "porque" da IA já não repete preço, tipologia, área nem zona (estão no cartão).
