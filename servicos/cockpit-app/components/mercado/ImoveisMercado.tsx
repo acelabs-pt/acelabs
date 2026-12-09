@@ -1,11 +1,13 @@
 "use client";
 
+import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { sbBrowser } from "@/lib/supabase-browser";
 import { linkWhatsapp } from "@/lib/whatsapp";
-import { juntarRepetidos, mensagemImovel, type SugestaoMercado } from "@/lib/mercado";
+import { juntarRepetidos, mensagemImovel, visivel, type SugestaoMercado } from "@/lib/mercado";
+import { useEnvioPendente } from "@/components/mercado/envio";
+import PainelRemovido from "@/components/mercado/PainelRemovido";
 import { desvios } from "@/lib/mercado-quase";
-import { registarEnvio } from "@/lib/mercado-envio";
 import type { PerfilComprador, Zona } from "@/lib/oportunidades";
 
 // Imóveis do mercado para um comprador: ao abrir a ficha (e logo a seguir a criar o comprador) procura na base
@@ -37,6 +39,8 @@ export default function ImoveisMercado({ compradorId, nome, telemovel, versao = 
   const [itens, setItens] = useState<Item[] | null>(null);
   const [aProcurar, setAProcurar] = useState(false);
   const [aviso, setAviso] = useState<string | null>(null);
+  const [verBaixas, setVerBaixas] = useState(false);
+  const [removido, setRemovido] = useState<{ ids: string[]; chave: number } | null>(null);
 
   const carregar = useCallback(async () => {
     const sb = sbBrowser();
@@ -80,14 +84,28 @@ export default function ImoveisMercado({ compradorId, nome, telemovel, versao = 
     carregar().then(procurar);
   }, [carregar, procurar, versao]);
 
-  async function mudar(s: SugestaoMercado & { repetidos: SugestaoMercado[] }, estado: "enviada" | "descartada") {
+  const envio = useEnvioPendente(() => {
+    carregar();
+    aoEnviar?.();
+  });
+
+  async function remover(s: SugestaoMercado & { repetidos: SugestaoMercado[] }) {
     const ids = [s.id, ...s.repetidos.map((x) => x.id)]; // os repetidos do mesmo imóvel mudam juntos
-    setItens((v) => (estado === "descartada" ? (v ?? []).filter((x) => !ids.includes(x.id)) : (v ?? []).map((x) => (ids.includes(x.id) ? { ...x, estado } : x))));
-    await sbBrowser().from("sugestoes_mercado").update({ estado }).in("id", ids);
+    setItens((v) => (v ?? []).filter((x) => !ids.includes(x.id)));
+    setRemovido({ ids, chave: Date.now() });
+    await sbBrowser().from("sugestoes_mercado").update({ estado: "descartada", motivo_descarte: null }).in("id", ids);
+  }
+
+  async function desfazer(ids: string[]) {
+    setRemovido(null);
+    await sbBrowser().from("sugestoes_mercado").update({ estado: "nova" }).in("id", ids);
+    await carregar();
   }
 
   const primeiro = nome.split(" ")[0];
-  const cartoes = juntarRepetidos(itens ?? []);
+  const todosCartoes = juntarRepetidos(itens ?? []);
+  const baixas = todosCartoes.filter((s) => !visivel(s)).length;
+  const cartoes = verBaixas ? todosCartoes : todosCartoes.filter(visivel);
   const enviados = cartoes.filter((s) => s.estado === "enviada").length;
   const porVer = cartoes.filter((s) => s.estado === "nova");
   const quase = porVer.filter((s) => s.fora?.length).length;
@@ -110,6 +128,11 @@ export default function ImoveisMercado({ compradorId, nome, telemovel, versao = 
           <p className="text-xs text-secundario">
             {aProcurar ? `A procurar para ${primeiro}…` : cartoes.length ? resumo : "Do idealista e outros portais"}
           </p>
+          {porVer.length > 1 && (
+            <Link href={`/imoveis?c=${compradorId}&varios=1`} className="text-xs font-semibold text-azul-escuro">
+              Enviar vários de uma vez
+            </Link>
+          )}
         </div>
         <button
           onClick={procurar}
@@ -132,8 +155,15 @@ export default function ImoveisMercado({ compradorId, nome, telemovel, versao = 
             </div>
           ))}
         </div>
-      ) : !itens.length ? (
-        <p className="px-5 text-sm text-secundario">Ainda não há anúncios que encaixem. A base é atualizada várias vezes por dia e esta lista enche sozinha.</p>
+      ) : !cartoes.length ? (
+        <p className="px-5 text-sm text-secundario">
+          {baixas ? `Só há anúncios com nota baixa (${baixas}). ` : "Ainda não há anúncios que encaixem. A base é atualizada várias vezes por dia e esta lista enche sozinha."}
+          {baixas > 0 && (
+            <button onClick={() => setVerBaixas(true)} className="font-semibold text-azul-escuro">
+              Ver mesmo assim
+            </button>
+          )}
+        </p>
       ) : (
         <ul className="flex snap-x snap-mandatory gap-3 overflow-x-auto scroll-px-5 px-5 pb-1 [scrollbar-width:none]">
           {cartoes.map((s) => {
@@ -142,6 +172,7 @@ export default function ImoveisMercado({ compradorId, nome, telemovel, versao = 
             const meta = [i.tipologia, i.area_m2 ? `${Math.round(i.area_m2)} m²` : null, zona, NOMES_PORTAL[i.portal] ?? i.portal].filter(Boolean).join(" · ");
             const descida = i.preco_anterior && i.preco ? i.preco_anterior - i.preco : 0;
             const whats = telemovel ? linkWhatsapp(telemovel, mensagemImovel(nome, i)) : null;
+            const ids = [s.id, ...s.repetidos.map((x) => x.id)];
             return (
               <li key={s.id} className="flex w-[82%] max-w-[320px] shrink-0 snap-start flex-col overflow-hidden rounded-2xl border border-linha bg-white">
                 <a href={i.link} target="_blank" rel="noopener noreferrer" className="relative block aspect-[16/9] overflow-hidden bg-black/5">
@@ -181,15 +212,14 @@ export default function ImoveisMercado({ compradorId, nome, telemovel, versao = 
                       <button
                         onClick={() => {
                           window.open(whats, "_blank", "noopener");
-                          mudar(s, "enviada");
-                          registarEnvio(compradorId, i).then(() => aoEnviar?.());
+                          envio.pedir({ compradorId, nome, ids, imoveis: [{ link: i.link, titulo: i.titulo, preco: i.preco }] });
                         }}
                         className="min-h-[40px] flex-1 rounded-full bg-tinta text-sm font-semibold text-white"
                       >
                         WhatsApp
                       </button>
                     )}
-                    <button onClick={() => mudar(s, "descartada")} aria-label="Não serve" className="min-h-[40px] w-10 shrink-0 rounded-full bg-black/5 text-secundario">
+                    <button onClick={() => remover(s)} aria-label="Não serve" className="min-h-[40px] w-10 shrink-0 rounded-full bg-black/5 text-secundario">
                       ✕
                     </button>
                   </div>
@@ -197,8 +227,17 @@ export default function ImoveisMercado({ compradorId, nome, telemovel, versao = 
               </li>
             );
           })}
+          {baixas > 0 && !verBaixas && (
+            <li className="flex w-40 shrink-0 snap-start items-center">
+              <button onClick={() => setVerBaixas(true)} className="min-h-[44px] w-full rounded-2xl bg-black/5 px-3 text-sm font-semibold text-secundario">
+                Ver mais {baixas} com nota baixa
+              </button>
+            </li>
+          )}
         </ul>
       )}
+      {envio.elemento}
+      {removido && !envio.elemento && <PainelRemovido key={removido.chave} ids={removido.ids} onFechar={() => setRemovido(null)} onDesfazer={() => desfazer(removido.ids)} />}
     </section>
   );
 }

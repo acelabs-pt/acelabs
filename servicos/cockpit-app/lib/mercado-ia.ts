@@ -116,7 +116,7 @@ const ESQUEMA_AVALIACAO = {
 export type Avaliacao = { id: string; nota: number; porque: string; confirmar: string };
 
 // O nome do comprador não se envia: não faz falta para avaliar.
-export async function avaliarImoveis(notas: string, imoveis: ImovelMercado[], fora: Map<string, string> = new Map()): Promise<Avaliacao[] | null> {
+export async function avaliarImoveis(notas: string, imoveis: ImovelMercado[], fora: Map<string, string> = new Map(), descartados = ""): Promise<Avaliacao[] | null> {
   if (!process.env.ANTHROPIC_API_KEY || !imoveis.length) return null;
   const lista = imoveis
     .map((i) => `- id ${i.id}: ${i.titulo ?? ""}; ${i.preco ?? "?"} EUR; ${i.tipologia ?? ""}; ${i.area_m2 ? i.area_m2 + " m2; " : ""}${i.concelho ?? ""}; ${i.resumo ?? ""}${fora.has(i.id) ? `; FORA DO PEDIDO: ${fora.get(i.id)}` : ""}`)
@@ -131,9 +131,11 @@ export async function avaliarImoveis(notas: string, imoveis: ImovelMercado[], fo
           role: "user",
           content: `És assistente de um consultor imobiliário em Portugal. Estes imóveis já cumprem a zona, o tipo, a tipologia e o orçamento do comprador, exceto os que dizem "FORA DO PEDIDO" (há poucos certos e mostram-se os mais próximos: a nota deles reflete essa falha e nunca passa de 7). Avalia se lhe servem mesmo, usando só o que está no texto de cada anúncio e as notas do consultor.
 Notas do consultor: ${notas || "(sem notas: avalia pelos critérios gerais)"}
-Imóveis:
+${descartados ? `O consultor já pôs de parte estes anúncios para este comprador, com o motivo. Usa-os para perceber o que ele não quer e baixa a nota aos parecidos:
+${descartados}
+` : ""}Imóveis:
 ${lista}
-Para cada imóvel: nota de 0 a 10; "porque" numa frase curta em português de Portugal; "confirmar" com o que o anúncio não esclarece e importa a este comprador, em poucas palavras e sem começar por "Confirmar" (por exemplo "se tem elevador"; vazio se nada). Não inventes factos. Cada frase é lida sozinha, ao lado do seu anúncio: nunca escrevas ids nem compares com outros anúncios.`,
+Para cada imóvel: nota de 0 a 10; "porque" numa frase curta em português de Portugal, com o que o anúncio diz e não se vê nos números (estado, extras, exposição, localização), sem repetir o preço, a tipologia, a área nem a zona, que já estão à vista; "confirmar" com o que o anúncio não esclarece e importa a este comprador, em poucas palavras e sem começar por "Confirmar" (por exemplo "se tem elevador"; vazio se nada). Não inventes factos. Cada frase é lida sozinha, ao lado do seu anúncio: nunca escrevas ids nem compares com outros anúncios.`,
         },
       ],
     });

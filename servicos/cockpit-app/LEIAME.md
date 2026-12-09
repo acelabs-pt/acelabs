@@ -336,3 +336,16 @@ Opções do consultor e botão na janela da tarefa publicados a 2026-12-05. Ver 
 - **Formulário do comprador:** mostra quantos anúncios servem enquanto se preenche (sem IA) e a zona escolhida conta mesmo sem
   carregar em "Adicionar zona".
 - **Custo da IA** (medido a 2026-12-08, claude-haiku-5-5): cerca de 0,0012 USD por avaliação de 12 anúncios.
+
+### Melhorias de uso (2026-12-09)
+
+- **Envio confirmado:** abrir o WhatsApp já não marca como enviado. Ao voltar à app pergunta "Enviaste X a Nome?" e só o
+  "Sim, enviei" regista (`components/mercado/envio.tsx`, guarda o pedido em `sessionStorage` durante 3 horas).
+- **Vários de uma vez:** "Escolher vários" em `/imoveis` (ou "Enviar vários de uma vez" na ficha, `/imoveis?c=<id>&varios=1`)
+  junta imóveis do mesmo comprador numa só mensagem numerada. As mensagens levam o preço.
+- **Motivo ao remover:** "Porque não serve?" (Caro, Zona, Estado, Tipologia, Pequeno, Já viu) grava `motivo_descarte` em
+  `sugestoes_mercado`; os últimos 15 motivos do comprador vão para a IA na avaliação seguinte.
+- **Notas baixas escondidas:** abaixo de 5/10 ficam atrás de "Ver mais N com nota baixa".
+- **Cartões compactos** em `/imoveis`: tocar abre os botões; a dica de deslizar só aparece nas 3 primeiras visitas.
+- **Dashboard:** o atalho mostra quantos anúncios novos há para os compradores que procuram.
+- O "porque" da IA já não repete preço, tipologia, área nem zona (estão no cartão).

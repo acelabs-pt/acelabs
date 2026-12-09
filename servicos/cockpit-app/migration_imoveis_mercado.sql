@@ -67,6 +67,10 @@ create table if not exists sugestoes_mercado (
 );
 alter table sugestoes_mercado add column if not exists motivo text not null default 'novo';
 alter table sugestoes_mercado add column if not exists avisada boolean not null default false;
+-- Porque o agente pôs o anúncio de parte (Caro, Zona, Estado...): a IA usa-o nas avaliações seguintes do mesmo comprador.
+alter table sugestoes_mercado add column if not exists motivo_descarte text;
+alter table sugestoes_mercado drop constraint if exists sugestoes_mercado_motivo_descarte_check;
+alter table sugestoes_mercado add constraint sugestoes_mercado_motivo_descarte_check check (motivo_descarte is null or length(motivo_descarte) <= 40);
 alter table sugestoes_mercado drop constraint if exists sugestoes_mercado_motivo_check;
 alter table sugestoes_mercado add constraint sugestoes_mercado_motivo_check check (motivo in ('novo', 'baixou'));
 create index if not exists sugestoes_mercado_comprador on sugestoes_mercado (comprador_id, estado);

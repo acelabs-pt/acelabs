@@ -1,8 +1,25 @@
-import Link from "next/link";
-import ContornoVetorial from "@/components/ContornoVetorial";
+"use client";
 
-// Um toque do Dashboard até à lista de anúncios para os compradores.
+import Link from "next/link";
+import { useEffect, useState } from "react";
+import ContornoVetorial from "@/components/ContornoVetorial";
+import { NOTA_MINIMA } from "@/lib/mercado";
+import { ESTADOS_A_PROCURAR } from "@/lib/oportunidades";
+import { sbBrowser } from "@/lib/supabase-browser";
+
+// Um toque do Dashboard até à lista de anúncios para os compradores, com quantos há por ver.
 export default function AtalhoImoveis() {
+  const [porVer, setPorVer] = useState<number | null>(null);
+  useEffect(() => {
+    sbBrowser()
+      .from("sugestoes_mercado")
+      .select("id, compradores!inner(estado)", { count: "exact", head: true })
+      .eq("estado", "nova")
+      .in("compradores.estado", ESTADOS_A_PROCURAR)
+      .or(`nota.is.null,nota.gte.${NOTA_MINIMA}`)
+      .then(({ count }) => setPorVer(count ?? 0));
+  }, []);
+
   return (
     <Link
       href="/imoveis"
@@ -18,6 +35,11 @@ export default function AtalhoImoveis() {
         <span className="block text-[15px] font-semibold text-tinta">Procurar imóveis</span>
         <span className="block truncate text-xs text-secundario">Anúncios para os teus compradores</span>
       </span>
+      {!!porVer && (
+        <span className="shrink-0 rounded-full bg-azul px-2.5 py-1 text-xs font-bold text-white" aria-label={`${porVer} por ver`}>
+          {porVer > 99 ? "99+" : porVer}
+        </span>
+      )}
       <ContornoVetorial />
     </Link>
   );

@@ -4,22 +4,25 @@ import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 import SwipeLinha from "@/components/gestos/SwipeLinha";
 import { Foto, NOMES_PORTAL, eur } from "@/components/mercado/ImoveisMercado";
+import { useEnvioPendente } from "@/components/mercado/envio";
+import PainelRemovido from "@/components/mercado/PainelRemovido";
 import { useToast } from "@/components/Toast";
 import { sbBrowser } from "@/lib/supabase-browser";
 import { linkWhatsapp } from "@/lib/whatsapp";
-import { escolherDez, mensagemImovel, type SugestaoMercado } from "@/lib/mercado";
+import { escolherDez, mensagemVarios, visivel, type SugestaoMercado } from "@/lib/mercado";
 import { desvios, POUCOS } from "@/lib/mercado-quase";
-import { registarEnvio } from "@/lib/mercado-envio";
-import type { PerfilComprador, Zona } from "@/lib/oportunidades";
+import { ESTADOS_A_PROCURAR, type PerfilComprador, type Zona } from "@/lib/oportunidades";
 
 // Procurar imóveis: 10 anúncios de cada vez para os compradores que ainda procuram. Deslizar para a direita envia por
-// WhatsApp, para a esquerda tira da lista; quando um sai, entra o seguinte.
-const A_PROCURAR = ["lead_qualificada", "imoveis_enviados", "visitas_realizadas", "propostas_efetuadas"];
-
+// WhatsApp, para a esquerda tira da lista (e pergunta porquê); quando um sai, entra o seguinte. Em "Escolher vários"
+// juntam-se imóveis do mesmo comprador numa só mensagem. Tocar num cartão mostra o resto e os botões.
 type Comprador = { id: string; nome: string; telemovel: string | null };
 type Item = SugestaoMercado & { fora: string[] };
 type Cartao = Item & { repetidos: Item[] };
 type LinhaComprador = PerfilComprador & { id: string; contactos: { nome: string; telemovel: string | null } | null; comprador_zonas: Zona[] };
+
+const DICA = "cockpit-dica-procurar";
+const idsDe = (c: Cartao) => [c.id, ...c.repetidos.map((x) => x.id)]; // os repetidos do mesmo imóvel mudam juntos
 
 export default function ProcurarImoveis() {
   const { avisar } = useToast();
@@ -28,13 +31,19 @@ export default function ProcurarImoveis() {
   const [so, setSo] = useState<string | null>(null); // filtro por comprador
   const [aProcurar, setAProcurar] = useState(false);
   const [erro, setErro] = useState<string | null>(null);
+  const [aberto, setAberto] = useState<string | null>(null);
+  const [varios, setVarios] = useState(false);
+  const [escolhidos, setEscolhidos] = useState<Cartao[]>([]);
+  const [verBaixas, setVerBaixas] = useState(false);
+  const [removido, setRemovido] = useState<{ ids: string[]; chave: number } | null>(null);
+  const [dica, setDica] = useState(false);
 
   const carregar = useCallback(async () => {
     const sb = sbBrowser();
     const { data: cs, error } = await sb
       .from("compradores")
       .select("id, tipo_imovel, tipologia_minima, expectativa_valor, orcamentos, contactos(nome, telemovel), comprador_zonas(distrito, concelho, freguesia)")
-      .in("estado", A_PROCURAR);
+      .in("estado", ESTADOS_A_PROCURAR);
     if (error) {
       setErro("Não foi possível carregar. Confirma a ligação e tenta outra vez.");
       return null;
@@ -70,11 +79,25 @@ export default function ProcurarImoveis() {
     return { mapa, todas };
   }, []);
 
-  // Ao entrar: mostra o que já há e procura (com nota da IA) para os compradores com poucos anúncios avaliados.
+  const envio = useEnvioPendente((p) => {
+    avisar(`Ficou na ficha de ${p.nome.split(" ")[0]}.`);
+    carregar();
+  });
+
+  // Ao entrar: filtro vindo da ficha (?c=), dica do gesto nas primeiras vezes, e procura (com nota da IA) para os
+  // compradores com poucos anúncios avaliados.
   const feito = useRef(false);
   useEffect(() => {
     if (feito.current) return;
     feito.current = true;
+    const q = new URLSearchParams(window.location.search);
+    if (q.get("c")) setSo(q.get("c"));
+    if (q.get("varios")) setVarios(true);
+    const vezes = Number(localStorage.getItem(DICA) ?? 0);
+    if (vezes < 3) {
+      setDica(true);
+      localStorage.setItem(DICA, String(vezes + 1));
+    }
     (async () => {
       const r = await carregar();
       if (!r) return;
@@ -89,10 +112,9 @@ export default function ProcurarImoveis() {
     })();
   }, [carregar]);
 
-  async function marcar(cartao: Cartao, estado: "nova" | "enviada" | "descartada") {
-    const ids = [cartao.id, ...cartao.repetidos.map((x) => x.id)]; // os repetidos do mesmo imóvel mudam juntos
+  async function mudarEstado(ids: string[], estado: "nova" | "descartada") {
     setSugestoes((v) => v.map((s) => (ids.includes(s.id) ? { ...s, estado } : s)));
-    const { error } = await sbBrowser().from("sugestoes_mercado").update({ estado }).in("id", ids);
+    const { error } = await sbBrowser().from("sugestoes_mercado").update({ estado, motivo_descarte: null }).in("id", ids);
     if (error) {
       avisar("Não ficou guardado. Tenta outra vez.");
       await carregar();
@@ -100,40 +122,65 @@ export default function ProcurarImoveis() {
   }
 
   function remover(cartao: Cartao) {
-    marcar(cartao, "descartada");
-    avisar("Anúncio removido.", { rotulo: "Desfazer", onAcao: () => marcar(cartao, "nova") });
+    const ids = idsDe(cartao);
+    mudarEstado(ids, "descartada");
+    setRemovido({ ids, chave: Date.now() });
   }
 
-  function enviar(cartao: Cartao, c: Comprador) {
+  function enviar(cartoes: Cartao[]) {
+    const c = compradores?.get(cartoes[0].comprador_id);
+    if (!c) return;
     if (!c.telemovel) return avisar(`${c.nome} não tem telemóvel na ficha.`);
-    window.open(linkWhatsapp(c.telemovel, mensagemImovel(c.nome, cartao.imoveis_mercado)), "_blank", "noopener");
-    marcar(cartao, "enviada");
-    const envio = registarEnvio(c.id, cartao.imoveis_mercado);
-    avisar(`Enviado: ficou na ficha de ${c.nome.split(" ")[0]}.`, {
-      rotulo: "Desfazer",
-      onAcao: () => {
-        marcar(cartao, "nova");
-        envio.then((e) => e.anular());
-      },
-    });
+    const imoveis = cartoes.map((x) => x.imoveis_mercado);
+    window.open(linkWhatsapp(c.telemovel, mensagemVarios(c.nome, imoveis)), "_blank", "noopener");
+    envio.pedir({ compradorId: c.id, nome: c.nome, ids: cartoes.flatMap(idsDe), imoveis: imoveis.map(({ link, titulo, preco }) => ({ link, titulo, preco })) });
+    setEscolhidos([]);
+    setVarios(false);
+  }
+
+  function escolher(cartao: Cartao) {
+    if (escolhidos.some((x) => x.id === cartao.id)) return setEscolhidos((v) => v.filter((x) => x.id !== cartao.id));
+    if (escolhidos.length && escolhidos[0].comprador_id !== cartao.comprador_id) {
+      return avisar("Escolhe imóveis do mesmo comprador. Usa o filtro por comprador.");
+    }
+    setEscolhidos((v) => [...v, cartao]);
   }
 
   const porVer = sugestoes.filter((s) => s.estado === "nova");
   const nomes = [...new Set(porVer.map((s) => s.comprador_id))].map((id) => compradores?.get(id)).filter((c): c is Comprador => !!c);
   const escolhido = nomes.some((c) => c.id === so) ? so : null;
+  const doFiltro = porVer.filter((s) => !escolhido || s.comprador_id === escolhido);
+  const baixas = doFiltro.filter((s) => !visivel(s)).length;
+  const filtradas = verBaixas ? doFiltro : doFiltro.filter(visivel);
   // os certos primeiro; os quase só preenchem o que faltar até 10
-  const filtradas = porVer.filter((s) => !escolhido || s.comprador_id === escolhido);
   const certas = escolherDez(filtradas.filter((s) => !s.fora.length));
   const dez = [...certas, ...escolherDez(filtradas.filter((s) => s.fora.length), 10 - certas.length)] as Cartao[];
+  const paraQuem = escolhidos.length ? compradores?.get(escolhidos[0].comprador_id) : null;
 
   return (
-    <div className="mx-auto max-w-xl space-y-4">
-      <div>
-        <h1 className="flex items-center gap-2 text-3xl font-bold tracking-tight text-tinta">
-          Procurar imóveis
-          <span className="rounded-full bg-ambar-fundo px-2 py-0.5 text-[11px] font-semibold tracking-normal text-ambar-texto">Em testes</span>
-        </h1>
-        <p className="text-sm text-secundario">Desliza para a direita para enviar, para a esquerda para remover.</p>
+    <div className={`mx-auto max-w-xl space-y-4 ${varios ? "pb-40" : ""}`}>
+      <div className="flex items-start justify-between gap-3">
+        <div className="min-w-0">
+          <h1 className="flex flex-wrap items-center gap-2 text-3xl font-bold tracking-tight text-tinta">
+            Procurar imóveis
+            <span className="rounded-full bg-ambar-fundo px-2 py-0.5 text-[11px] font-semibold tracking-normal text-ambar-texto">Em testes</span>
+          </h1>
+          {dica && !varios && <p className="text-sm text-secundario">Desliza para a direita para enviar, para a esquerda para remover. Toca para ver mais.</p>}
+          {varios && <p className="text-sm text-secundario">Toca nos imóveis a enviar ao mesmo comprador.</p>}
+        </div>
+        {!!dez.length && (
+          <button
+            onClick={() => {
+              setVarios((v) => !v);
+              setEscolhidos([]);
+              setAberto(null);
+            }}
+            aria-pressed={varios}
+            className={`min-h-[36px] shrink-0 rounded-full px-3.5 text-sm font-semibold ${varios ? "bg-tinta text-white" : "bg-azul-suave text-azul-escuro"}`}
+          >
+            {varios ? "Cancelar" : "Escolher vários"}
+          </button>
+        )}
       </div>
 
       {erro && <p className="rounded-xl bg-red-50 px-4 py-3 text-sm text-red-700">{erro}</p>}
@@ -163,58 +210,156 @@ export default function ProcurarImoveis() {
       ) : !dez.length ? (
         !aProcurar && (
           <div className="rounded-3xl border border-linha bg-white p-5 text-sm text-secundario">
-            {compradores.size ? "Não há anúncios por ver. Quando chegar um que sirva aos teus compradores, aparece aqui." : "Ainda não tens compradores a procurar. Cria um com a zona e o orçamento."}
-            <Link href="/crm/compradores" className="mt-3 block font-semibold text-azul-escuro">
-              Ver compradores
-            </Link>
+            {baixas
+              ? `Só há anúncios com nota baixa (${baixas}).`
+              : compradores.size
+                ? "Não há anúncios por ver. Quando chegar um que sirva aos teus compradores, aparece aqui."
+                : "Ainda não tens compradores a procurar. Cria um com a zona e o orçamento."}
+            {baixas ? (
+              <button onClick={() => setVerBaixas(true)} className="mt-3 block font-semibold text-azul-escuro">
+                Ver mesmo assim
+              </button>
+            ) : (
+              <Link href="/crm/compradores" className="mt-3 block font-semibold text-azul-escuro">
+                Ver compradores
+              </Link>
+            )}
           </div>
         )
       ) : (
-        <ul className="space-y-3">
+        <ul className="space-y-2">
           {dez.map((s) => {
             const i = s.imoveis_mercado;
             const c = compradores.get(s.comprador_id)!;
             const zona = i.freguesia ? i.freguesia.replace(/^União das freguesias de /, "") : i.concelho;
             const meta = [i.tipologia, i.area_m2 ? `${Math.round(i.area_m2)} m²` : null, zona, NOMES_PORTAL[i.portal] ?? i.portal].filter(Boolean).join(" · ");
-            return (
-              <li key={s.id}>
-                <SwipeLinha
-                  direita={{ rotulo: "Enviar", classe: "bg-verde-suave text-tinta", onAcao: () => enviar(s, c) }}
-                  esquerda={{ rotulo: "Remover", classe: "bg-red-50 text-red-700", onAcao: () => remover(s) }}
+            const descida = i.preco_anterior && i.preco ? i.preco_anterior - i.preco : 0;
+            const abrir = aberto === s.id;
+            const marcado = escolhidos.some((x) => x.id === s.id);
+            // em "Escolher vários" o toque é do cartão inteiro: um botão desativado engoliria o clique
+            const Cabeca = varios ? "div" : "button";
+            const cartao = (
+              <article
+                {...(varios
+                  ? {
+                      role: "checkbox",
+                      "aria-checked": marcado,
+                      tabIndex: 0,
+                      onClick: () => escolher(s),
+                      onKeyDown: (e: React.KeyboardEvent) => {
+                        if (e.key === " " || e.key === "Enter") {
+                          e.preventDefault();
+                          escolher(s);
+                        }
+                      },
+                    }
+                  : {})}
+                className={`cursor-pointer rounded-2xl border bg-white p-2.5 ${marcado ? "border-azul ring-2 ring-azul/30" : "border-linha"}`}
+              >
+                <Cabeca
+                  {...(varios
+                    ? {}
+                    : { type: "button" as const, onClick: () => setAberto(abrir ? null : s.id), "aria-expanded": abrir })}
+                  className="flex w-full gap-3 text-left"
                 >
-                  <article className="rounded-2xl border border-linha bg-white p-3">
-                    <p className="mb-2 flex items-center justify-between gap-2 text-xs">
-                      <Link href={`/crm/compradores/${c.id}`} className="min-w-0 truncate font-semibold text-azul-escuro">
-                        Para {c.nome}
-                      </Link>
-                      {s.nota != null && <span className="shrink-0 rounded-full bg-azul-suave px-2 py-0.5 font-bold text-azul-escuro">{s.nota}/10</span>}
-                    </p>
-                    <a href={i.link} target="_blank" rel="noopener noreferrer" className="flex gap-3">
-                      <span className="relative block h-24 w-24 shrink-0 overflow-hidden rounded-xl bg-black/5">
-                        <Foto src={i.foto} alt="" />
+                  <span className="relative block h-[72px] w-[72px] shrink-0 overflow-hidden rounded-xl bg-black/5">
+                    <Foto src={i.foto} alt="" />
+                    {varios && (
+                      <span className={`absolute left-1 top-1 grid h-6 w-6 place-items-center rounded-full border-2 border-white text-xs font-bold ${marcado ? "bg-azul text-white" : "bg-black/30"}`} aria-hidden>
+                        {marcado && (
+                          <svg viewBox="0 0 16 16" className="h-3.5 w-3.5" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+                            <path d="M3 8.5l3.2 3L13 4.5" />
+                          </svg>
+                        )}
                       </span>
-                      <span className="min-w-0 flex-1">
-                        <span className="block text-lg font-bold leading-tight text-tinta">{i.preco ? eur(i.preco) : "Preço por saber"}</span>
-                        <span className="line-clamp-2 text-sm font-medium leading-snug text-tinta">{i.titulo}</span>
-                        <span className="mt-1 block text-xs text-secundario">{meta}</span>
-                      </span>
-                    </a>
-                    {!!s.fora.length && <p className="mt-2 inline-block rounded-full bg-ambar-fundo px-2.5 py-0.5 text-xs font-semibold text-ambar-texto">{s.fora.join(", ")}</p>}
-                    {s.porque && <p className="mt-2 line-clamp-2 text-sm leading-snug text-tinta">{s.porque}</p>}
+                    )}
+                  </span>
+                  <span className="block min-w-0 flex-1">
+                    <span className="flex items-baseline justify-between gap-2">
+                      <span className="text-base font-bold leading-tight text-tinta">{i.preco ? eur(i.preco) : "Preço por saber"}</span>
+                      {s.nota != null && <span className="shrink-0 rounded-full bg-azul-suave px-2 py-0.5 text-xs font-bold text-azul-escuro">{s.nota}/10</span>}
+                    </span>
+                    <span className={`block text-sm font-medium leading-snug text-tinta ${abrir ? "" : "truncate"}`}>{i.titulo}</span>
+                    <span className="block truncate text-xs text-secundario">{meta}</span>
+                    {!escolhido && <span className="block truncate text-xs font-semibold text-azul-escuro">Para {c.nome}</span>}
+                  </span>
+                </Cabeca>
+                {(s.fora.length > 0 || descida > 0) && (
+                  <p className="mt-2 flex flex-wrap gap-1.5">
+                    {descida > 0 && <span className="rounded-full bg-ambar-fundo px-2.5 py-0.5 text-xs font-semibold text-ambar-texto">Baixou {eur(descida)}</span>}
+                    {s.fora.length > 0 && <span className="rounded-full bg-ambar-fundo px-2.5 py-0.5 text-xs font-semibold text-ambar-texto">{s.fora.join(", ")}</span>}
+                  </p>
+                )}
+                {s.porque && <p className={`mt-1.5 text-sm leading-snug text-tinta ${abrir ? "" : "line-clamp-1"}`}>{s.porque}</p>}
+                {abrir && !varios && (
+                  <div onClick={(e) => e.stopPropagation()}>
+                    {s.confirmar && <p className="mt-1 text-xs leading-snug text-ambar-texto">A confirmar: {s.confirmar}</p>}
                     <div className="mt-3 flex gap-2">
-                      <button onClick={() => enviar(s, c)} className="min-h-[40px] flex-1 rounded-full bg-tinta text-sm font-semibold text-white">
+                      <a href={i.link} target="_blank" rel="noopener noreferrer" className="flex min-h-[44px] flex-1 items-center justify-center rounded-full border border-linha text-sm font-semibold text-tinta">
+                        Ver anúncio
+                      </a>
+                      <button onClick={() => enviar([s])} className="min-h-[44px] flex-1 rounded-full bg-tinta text-sm font-semibold text-white">
                         Enviar
                       </button>
-                      <button onClick={() => remover(s)} className="min-h-[40px] flex-1 rounded-full bg-black/5 text-sm font-semibold text-tinta">
+                      <button onClick={() => remover(s)} className="min-h-[44px] flex-1 rounded-full bg-black/5 text-sm font-semibold text-tinta">
                         Remover
                       </button>
                     </div>
-                  </article>
-                </SwipeLinha>
+                    <Link href={`/crm/compradores/${c.id}`} className="mt-2 block text-center text-xs font-semibold text-azul-escuro">
+                      Abrir a ficha de {c.nome.split(" ")[0]}
+                    </Link>
+                  </div>
+                )}
+              </article>
+            );
+            return (
+              <li key={s.id}>
+                {varios ? (
+                  cartao
+                ) : (
+                  <SwipeLinha
+                    direita={{ rotulo: "Enviar", classe: "bg-verde-suave text-tinta", onAcao: () => enviar([s]) }}
+                    esquerda={{ rotulo: "Remover", classe: "bg-red-50 text-red-700", onAcao: () => remover(s) }}
+                  >
+                    {cartao}
+                  </SwipeLinha>
+                )}
               </li>
             );
           })}
+          {baixas > 0 && !verBaixas && (
+            <li>
+              <button onClick={() => setVerBaixas(true)} className="min-h-[44px] w-full rounded-2xl bg-black/5 text-sm font-semibold text-secundario">
+                Ver mais {baixas} com nota baixa
+              </button>
+            </li>
+          )}
         </ul>
+      )}
+
+      {varios && (
+        <div className="print:hidden fixed inset-x-0 bottom-[calc(9.25rem+var(--fundo))] z-30 flex justify-center px-4 md:bottom-6 md:left-56">
+          <button
+            onClick={() => enviar(escolhidos)}
+            disabled={!escolhidos.length}
+            className="min-h-[52px] w-full max-w-md rounded-full bg-tinta text-base font-semibold text-white shadow-lg shadow-black/20 disabled:opacity-50"
+          >
+            {escolhidos.length ? `Enviar ${escolhidos.length === 1 ? "1 imóvel" : `${escolhidos.length} imóveis`} a ${paraQuem?.nome.split(" ")[0] ?? ""}` : "Escolhe os imóveis"}
+          </button>
+        </div>
+      )}
+
+      {envio.elemento}
+      {removido && !envio.elemento && (
+        <PainelRemovido
+          key={removido.chave}
+          ids={removido.ids}
+          onFechar={() => setRemovido(null)}
+          onDesfazer={() => {
+            mudarEstado(removido.ids, "nova");
+            setRemovido(null);
+          }}
+        />
       )}
     </div>
   );

@@ -372,10 +372,31 @@ export function serveAoComprador(perfil: PerfilComprador, zonas: Zona[], i: Pick
   return corresponde(perfil, zonas, { ...i, valor: i.preco });
 }
 
-export function mensagemImovel(nome: string, i: Pick<ImovelMercado, "titulo" | "link">): string {
+const precoTexto = (p: number | null | undefined) => (p ? `${Math.round(p).toLocaleString("pt-PT")} €` : null);
+
+/** Mensagem para o comprador com um imóvel: título, preço e link. O agente pode editá-la no WhatsApp antes de enviar. */
+export function mensagemImovel(nome: string, i: Pick<ImovelMercado, "titulo" | "link"> & { preco?: number | null }): string {
   const primeiro = nome.split(" ")[0];
-  return `Olá ${primeiro}, encontrei este imóvel que pode ser do seu interesse: ${i.titulo ?? "imóvel"}\n${i.link}\nQuer que marque uma visita?`;
+  const linha = [i.titulo ?? "Imóvel", precoTexto(i.preco)].filter(Boolean).join(", ");
+  return `Olá ${primeiro}, encontrei este imóvel que pode ser do seu interesse:\n${linha}\n${i.link}\n\nQuer que marque uma visita?`;
 }
+
+/** Vários imóveis numa só mensagem, numerados, para o comprador responder com os números. */
+export function mensagemVarios(nome: string, imoveis: (Pick<ImovelMercado, "titulo" | "link"> & { preco?: number | null })[]): string {
+  if (imoveis.length === 1) return mensagemImovel(nome, imoveis[0]);
+  const primeiro = nome.split(" ")[0];
+  const lista = imoveis.map((i, n) => `${n + 1}. ${[i.titulo ?? "Imóvel", precoTexto(i.preco)].filter(Boolean).join(", ")}\n${i.link}`).join("\n\n");
+  return `Olá ${primeiro}, separei ${imoveis.length} imóveis que podem ser do seu interesse:\n\n${lista}\n\nDiga-me os números dos que quer visitar.`;
+}
+
+/** Porque um anúncio não serve (escolhido ao remover); a IA usa-os nas avaliações seguintes do mesmo comprador. */
+export const MOTIVOS_DESCARTE = ["Caro", "Zona", "Estado", "Tipologia", "Pequeno", "Já viu"];
+
+/** Abaixo desta nota da IA o anúncio fica escondido atrás de "Ver mais". */
+export const NOTA_MINIMA = 5;
+
+/** Os que se mostram logo: enviados, ainda sem nota, ou com nota de NOTA_MINIMA para cima. */
+export const visivel = (s: { nota: number | null; estado: string }) => s.estado === "enviada" || s.nota == null || s.nota >= NOTA_MINIMA;
 
 /**
  * O mesmo imóvel aparece muitas vezes (em vários portais, ou publicado duas vezes): com o mesmo preço, área, tipologia

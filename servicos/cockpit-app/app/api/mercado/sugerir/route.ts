@@ -64,9 +64,23 @@ export async function POST(req: NextRequest) {
     .slice(0, MAXIMO);
   if (!lista.length) return NextResponse.json({ novas: Number(novas ?? 0), alargadas, avaliadas: 0 });
 
+  // o que o agente já pôs de parte para este comprador, e porquê (os últimos 15)
+  const { data: postos } = await sb
+    .from("sugestoes_mercado")
+    .select("motivo_descarte, imoveis_mercado(titulo, preco, tipologia, concelho)")
+    .eq("comprador_id", compradorId)
+    .eq("estado", "descartada")
+    .not("motivo_descarte", "is", null)
+    .order("created_at", { ascending: false })
+    .limit(15);
+  const descartados = ((postos ?? []) as unknown as { motivo_descarte: string; imoveis_mercado: Pick<ImovelMercado, "titulo" | "preco" | "tipologia" | "concelho"> | null }[])
+    .filter((p) => p.imoveis_mercado)
+    .map((p) => `- ${p.imoveis_mercado!.titulo ?? "imóvel"} (${[p.imoveis_mercado!.preco ? p.imoveis_mercado!.preco + " EUR" : null, p.imoveis_mercado!.tipologia, p.imoveis_mercado!.concelho].filter(Boolean).join(", ")}): ${p.motivo_descarte}`)
+    .join("\n");
+
   const contacto = c.contactos as unknown as { observacoes: string | null };
   const fora = new Map(lista.flatMap((s) => (falhas(s)!.length ? [[s.imoveis_mercado!.id, falhas(s)!.join(", ")] as const] : [])));
-  const avaliacoes = await avaliarImoveis(contacto.observacoes ?? "", lista.map((s) => s.imoveis_mercado!), fora);
+  const avaliacoes = await avaliarImoveis(contacto.observacoes ?? "", lista.map((s) => s.imoveis_mercado!), fora, descartados);
   if (!avaliacoes) return NextResponse.json({ novas: Number(novas ?? 0), alargadas, avaliadas: 0, ia: false });
 
   const porImovel = new Map(avaliacoes.map((a) => [a.id, a]));

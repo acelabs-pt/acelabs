@@ -2,7 +2,7 @@
 // testes/dados-mercado/) e casos inventados para o que esse email não tem.
 import { readFileSync } from "node:fs";
 import path from "node:path";
-import { lerAlerta, zonaDoTexto, serveAoComprador, entidades, portalDoRemetente, normalizarAnuncio, textoComLinks, juntarRepetidos, escolherDez } from "@/lib/mercado";
+import { lerAlerta, zonaDoTexto, serveAoComprador, entidades, portalDoRemetente, normalizarAnuncio, textoComLinks, juntarRepetidos, escolherDez, mensagemImovel, mensagemVarios, visivel } from "@/lib/mercado";
 import { desvios, escolherQuase } from "@/lib/mercado-quase";
 import { zonasFinais } from "@/components/crm/FormComprador";
 
@@ -131,6 +131,14 @@ const quaseEscolhidos = escolherQuase(quer, onde, mercado, new Set(["f2"]), 3).m
 ok("quase: reveza motivos, sem os certos nem os já sugeridos", quaseEscolhidos === "f1,p1,t1", quaseEscolhidos);
 const zv = zonasFinais({ zonas: [{ distrito: "Braga", concelho: "Braga", freguesia: "" }], pendentes: [{ distrito: "Braga", concelho: "Barcelos", freguesia: "" }], distrito: "", concelho: "", freguesia: "" } as any);
 ok("formulário: a zona por adicionar conta na mesma", zv.map((z) => z.concelho).join() === "Braga,Barcelos", zv.map((z) => z.concelho).join());
+
+// Mensagens e notas baixas
+const um = mensagemImovel("Ana Silva", { titulo: "Moradia T4 em Merelim", link: "https://x/1", preco: 480000 });
+ok("mensagem: primeiro nome, preço e link", um.startsWith("Olá Ana,") && um.includes("Moradia T4 em Merelim, 480") && um.includes("https://x/1"), um.split("\n")[1]);
+const tres = mensagemVarios("Ana Silva", [1, 2, 3].map((n) => ({ titulo: "Casa " + n, link: "https://x/" + n, preco: null })));
+ok("vários: numerados numa só mensagem", tres.includes("separei 3 imóveis") && tres.includes("3. Casa 3\nhttps://x/3"));
+ok("vários: com um só é a mensagem normal", mensagemVarios("Ana", [{ titulo: "Casa", link: "l", preco: null }]) === mensagemImovel("Ana", { titulo: "Casa", link: "l", preco: null }));
+ok("nota baixa escondida, sem nota e enviados à vista", !visivel({ nota: 4, estado: "nova" }) && visivel({ nota: null, estado: "nova" }) && visivel({ nota: 2, estado: "enviada" }) && visivel({ nota: 5, estado: "nova" }));
 
 // 6. Regras (iguais às do SQL)
 const zonas = [{ distrito: "Braga", concelho: "Guimarães", freguesia: null }];
