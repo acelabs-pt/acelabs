@@ -92,7 +92,7 @@
   nav{padding:26px 0;position:relative;z-index:5;}
   nav .wrap{display:flex;align-items:center;justify-content:space-between;}
   .logo{display:flex;align-items:center;}
-  .logo img{height:20px;width:auto;display:block;}
+  .logo img{height:30px;width:auto;display:block;}
   .nav-right{display:flex;align-items:center;gap:28px;}
   .nav-burger{display:none;flex:none;width:44px;height:44px;margin-right:-10px;border:none;background:none;padding:0;cursor:pointer;flex-direction:column;align-items:center;justify-content:center;gap:5px;}
   .nav-burger span{display:block;width:20px;height:2px;background:#1d1d1f;border-radius:2px;transition:transform .2s ease,opacity .2s ease;}
@@ -292,7 +292,7 @@
 
   footer{padding:56px 0 28px;border-top:1px solid var(--line);}
   .footer-top{display:flex;justify-content:space-between;gap:40px;flex-wrap:wrap;padding-bottom:36px;}
-  .footer-brand img{height:18px;width:auto;display:block;}
+  .footer-brand img{height:26px;width:auto;display:block;}
   .footer-tagline{margin-top:12px;font-size:13.5px;color:var(--ink-2);line-height:1.5;max-width:240px;}
   .footer-cols{display:flex;gap:56px;flex-wrap:wrap;}
   .footer-col{display:flex;flex-direction:column;gap:10px;}
@@ -646,7 +646,7 @@
 
 <nav>
   <div class="wrap">
-    <a class="logo" href="index.html"><img src="ace-labs-logo.png" alt="Ace Labs"></a>
+    <a class="logo" href="index.html"><img src="ace-labs-logo.svg" alt="Ace Labs"></a>
     <div class="nav-right">
       <a class="nav-link" href="solucoes.html">Serviços</a>
       <a class="nav-link" href="empresa.html">Empresa</a>
@@ -659,7 +659,9 @@
     <a href="servicos/cpcv-ia.html">CPCV com IA</a>
     <a href="servicos/cockpit.html">Cockpit</a>
     <a href="servicos/painel-de-gestao.html">Painel de Gestão</a>
+    <a href="servicos/servicos-personalizados.html">Automações personalizadas</a>
     <a href="agentes.html">Para agentes</a>
+    <a href="agencias.html">Para agências</a>
     <a href="empresa.html">Empresa</a>
   </div>
 </nav>
@@ -680,7 +682,7 @@
             </span>
             <span>
               <h2>Sou agente imobiliário</h2>
-              <p>Leads, angariações e calendário num só lugar, no telemóvel.</p>
+              <p>Leads, angariações e agenda no telemóvel, com IA a ajudar.</p>
             </span>
             <span class="path-go" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
           </a>
@@ -782,7 +784,7 @@
         <li class="tk-chip"><span class="tk-ic tk-ck"><svg viewBox="0 0 24 24"><path d="M16 3h5v5"/><path d="M4 20L21 3"/><path d="M21 16v5h-5"/><path d="M15 15l6 6"/><path d="M4 4l5 5"/></svg></span><b>Cockpit</b>T2 em Gualtar bate com 3 compradores</li>
         <li class="tk-chip"><span class="tk-ic tk-pn"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg></span><b>Painel</b>Fatura da luz encontrada no email</li>
         <li class="tk-chip is-warn"><span class="tk-ic tk-cpcv"><svg viewBox="0 0 24 24"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/></svg></span><b>CPCV</b>Falta o código postal do comprador</li>
-        <li class="tk-chip"><span class="tk-ic tk-ck"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="3"/><path d="M3 10h18M8 2v4M16 2v4"/></svg></span><b>Cockpit</b>Visita amanhã às 15h, no calendário do telemóvel</li>
+        <li class="tk-chip"><span class="tk-ic tk-ck"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="3"/><path d="M3 10h18M8 2v4M16 2v4"/></svg></span><b>Cockpit</b>Visita amanhã às 15h, já no Google Calendar</li>
         <li class="tk-chip"><span class="tk-ic tk-cpcv"><svg viewBox="0 0 24 24"><path d="M12 3l1.8 4.9L19 10l-5.2 2.1L12 17l-1.8-4.9L5 10l5.2-2.1z"/><path d="M19 17l.7 1.8 1.8.7-1.8.7L19 22l-.7-1.8-1.8-.7 1.8-.7z"/></svg></span><b>CPCV</b>Contrato lido de ponta a ponta pela IA</li>
         <li class="tk-chip"><span class="tk-ic tk-pn"><svg viewBox="0 0 24 24"><path d="M3 3v18h18"/><path d="M7 15l4-4 3 3 5-6"/></svg></span><b>Painel</b>Yield líquida da carteira atualizada</li>
       </ul>
@@ -821,11 +823,11 @@
           <span class="go-ic"><svg viewBox="0 0 24 24"><rect x="6" y="2" width="12" height="20" rx="3"/><path d="M11 18h2"/></svg></span>
           <span class="go-tag">Para agentes</span>
           <h3>Cockpit</h3>
-          <p class="go-desc">O CRM de bolso: funil, WhatsApp e chamada, agenda e alertas.</p>
+          <p class="go-desc">O CRM de bolso: funil com automações, IA, WhatsApp e agenda.</p>
           <ul class="go-pts">
-            <li>Avisa quando um imóvel bate com um comprador</li>
-            <li>Importa as listas que já tens em Excel</li>
-            <li>Instala-se no telemóvel, iPhone ou Android</li>
+            <li>A IA sugere os imóveis certos para cada comprador</li>
+            <li>Visitas e tarefas no Google Calendar, sozinhas</li>
+            <li>No telemóvel, iPhone ou Android</li>
           </ul>
           <span class="go-more">Experimentar <span aria-hidden="true">&rarr;</span></span>
         </a>
@@ -984,8 +986,9 @@
   <div class="wrap">
     <div class="footer-top">
       <div class="footer-brand">
-        <a href="index.html"><img src="ace-labs-logo.png" alt="Ace Labs"></a>
+        <a href="index.html"><img src="ace-labs-logo.svg" alt="Ace Labs"></a>
         <p class="footer-tagline">IA para o setor imobiliário.</p>
+        <a class="footer-mail" href="mailto:geral@acelabs.pt" style="display:inline-block;margin-top:10px;font-size:14px;color:var(--ink-2);text-decoration:none">geral@acelabs.pt</a>
       </div>
       <div class="footer-cols">
         <div class="footer-col">
@@ -1004,12 +1007,14 @@
           <p class="footer-col-title">Empresa</p>
           <a href="empresa.html">Empresa</a>
           <a href="contacto.html">Marcar diagnóstico</a>
+          <a href="privacidade-cockpit.html">Privacidade do Cockpit</a>
+          <a href="https://www.livroreclamacoes.pt/" target="_blank" rel="noopener">Livro de Reclamações</a>
         </div>
       </div>
     </div>
     <div class="footer-bottom">
-      <span>© 2026 Ace Labs</span>
-      <span>Braga</span>
+      <span>© 2026 ACE LABS, LDA · NIPC 519749111</span>
+      <span>Rua do Assento, 556, 4820-762 Fafe</span>
     </div>
   </div>
 </footer>

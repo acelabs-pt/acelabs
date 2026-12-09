@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="204.1087109375 121.17375915527344 476.92369140625 476.92369140625" role="img" aria-labelledby="logo-title">
+<title id="logo-title">Ace Labs</title>
+<defs>
+ <linearGradient id="right" gradientUnits="userSpaceOnUse" x1="470" y1="344" x2="615" y2="545">
+  <stop offset="0" stop-color="#00068F"/><stop offset=".30" stop-color="#0012C6"/><stop offset=".65" stop-color="#001CF3"/><stop offset="1" stop-color="#004CFF"/>
+ </linearGradient>
+ <linearGradient id="left" gradientUnits="userSpaceOnUse" x1="320" y1="205" x2="499" y2="485">
+  <stop offset="0" stop-color="#5AF0F5"/><stop offset=".23" stop-color="#24B9FA"/><stop offset=".47" stop-color="#087EFC"/><stop offset=".72" stop-color="#0055FC"/><stop offset="1" stop-color="#0041FC"/>
+ </linearGradient>
+ <linearGradient id="edge" gradientUnits="userSpaceOnUse" x1="324" y1="323" x2="411" y2="375">
+  <stop offset="0" stop-color="#44E6F7" stop-opacity=".9"/><stop offset=".24" stop-color="#16B9F9" stop-opacity=".45"/><stop offset=".65" stop-color="#008CFF" stop-opacity="0"/><stop offset="1" stop-color="#008CFF" stop-opacity="0"/>
+ </linearGradient>
+ <path id="front" d="M 394,213 C 417,177 462,170 492,184 C 521,195 541,219 539,249 C 539,264 535,277 526,292 L 385,511 C 372,531 353,542 330,542 L 297,542 C 264,542 237,522 237,489 C 237,477 240,467 247,456 Z"/>
+</defs>
+<path fill="url(#right)" d="M 487,232 L 639,463 C 647,475 650,489 647,502 C 642,526 622,542 598,542 L 552,542 C 532,542 514,531 502,513 L 397,346 Z"/>
+<use xmlns:xlink="http://www.w3.org/1999/xlink" xlink:href="#front" fill="url(#left)"/>
+<use xmlns:xlink="http://www.w3.org/1999/xlink" xlink:href="#front" fill="url(#edge)"/>
+
+</svg>
