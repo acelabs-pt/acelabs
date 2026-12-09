@@ -14,7 +14,7 @@
 | Email da equipa | Google Workspace (MX `smtp.google.com`) | Ambos | Caixas `miguel@` e `pedro@acelabs.pt` |
 | DNS | Registo do domínio `acelabs.pt` | Pedro | Ver "DNS" abaixo |
 | CPCV com IA | Vercel `cpcv-engine` (equipa `acelabs1`) + Supabase | Pedro | Chave Anthropic na Vercel |
-| Cockpit (ensaio) | Vercel `cockpit` (equipa `acelabs1`), `https://cockpit-gamma-one.vercel.app`; Supabase Demo (desde 2026-10-30; antes o de teste "Cockpit") | Pedro | Publicado por CLI (`vercel deploy --prod` em `servicos/cockpit-app`), com o Git **desligado** de propósito: um push não atualiza nenhum cliente. Um projeto Vercel e um Supabase por cliente. Passos em `servicos/cockpit-app/LEIAME.md` |
+| Cockpit (ensaio) | Vercel `cockpit` (equipa `acelabs1`), `https://cockpit-gamma-one.vercel.app`; Supabase Demo (desde 2026-10-30; antes o de teste "Cockpit") | Pedro | Publicado por CLI (`vercel deploy --prod` em `servicos/cockpit-app`), com o Git **desligado** de propósito: um push não atualiza nenhum cliente. Um só Supabase partilhado, com os clientes separados por `empresa_id` (decisão de 2026-10-30). Passos em `servicos/cockpit-app/LEIAME.md` |
 
 ## Aplicações, bases de dados e pastas (revisto em 2026-10-28)
 
