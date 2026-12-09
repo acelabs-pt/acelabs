@@ -7,11 +7,23 @@ import { campo, rotulo, botaoPrimario } from "@/components/ui";
 // Gerador do contrato de subscrição do Cockpit: o texto vem de content/minuta-contrato-cockpit.md, com os campos do
 // cliente escritos como {{campo}}. O formulário preenche-os e o contrato aparece ao lado; o que falta fica realçado a
 // âmbar. "Imprimir / guardar PDF" imprime só o contrato (uma cópia posta diretamente no body, ver globals.css).
-// A Cláusula 12.ª (garantia de satisfação) é opcional: sem ela, as cláusulas seguintes passam a 12.ª a 16.ª e as
+// A Cláusula 13.ª (garantia de satisfação) é opcional: sem ela, as cláusulas seguintes passam a 13.ª a 17.ª e as
 // remissões ({{n13}} a {{n17}}) acompanham.
+// Os planos e preços são os da apresentação comercial (content/proposta-comercial.html): ao mudar lá, mudar aqui.
 
 type Cliente = { id: string; nome: string; nif: string | null; email: string | null };
 type Campo = { k: string; t: string; dica?: string; largo?: boolean };
+
+const IMPLEMENTACAO = 350; // EUR por consultor
+const PLANOS = {
+  trimestral: { meses: "3", mensal: 170, extenso: "cento e setenta euros" },
+  semestral: { meses: "6", mensal: 130, extenso: "cento e trinta euros" },
+  anual: { meses: "12", mensal: 100, extenso: "cem euros" },
+} as const;
+type Plano = keyof typeof PLANOS;
+const euro = (n: number) => n.toLocaleString("pt-PT", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+// Calculados a partir do número de utilizadores: não contam como campos por preencher.
+const CALCULADOS = ["implementacao_total", "mensal_total"];
 
 const GRUPOS: { titulo: string; campos: Campo[] }[] = [
   {
@@ -32,9 +44,7 @@ const GRUPOS: { titulo: string; campos: Campo[] }[] = [
   {
     titulo: "Condições",
     campos: [
-      { k: "utilizadores", t: "Utilizadores incluídos" },
-      { k: "preco_adicional", t: "Utilizador adicional (EUR/mês)" },
-      { k: "periodo", t: "Período inicial (meses)" },
+      { k: "utilizadores", t: "Utilizadores (consultores)" },
       { k: "data_ativacao", t: "Data de ativação" },
     ],
   },
@@ -60,6 +70,8 @@ const GRUPOS: { titulo: string; campos: Campo[] }[] = [
 
 const ROTULOS: Record<string, string> = Object.fromEntries(GRUPOS.flatMap((g) => g.campos.map((c) => [c.k, c.t])));
 ROTULOS.garantia_valor = "Valor a reembolsar";
+ROTULOS.implementacao_total = "total";
+ROTULOS.mensal_total = "total";
 
 type Valores = Record<string, string>;
 
@@ -192,7 +204,7 @@ export default function GeradorContrato({ modelo, clientes, hoje }: { modelo: st
   const [v, setV] = useState<Valores>({
     cliente_natureza: "sociedade por quotas",
     cliente_cargo: "gerente",
-    periodo: "3",
+    utilizadores: "1",
     local: "Fafe",
     data: hoje,
     foro: "Braga",
@@ -201,6 +213,7 @@ export default function GeradorContrato({ modelo, clientes, hoje }: { modelo: st
     ace_email: "pedro@acelabs.pt",
   });
   const [garantia, setGarantia] = useState(true);
+  const [plano, setPlano] = useState<Plano>("anual");
   const [montado, setMontado] = useState(false);
   useEffect(() => setMontado(true), []);
 
@@ -210,13 +223,26 @@ export default function GeradorContrato({ modelo, clientes, hoje }: { modelo: st
     let t = garantia
       ? modelo.replace(/^<!-- \/?garantia -->\s*$/gm, "")
       : modelo.replace(/<!-- garantia -->[\s\S]*?<!-- \/garantia -->/, "");
-    const base = garantia ? 13 : 12;
+    const base = garantia ? 14 : 13;
     for (let n = 13; n <= 17; n++) t = t.split(`{{n${n}}}`).join(String(base + n - 13));
     return t;
   }, [modelo, garantia]);
 
+  // O que vem do plano escolhido e do número de utilizadores junta-se ao que foi escrito no formulário.
+  const n = /^\d+$/.test((v.utilizadores ?? "").trim()) ? Number(v.utilizadores) : 0;
+  const p = PLANOS[plano];
+  const valores: Valores = {
+    ...v,
+    plano,
+    periodo: p.meses,
+    preco_mensal: euro(p.mensal),
+    preco_extenso: p.extenso,
+    implementacao_total: n ? euro(n * IMPLEMENTACAO) : "",
+    mensal_total: n ? euro(n * p.mensal) : "",
+  };
+
   const usados = useMemo(() => Array.from(new Set(Array.from(md.matchAll(/\{\{(\w+)\}\}/g), (m) => m[1]))), [md]);
-  const faltam = usados.filter((k) => !(v[k] ?? "").trim());
+  const faltam = usados.filter((k) => !CALCULADOS.includes(k) && !(valores[k] ?? "").trim());
 
   function escolherCliente(id: string) {
     const c = clientes.find((x) => x.id === id);
@@ -256,6 +282,18 @@ export default function GeradorContrato({ modelo, clientes, hoje }: { modelo: st
         {GRUPOS.map((g) => (
           <fieldset key={g.titulo} className="space-y-3">
             <legend className="mb-2 text-base font-semibold text-tinta">{g.titulo}</legend>
+            {g.titulo === "Condições" && (
+              <div>
+                <label className={rotulo} htmlFor="c-plano">Plano</label>
+                <select id="c-plano" className={campo} value={plano} onChange={(e) => setPlano(e.target.value as Plano)}>
+                  {(Object.keys(PLANOS) as Plano[]).map((k) => (
+                    <option key={k} value={k}>
+                      {k.charAt(0).toUpperCase() + k.slice(1)}: {PLANOS[k].mensal} EUR por mês, {PLANOS[k].meses} meses
+                    </option>
+                  ))}
+                </select>
+              </div>
+            )}
             <div className="grid grid-cols-2 gap-3">
               {g.campos.map((c) => (
                 <div key={c.k} className={c.largo ? "col-span-2" : ""}>
@@ -291,12 +329,12 @@ export default function GeradorContrato({ modelo, clientes, hoje }: { modelo: st
       </div>
 
       <article className="max-w-4xl rounded-2xl border border-linha bg-white p-6 shadow-sm md:p-10">
-        <Documento md={md} v={v} />
+        <Documento md={md} v={valores} />
       </article>
 
       {montado && createPortal(
         <div id="contrato-impressao" aria-hidden="true">
-          <Documento md={md} v={v} />
+          <Documento md={md} v={valores} />
         </div>,
         document.body,
       )}

@@ -349,11 +349,20 @@ begin
 end $$;
 revoke all on function public.registar_auditoria() from public, anon, authenticated;
 
+-- Consumos da API da Anthropic: saldos lidos na consola, carregamentos e mínimo para avisar. Pode correr-se mais de uma vez.
+create table if not exists public.api_creditos (
+  id uuid primary key default gen_random_uuid(),
+  tipo text not null check (tipo in ('saldo', 'carregamento', 'minimo')),
+  valor bigint not null check (valor >= 0),        -- cêntimos de dólar
+  quando timestamptz not null default now(),
+  nota text
+);
+
 -- Regras de acesso ----------------------------------------------------------------------------------------------------
 do $$
 declare t text;
 begin
-  foreach t in array array['contas', 'categorias', 'entidades', 'subscricoes', 'importacoes', 'movimentos', 'regras', 'socios_movimentos', 'faturas', 'contratos', 'testers', 'marketing_custos', 'objetivos', 'chamadas', 'arranque_clientes', 'reuniao', 'proximos_passos'] loop
+  foreach t in array array['contas', 'categorias', 'entidades', 'subscricoes', 'importacoes', 'movimentos', 'regras', 'socios_movimentos', 'faturas', 'contratos', 'testers', 'marketing_custos', 'objetivos', 'chamadas', 'arranque_clientes', 'reuniao', 'proximos_passos', 'api_creditos'] loop
     execute format('alter table public.%I enable row level security', t);
     execute format('drop policy if exists socios_tudo on public.%I', t);
     execute format('create policy socios_tudo on public.%I for all to authenticated using (public.e_socio()) with check (public.e_socio())', t);

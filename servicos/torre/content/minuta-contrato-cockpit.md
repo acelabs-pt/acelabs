@@ -38,7 +38,7 @@ Para efeitos do presente Contrato, os termos seguintes têm o significado que lh
 1. O presente Contrato tem por objeto:
     1. a prestação, pela Ace Labs, dos serviços de Implementação do Cockpit para o Cliente; e
     2. a concessão ao Cliente, mediante pagamento da Subscrição, do direito não exclusivo e intransmissível de acesso e uso da Plataforma pelos seus Utilizadores, durante a vigência do Contrato.
-2. O número de Utilizadores incluídos na Subscrição é o indicado no Anexo I. Utilizadores adicionais ficam sujeitos às condições aí previstas.
+2. O número de Utilizadores incluídos na Subscrição é o indicado no Anexo I. Por cada Utilizador adicional são devidos o preço da Implementação e a mensalidade do plano em vigor, nos termos das Cláusulas 3.ª e 4.ª.
 3. O Cockpit é disponibilizado em modelo de software como serviço: o Cliente não adquire qualquer cópia do software nem direito de propriedade sobre o mesmo.
 
 ## Cláusula 3.ª - Implementação
@@ -49,14 +49,14 @@ Para efeitos do presente Contrato, os termos seguintes têm o significado que lh
     3. a criação das credenciais dos Utilizadores incluídos na Subscrição;
     4. uma sessão de formação inicial aos Utilizadores, presencial ou à distância, com a duração máxima de 2 horas;
     5. o acompanhamento do arranque durante os primeiros 30 dias após a Data de Ativação.
-2. O preço da Implementação é de **500,00 EUR (quinhentos euros)**, acrescido de IVA à taxa legal em vigor, pago de uma só vez nos termos da Cláusula 4.ª.
+2. O preço da Implementação é de **350,00 EUR (trezentos e cinquenta euros)** por Utilizador, acrescido de IVA à taxa legal em vigor, pago de uma só vez nos termos da Cláusula 4.ª.
 3. A Ace Labs conclui a Implementação no prazo de 15 Dias Úteis a contar da data em que receba do Cliente a informação e os dados necessários e o pagamento do preço da Implementação.
 4. A Implementação considera-se aceite na Data de Ativação, salvo se, nos 5 Dias Úteis seguintes, o Cliente comunicar por escrito desconformidades concretas com o disposto no n.º 1, caso em que a Ace Labs as corrige em prazo razoável.
 5. Não estão incluídos na Implementação, e são orçamentados à parte se pedidos, os desenvolvimentos à medida, as integrações com sistemas de terceiros não previstas no Anexo I, a limpeza ou reconstrução de dados em formato não editável e as sessões de formação adicionais.
 
 ## Cláusula 4.ª - Subscrição, preço e pagamento
 
-1. Pela Subscrição, o Cliente paga à Ace Labs o valor mensal de **200,00 EUR (duzentos euros)**, acrescido de IVA à taxa legal em vigor, para o número de Utilizadores indicado no Anexo I.
+1. Pela Subscrição, no **plano {{plano}}** escolhido pelo Cliente, este paga à Ace Labs o valor mensal de **{{preco_mensal}} EUR ({{preco_extenso}})** por Utilizador, acrescido de IVA à taxa legal em vigor, sem prejuízo dos descontos do programa de referências previsto na Cláusula 12.ª.
 2. A Subscrição é devida a partir da Data de Ativação. O primeiro mês é faturado na Data de Ativação, proporcionalmente aos dias que faltem até ao fim do mês civil; os meses seguintes são faturados no primeiro Dia Útil de cada mês, por antecipação.
 3. O preço da Implementação é faturado na data de assinatura do Contrato.
 4. As faturas são emitidas em formato eletrónico e enviadas para o endereço de correio eletrónico do Cliente indicado no Anexo I, e são pagas no prazo de 8 dias a contar da sua emissão, por transferência bancária para o IBAN indicado na fatura ou por débito direto, se o Cliente o autorizar.
@@ -136,8 +136,17 @@ Para efeitos do presente Contrato, os termos seguintes têm o significado que lh
 4. As limitações previstas nos números anteriores não se aplicam em caso de dolo ou culpa grave, nem aos danos resultantes de violação das obrigações de confidencialidade e de proteção de dados, nem nos demais casos em que a lei não permita a sua exclusão ou limitação.
 5. O Cliente reconhece que o Cockpit é uma ferramenta de organização e que as decisões comerciais tomadas com base na informação nele registada são da sua exclusiva responsabilidade.
 
+## Cláusula 12.ª - Programa de referências
+
+1. Por cada consultor imobiliário que o Cliente referencie à Ace Labs e que subscreva o Cockpit, o Cliente beneficia de um desconto de **15,00 EUR (quinze euros)**, acrescidos do correspondente IVA, na sua subscrição mensal.
+2. Os descontos acumulam até ao máximo de **8 (oito) referências** em simultâneo.
+3. O programa de referências aplica-se apenas aos planos **semestral** e **anual**. O Cliente que subscreva o plano trimestral não beneficia de qualquer desconto por referência.
+4. Cada desconto mantém-se enquanto a subscrição do consultor referenciado e a do Cliente estiverem ambas ativas, e cessa a partir do mês seguinte àquele em que a subscrição do consultor referenciado termine.
+5. Considera-se referenciado o consultor que, não sendo à data cliente nem Utilizador do Cockpit, seja identificado pelo Cliente à Ace Labs, por escrito, antes de subscrever. O desconto aplica-se a partir do primeiro mês faturado após a ativação do consultor referenciado.
+6. O desconto é deduzido na fatura mensal e pode reduzir a mensalidade até 0,00 EUR, mas nunca gera saldo a favor do Cliente, não é convertível em dinheiro nem transita para os meses seguintes, e não se aplica ao preço da Implementação.
+
 <!-- garantia -->
-## Cláusula 12.ª - Garantia de satisfação
+## Cláusula 13.ª - Garantia de satisfação
 
 1. Se, decorridos 12 meses sobre a Data de Ativação, o Cliente não estiver satisfeito com o Cockpit, pode pedir o reembolso de {{garantia_valor}}, desde que se verifiquem cumulativamente as seguintes condições:
     1. o pedido é feito por escrito nos 30 dias seguintes ao fim desse período de 12 meses, com indicação dos motivos;
@@ -191,10 +200,12 @@ Feito em {{local}}, a {{data}}, em dois exemplares de igual valor, ficando um na
 
 | Item | Condição |
 | --- | --- |
-| Implementação | 500,00 EUR + IVA, pago uma vez, faturado na assinatura |
-| Subscrição mensal | 200,00 EUR + IVA por mês, faturado no 1.º Dia Útil de cada mês |
+| Plano escolhido | Plano {{plano}} |
+| Implementação | 350,00 EUR + IVA por Utilizador, pago uma vez, faturado na assinatura. Total: {{implementacao_total}} EUR + IVA |
+| Subscrição mensal | {{preco_mensal}} EUR + IVA por Utilizador e por mês, faturado no 1.º Dia Útil de cada mês. Total: {{mensal_total}} EUR + IVA por mês |
 | Utilizadores incluídos | Até {{utilizadores}} Utilizadores ativos |
-| Utilizador adicional | {{preco_adicional}} EUR + IVA por Utilizador e por mês |
+| Utilizador adicional | 350,00 EUR + IVA de implementação e {{preco_mensal}} EUR + IVA por mês |
+| Programa de referências | 15,00 EUR de desconto mensal por referência ativa, até 8, só nos planos semestral e anual (Cláusula 12.ª) |
 | Período inicial | {{periodo}} meses a contar da Data de Ativação |
 | Renovação | Mensal e automática, denúncia com 30 dias de antecedência |
 | Prazo de pagamento | 8 dias a contar da emissão da fatura |

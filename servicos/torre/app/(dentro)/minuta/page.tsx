@@ -4,7 +4,7 @@ import { exigirSocio } from "@/lib/sessao";
 import { Titulo } from "@/components/ui";
 import GeradorContrato from "@/components/GeradorContrato";
 
-// Contrato de subscrição do Cockpit (implementação 500 EUR + subscrição 200 EUR por mês, mais IVA), gerado por cliente.
+// Contrato de subscrição do Cockpit (implementação 350 EUR + subscrição por plano, por consultor, mais IVA), gerado por cliente.
 // O texto está em content/minuta-contrato-cockpit.md, com os campos do cliente como {{campo}}; os clientes da lista vêm
 // das entidades do tipo cliente (nome, NIF e email preenchem-se sozinhos).
 export default async function Minuta() {
@@ -18,7 +18,7 @@ export default async function Minuta() {
     <>
       <Titulo
         titulo="Contrato do Cockpit"
-        texto="Contrato de subscrição (500 EUR de implementação e 200 EUR por mês, mais IVA). Escolhe o cliente, completa os campos e imprime ou guarda em PDF."
+        texto="Contrato de subscrição com os planos e o programa de referências da proposta comercial. Escolhe o cliente e o plano, completa os campos e imprime ou guarda em PDF."
       />
       <GeradorContrato modelo={modelo} clientes={clientes} hoje={hoje} />
     </>

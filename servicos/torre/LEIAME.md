@@ -199,11 +199,28 @@ Em uso: projeto `acelabs-torre` (`umsfewmuqqdfgffgksbg`) na organização gráti
 - **Sem cópias automáticas:** em Definições, "Descarregar cópia de tudo" (JSON com todas as tabelas), pelo menos uma vez
   por semana. No computador: `npm run copia` grava em `business-center/torre-copias/` (fora do git).
 
+## Consumos da API (2026-12-08)
+
+Menu "Dinheiro" > **Consumos da API** (`/consumos`): saldo estimado de créditos na Anthropic, dias que dura, gasto do mês e dos
+últimos 31 dias por aplicação (nome da chave), por modelo e por dia. Em dólares. Quando o saldo desce do mínimo (10 USD, ajustável)
+ou dá para 14 dias ou menos, aparece um aviso na página e no Início.
+
+- **A Anthropic não tem API para o saldo de créditos.** Um sócio escreve o saldo que a consola mostra ("Acertar o saldo"); a Torre
+  soma os carregamentos registados depois e desconta o gasto desde essa leitura. É uma estimativa; vale a pena acertar de vez em quando.
+- O gasto vem da API Usage and Cost Analytics (beta) e precisa de `ANTHROPIC_ADMIN_KEY` (chave de administrador; só uma conta
+  em organização a consegue criar). A Torre só faz leituras com ela, mas a chave em si pode gerir a organização: guardar na Vercel
+  como variável sensível e nunca no repositório. Sem a chave, a página funciona só com os registos à mão.
+- Dados com até 24 horas de atraso; a Torre guarda-os em cache 15 minutos.
+- Código em `lib/consumos.ts` (contas, testadas) e `lib/consumos-anthropic.ts`. Tabela `api_creditos`
+  (`supabase/migration_consumos.sql`, aplicada a 2026-12-08).
+- Chave `admin_acelabs` criada a 2026-12-08 e leitura confirmada com dados reais. A leitura de faturas da Torre usa a mesma
+  chave do CPCV (`key-cpcv`), por isso o gasto das duas aparece junto.
+
 ## Publicar
 
 Vercel, equipa `acelabs1`, projeto `torre`, por CLI (`vercel deploy --prod` nesta pasta), como o Cockpit. Na Vercel só vão
 `NEXT_PUBLIC_SUPABASE_URL` e `NEXT_PUBLIC_SUPABASE_ANON_KEY` (tipo "config", são públicas por desenho), e como sensíveis
-`CRON_SECRET`, `TORRE_PIN_SEGREDO` e `ANTHROPIC_API_KEY`.
+`CRON_SECRET`, `TORRE_PIN_SEGREDO`, `ANTHROPIC_API_KEY` e `ANTHROPIC_ADMIN_KEY`.
 **A service_role nunca vai para a Vercel**: a app só usa a sessão de quem entrou, e é a base de dados que decide o acesso.
 Depois de publicar, confirmar o login e um ecrã em `https://acelabs-torre.vercel.app`.
 

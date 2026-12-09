@@ -938,3 +938,23 @@ export async function apagarPasso(f: FormData) {
   await s.from("proximos_passos").delete().eq("id", txt(f, "id")).not("arquivado_em", "is", null);
   atualizar();
 }
+
+// Consumos da API da Anthropic (saldo, carregamentos, mínimo) -------------------------------------------------------
+
+export async function criarRegistoCredito(_: Resposta, f: FormData): Promise<Resposta> {
+  const { s } = await exigirSocio();
+  const tipo = txt(f, "tipo");
+  if (!["saldo", "carregamento", "minimo"].includes(tipo)) return { erro: "Tipo inválido." };
+  const valor = paraCentimos(txt(f, "valor").replace(/USD|\$/gi, ""));
+  if (valor === null || valor < 0 || (tipo === "carregamento" && valor === 0)) return { erro: "Escreve um valor válido." };
+  const { error } = await s.from("api_creditos").insert({ tipo, valor });
+  if (error) return erroDe(error)!;
+  atualizar();
+  return { ok: true, aviso: "Guardado." };
+}
+
+export async function apagarRegistoCredito(f: FormData) {
+  const { s } = await exigirSocio();
+  await s.from("api_creditos").delete().eq("id", txt(f, "id"));
+  atualizar();
+}

@@ -14,6 +14,7 @@ export const TABELAS_COPIA = [
   "socios_movimentos",
   "faturas",
   "contratos",
+  "api_creditos",
   "auditoria",
 ] as const;
 

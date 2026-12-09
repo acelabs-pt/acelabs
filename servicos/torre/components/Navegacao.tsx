@@ -119,6 +119,16 @@ const GRUPOS: Grupo[] = [
         ),
       },
       {
+        href: "/consumos",
+        texto: "Consumos da API",
+        icone: (
+          <>
+            <path d="M4 19a9 9 0 1 1 16 0" />
+            <path d="m12 15 4-5" />
+          </>
+        ),
+      },
+      {
         href: "/socios",
         texto: "Sócios",
         icone: (

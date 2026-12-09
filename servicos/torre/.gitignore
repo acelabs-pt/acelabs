@@ -10,3 +10,6 @@ testes/resultados/
 .vercel
 .env*
 public/pdf.worker.min.mjs
+
+# Estado local da CLI do Supabase
+supabase/.temp/

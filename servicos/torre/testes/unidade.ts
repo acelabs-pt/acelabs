@@ -13,6 +13,7 @@ import * as XLSX from "xlsx";
 import { eFolha, linhasDaFolha } from "../lib/folha";
 import { estadoDebito, saidoEsteMes } from "../lib/debitos";
 import { euroCsv, filtrarMovimentos, folhaCsv } from "../lib/filtros";
+import { baseDoSaldo, diasQueDura, janelas, precisaCarregar, somarPor, type RegistoCredito } from "../lib/consumos";
 import type { Categoria, Conta, Contrato, Fatura, Movimento, Socio, SocioMovimento, Subscricao } from "../lib/tipos";
 import { marcasDeEtapa } from "../lib/comercial";
 import { mesesDeUso, metasCompletas, metasPorMes, passosFeitos, type Arranque } from "../lib/arranque";
@@ -27,6 +28,27 @@ function teste(nome: string, f: () => void) {
 
 export function correrUnidade() {
   console.log("Unidade");
+
+  teste("créditos da API: saldo, carregamentos depois da leitura, aviso e janelas de 31 dias", () => {
+    const r = (tipo: RegistoCredito["tipo"], valor: number, quando: string): RegistoCredito => ({ id: quando + tipo, tipo, valor, quando, nota: null });
+    const base = baseDoSaldo([r("carregamento", 500, "2026-11-01T10:00:00Z"), r("saldo", 2000, "2026-11-02T10:00:00Z"), r("carregamento", 1000, "2026-11-03T10:00:00Z")]);
+    assert.equal(base.leitura?.valor, 2000);
+    assert.equal(base.carregado, 1000); // o carregamento anterior à leitura já está no saldo lido
+    assert.equal(base.minimo, 1000);
+    assert.equal(baseDoSaldo([]).leitura, null);
+    assert.equal(diasQueDura(3000, 3100, 31), 30);
+    assert.equal(diasQueDura(3000, 0, 31), null);
+    assert.equal(diasQueDura(-50, 3100, 31), 0);
+    assert.equal(precisaCarregar(900, 1000, null), true);
+    assert.equal(precisaCarregar(5000, 1000, 10), true);
+    assert.equal(precisaCarregar(5000, 1000, 40), false);
+    assert.deepEqual(somarPor([{ dia: "a", modelo: "x", chave: null, centimos: 1 }, { dia: "b", modelo: "x", chave: null, centimos: 2 }], "modelo"), [["x", 3]]);
+    const j = janelas("2026-10-01T10:45:00Z", new Date("2026-12-08T12:00:00Z"));
+    assert.equal(j.length, 3);
+    assert.equal(j[0].starting_at, "2026-10-01T10:00:00.000Z");
+    assert.equal(j[1].starting_at, j[0].ending_at);
+    assert.equal(j[2].ending_at, undefined);
+  });
 
   teste("valores em vários formatos", () => {
     assert.equal(paraCentimos("1.234,56"), 123456);
