@@ -3,7 +3,7 @@
 import { createHash } from "node:crypto";
 import { redirect } from "next/navigation";
 import { cookies } from "next/headers";
-import { revalidatePath } from "next/cache";
+import { revalidatePath, revalidateTag } from "next/cache";
 import { sb } from "@/lib/supabase";
 import { exigirSocio, sessaoSocio } from "@/lib/sessao";
 import { paraCentimos } from "@/lib/dinheiro";
@@ -957,4 +957,11 @@ export async function apagarRegistoCredito(f: FormData) {
   const { s } = await exigirSocio();
   await s.from("api_creditos").delete().eq("id", txt(f, "id"));
   atualizar();
+}
+
+/** Uso do Cockpit: lê outra vez já, sem esperar pelos 10 minutos da cache. */
+export async function atualizarUsoCockpit() {
+  await exigirSocio();
+  revalidateTag("uso-cockpit");
+  revalidatePath("/uso");
 }

@@ -13,6 +13,7 @@ import * as XLSX from "xlsx";
 import { eFolha, linhasDaFolha } from "../lib/folha";
 import { estadoDebito, saidoEsteMes } from "../lib/debitos";
 import { euroCsv, filtrarMovimentos, folhaCsv } from "../lib/filtros";
+import { contarEstados, diasDesde, estadoUso, nomeAgente, ordenarUso, serieDias, somaDias, type EmpresaUso } from "../lib/uso";
 import { baseDoSaldo, diasQueDura, janelas, precisaCarregar, somarPor, type RegistoCredito } from "../lib/consumos";
 import type { Categoria, Conta, Contrato, Fatura, Movimento, Socio, SocioMovimento, Subscricao } from "../lib/tipos";
 import { marcasDeEtapa } from "../lib/comercial";
@@ -628,6 +629,41 @@ export function correrUnidade() {
     assert.deepEqual([m.meses, m.faturacaoMes, m.angariacoesMes, m.reunioesMes, m.vendasMes, m.visitasMes], [7, 20000000, 2, 4, 1, 10]);
     assert.equal(metasPorMes({ ...a, inicio_uso: null }).faturacaoMes, null);
     assert.equal(metasPorMes(null).meses, null);
+  });
+
+  teste("uso do Cockpit: estado do agente, dias e ordem da lista", () => {
+    const hoje = "2026-12-09";
+    const membro = { email: "ana@exemplo.pt", nome: "Ana", criado_em: "2026-11-01T10:00:00Z", ultimo_login: "2026-11-02T10:00:00Z", notificacoes: [], google: null };
+    const base: EmpresaUso = { codigo: "ana", nome: "Ana", suspensa: false, criada_em: "2026-11-01", estado: "piloto", responsavel: "pedro", membros: [membro], totais: {}, dias: {}, tipos: {}, ultima_atividade: null };
+    assert.equal(diasDesde("2026-12-02T23:00:00Z", hoje), 7);
+    assert.equal(diasDesde(null, hoje), null);
+    // Ativo até 7 dias depois da última ação ou login; a arrefecer até 14; depois parado.
+    assert.equal(estadoUso({ ...base, ultima_atividade: "2026-12-02T09:00:00Z" }, hoje), "ativo");
+    assert.equal(estadoUso({ ...base, ultima_atividade: "2026-11-27T09:00:00Z" }, hoje), "a_arrefecer");
+    assert.equal(estadoUso({ ...base, ultima_atividade: "2026-11-20T09:00:00Z" }, hoje), "parado");
+    // Já entrou mas nunca fez nada: conta o login.
+    assert.equal(estadoUso(base, hoje), "parado");
+    assert.equal(estadoUso({ ...base, membros: [{ ...membro, ultimo_login: "2026-12-08T10:00:00Z" }] }, hoje), "ativo");
+    assert.equal(estadoUso({ ...base, membros: [{ ...membro, ultimo_login: null }] }, hoje), "nunca_entrou");
+    assert.equal(estadoUso({ ...base, membros: [] }, hoje), "nunca_entrou");
+    assert.equal(estadoUso({ ...base, suspensa: true, ultima_atividade: "2026-12-08T09:00:00Z" }, hoje), "suspenso");
+
+    const dias = { "2026-12-09": 2, "2026-12-03": 1, "2026-11-10": 4, "2026-11-01": 9 };
+    const s = serieDias(dias, hoje, 30);
+    assert.equal(s.length, 30);
+    assert.deepEqual([s[0].dia, s[29].dia, s[29].n], ["2026-11-10", "2026-12-09", 2]);
+    assert.deepEqual(somaDias(dias, hoje, 7), { acoes: 3, diasComUso: 2 });
+    assert.deepEqual(somaDias(dias, hoje, 30), { acoes: 7, diasComUso: 3 });
+
+    assert.equal(nomeAgente(base), "Ana");
+    assert.equal(nomeAgente({ ...base, membros: [{ ...membro, nome: null }] }), "ana@exemplo.pt");
+    assert.equal(nomeAgente({ ...base, nome: "Empresa", membros: [] }), "Empresa");
+
+    const ativo = { ...base, codigo: "a", ultima_atividade: "2026-12-08T09:00:00Z" };
+    const parado = { ...base, codigo: "p", ultima_atividade: "2026-10-01T09:00:00Z" };
+    const nunca = { ...base, codigo: "n", membros: [] };
+    assert.deepEqual(ordenarUso([ativo, nunca, parado], hoje).map((e) => e.codigo), ["p", "n", "a"]);
+    assert.deepEqual(contarEstados([ativo, nunca, parado], hoje), { ativo: 1, a_arrefecer: 0, parado: 1, nunca_entrou: 1, suspenso: 0 });
   });
 
   console.log(`  ${n} testes passaram`);

@@ -2,6 +2,9 @@
 // no Supabase do Cockpit, pela função gerir-acessos (cockpit-app/supabase/functions/gerir-acessos), com um segredo próprio. A chave
 // de administrador do Cockpit nunca vem para a Torre.
 
+import { unstable_cache } from "next/cache";
+import type { UsoCockpit } from "./uso";
+
 export type EstadoAcesso = {
   utilizador: { convidado_em: string; ultimo_acesso: string | null } | null;
   empresa: { codigo: string; nome: string; suspensa: boolean } | null;
@@ -50,4 +53,23 @@ export function codigoDe(texto: string): string {
     .replace(/^-+|-+$/g, "")
     .slice(0, 40)
     .replace(/-+$/, "");
+}
+
+/** Uso da app por agente (só contagens e datas; ver lib/uso.ts). Guardado 10 minutos para o Início não esperar pelo Cockpit. */
+export const usoCockpit = unstable_cache(
+  async () => {
+    const r = await pedir<UsoCockpit>({ acao: "uso" });
+    if (r.erro) throw new Error(r.erro); // um erro não fica guardado na cache
+    return r.dados!;
+  },
+  ["uso-cockpit"],
+  { revalidate: 600, tags: ["uso-cockpit"] }
+);
+
+export async function lerUsoCockpit(): Promise<{ dados?: UsoCockpit; erro?: string }> {
+  try {
+    return { dados: await usoCockpit() };
+  } catch (e) {
+    return { erro: e instanceof Error ? e.message : "Não foi possível ler o uso do Cockpit." };
+  }
 }

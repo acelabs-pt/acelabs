@@ -25,7 +25,7 @@ algarismos** (decisão do Pedro, 2026-11-06). Abre no telemóvel.
   preciso voltar a dar PINs com `npm run socio`.
 
 Feitas e publicadas (2026-11-06): fase 1, fase 2 (faturas) e fase 3 (tesouraria,
-clientes e fornecedores, contratos, IVA por trimestre). Seguem-se: 4) painéis do Cockpit e do CPCV (só leitura, pela função
+clientes e fornecedores, contratos, IVA por trimestre). Seguem-se: 4) painéis do Cockpit (uso por agente feito a 2026-12-09, ver "Uso do Cockpit") e do CPCV (só leitura, pela função
 `admin` com uma chave própria da Torre); 5) faturas apanhadas do email, avisos por email e ligação automática ao banco.
 
 ## Comercial (simplificado a 2026-11-29)
@@ -304,6 +304,23 @@ criar contas é mais do que ler reportes). A chave de administrador do Cockpit n
 
 Rodar o segredo: gerar um novo e repetir os passos 2 e 3 (e um deploy da Torre). Quem tiver o segredo consegue criar contas no Cockpit:
 nunca o pôr no repositório nem enviá-lo por mensagem.
+
+## Uso do Cockpit (2026-12-09)
+
+Menu "Dia a dia" > **Uso do Cockpit** (`/uso`): quem usa a app e quanto, por agente (cada agente é uma empresa no Cockpit). Só contagens
+e datas, nunca os dados dos clientes dos agentes.
+
+- Por agente: estado (**ativo** com login ou ação nos últimos 7 dias, **a arrefecer** 8 a 14, **parado** mais de 14, **nunca entrou**),
+  última ação, último login, gráfico das ações por dia em 30 dias, ações em 7 e 30 dias, dias com uso, compradores, proprietários,
+  angariações, tarefas por fazer e atrasadas, notificações ligadas (iPhone, Android, browser), Google Calendar e imóveis do mercado
+  enviados. "O que fez nos últimos 90 dias" abre a contagem por tipo.
+- Uma ação é o que o agente cria ou faz: contactos, compradores, proprietários, angariações, ações de angariação feitas, chamadas, visitas,
+  propostas, documentos, tarefas criadas à mão ou feitas, reportes. As tarefas automáticas e as sugestões de imóveis não contam.
+- O `last_sign_in_at` só muda quando a pessoa volta a entrar; quem tem a sessão aberta só aparece pelas ações.
+- No Início aparece um aviso quando há agentes parados. As empresas `demo` e `ensaio` não entram.
+- Vem da ação `uso` da função `gerir-acessos` do Cockpit (`supabase/functions/gerir-acessos/uso.ts`), com o mesmo segredo dos acessos.
+  A Torre guarda a resposta 10 minutos (`usoCockpit` em `lib/cockpitAcessos.ts`); "Atualizar agora" lê outra vez. Contas em `lib/uso.ts`,
+  testadas.
 
 ## Próxima reunião (2026-12-08)
 
