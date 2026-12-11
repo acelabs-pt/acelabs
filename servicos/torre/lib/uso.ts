@@ -24,7 +24,25 @@ export type EmpresaUso = {
   ultima_atividade: string | null;
 };
 
-export type UsoCockpit = { gerado_em: string; dias: number; empresas: EmpresaUso[] };
+/** Saúde da recolha dos Imóveis do mercado, por portal (gerir-acessos/mercado.ts). null quando o Cockpit não a conseguiu ler. */
+export type MercadoPortal = { portal: string; ativos: number; particulares: number; ultimo_em: string | null; novos: Record<string, number> };
+export type MercadoUso = { dias: number; portais: MercadoPortal[] };
+
+export type UsoCockpit = { gerado_em: string; dias: number; empresas: EmpresaUso[]; mercado?: MercadoUso | null };
+
+export type EstadoPortal = "a_receber" | "calado" | "parado" | "sem_registo";
+
+/**
+ * Um portal está "calado" quando não manda nada há mais de 36 horas (é quando a rotina do Gmail avisa) e "parado" depois de
+ * 14 dias (deixou de ser usado ou a pesquisa foi apagada). Sem hora registada (Cockpit sem migration_particulares.sql): sem registo.
+ */
+export function estadoPortal(ultimoEm: string | null, agora: Date = new Date()): EstadoPortal {
+  if (!ultimoEm) return "sem_registo";
+  const horas = (agora.getTime() - new Date(ultimoEm).getTime()) / 36e5;
+  if (horas > 14 * 24) return "parado";
+  if (horas > 36) return "calado";
+  return "a_receber";
+}
 
 export type EstadoUso = "ativo" | "a_arrefecer" | "parado" | "nunca_entrou" | "suspenso";
 

@@ -293,6 +293,35 @@ Ensaio local sem Supabase real: `node local/arrancar.mjs` e depois `node local/a
 
 Ainda não há: aviso no telemóvel quando entram imóveis novos (a coluna `sugestoes_mercado.avisada` já existe).
 
+### Vendas particulares e saúde da recolha (2026-12-09)
+
+`migration_particulares.sql` (correr no Supabase partilhado depois da `migration_imoveis_mercado.sql`; repete sem erro):
+
+- **Pesquisas "Particulares".** Nos portais, as pesquisas guardadas só com particulares têm um nome começado por "Particulares"
+  (ex. "Particulares Braga"). Quando o assunto do email de alerta traz essa palavra, a rota de recolha marca todos os anúncios
+  desse email como particulares (`dePesquisaDeParticulares` em `lib/mercado.ts` e a função SQL `mercado_marcar_particulares`,
+  que também marca os que já estavam na base). Sem a função instalada, a recolha continua e só fica um aviso na resposta.
+- **Portal calado.** Um gatilho em `imoveis_mercado` guarda em `mercado_portais` a hora do último anúncio de cada portal.
+  A rota `/api/mercado/zonas` devolve também `portais_parados` (calados há mais de 36 horas, mas com alertas nos últimos 14 dias)
+  e a rotina do Gmail manda um email por portal, no máximo um por dia. É preciso colar outra vez `integracoes/alertas-gmail.gs`.
+- **Decisões sobre particulares** (`particulares_decisoes`, por empresa, nas listas da multiempresa): para o bloco
+  "Vendas particulares na tua zona", no topo dos Proprietários (`components/mercado/VendasParticulares.tsx`, regras em
+  `lib/particulares.ts`): anúncios de particulares nos concelhos onde o agente tem compradores ou proprietários, sem os que
+  já estão no CRM. "Adicionar" cria o contacto e o proprietário em "lead" (nome provisório "Particular - T2 Braga", link, zona,
+  tipologia e valor); "Ignorar" esconde-o só para esta empresa, com "Desfazer". Ensaio local: `node local/alerta-exemplo.mjs particulares`.
+- **Na Torre** (página Uso): por portal, anúncios ativos, particulares, novos nos últimos 14 dias e o último anúncio. Vem na ação
+  `uso` da função `gerir-acessos` (`supabase/functions/gerir-acessos/mercado.ts`), por isso a função tem de ser publicada outra vez.
+
+## 16. Preparar chamada com IA (2026-12-11, por publicar)
+
+Na ficha do comprador e do proprietário, por baixo dos botões de contacto, "Preparar chamada": antes de ligar, a IA (Claude Haiku,
+a mesma chave `ANTHROPIC_API_KEY` dos Imóveis do mercado, já na Vercel) lê a ficha, as últimas chamadas, as tarefas e os imóveis
+enviados e diz onde está o cliente, o objetivo da chamada, o que falar, o que perguntar e o que evitar. Não grava nada; sem SQL novo.
+
+Código: `lib/assistente-ia.ts` (pedido à IA), `lib/assistente-contexto.ts` (lê a ficha com a sessão do agente, por isso a RLS
+isola as empresas; o browser só manda o id), `app/api/ia/preparar`, `components/ia/`. À IA nunca vai telemóvel nem email, e
+do nome só o primeiro. Custo: menos de um cêntimo por pedido.
+
 ## O que ainda não existe
 
 - **Vários utilizadores no mesmo cliente** (agência com agentes e gestor): hoje quem entra vê tudo. Está desenhado, não construído.

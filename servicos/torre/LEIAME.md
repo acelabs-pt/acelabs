@@ -321,6 +321,10 @@ e datas, nunca os dados dos clientes dos agentes.
 - Vem da ação `uso` da função `gerir-acessos` do Cockpit (`supabase/functions/gerir-acessos/uso.ts`), com o mesmo segredo dos acessos.
   A Torre guarda a resposta 10 minutos (`usoCockpit` em `lib/cockpitAcessos.ts`); "Atualizar agora" lê outra vez. Contas em `lib/uso.ts`,
   testadas.
+- **Recolha dos imóveis do mercado** (no fim da página): por portal, anúncios ativos, particulares, novos em 14 dias e o último
+  anúncio, com o estado **a receber**, **calado** (mais de 36 horas sem alertas; a rotina do Gmail manda email) ou **parado**
+  (mais de 14 dias). Vem na mesma ação `uso` (`gerir-acessos/mercado.ts`); sem essa versão da função publicada, a secção não aparece.
+  A hora do último anúncio precisa da `migration_particulares.sql` do Cockpit.
 
 ## Próxima reunião (2026-12-08)
 

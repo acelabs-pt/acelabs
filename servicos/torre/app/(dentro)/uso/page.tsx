@@ -5,13 +5,16 @@ import {
   TIPOS_ATIVIDADE,
   contarEstados,
   diasDesde,
+  estadoPortal,
   estadoUso,
   nomeAgente,
   ordenarUso,
   serieDias,
   somaDias,
   type EmpresaUso,
+  type EstadoPortal,
   type EstadoUso,
+  type MercadoUso,
 } from "@/lib/uso";
 import { data, dataHora, hojeLisboa } from "@/lib/texto";
 import { atualizarUsoCockpit } from "../../acoes";
@@ -143,6 +146,58 @@ function Agente({ e, hoje }: { e: EmpresaUso; hoje: string }) {
   );
 }
 
+const ESTADO_PORTAL: Record<EstadoPortal, { texto: string; cor: "verde" | "ambar" | "cinza" }> = {
+  a_receber: { texto: "A receber", cor: "verde" },
+  calado: { texto: "Calado", cor: "ambar" },
+  parado: { texto: "Parado", cor: "cinza" },
+  sem_registo: { texto: "Sem registo", cor: "cinza" },
+};
+
+/** Imóveis do mercado: de que portais estão a chegar alertas, quantos anúncios e quantos de particulares. */
+function Recolha({ mercado }: { mercado?: MercadoUso | null }) {
+  if (mercado === undefined) return null; // função do Cockpit ainda sem esta parte
+  return (
+    <Cartao titulo="Recolha dos imóveis do mercado">
+      {!mercado || !mercado.portais.length ? (
+        <p className="text-sm text-secundario">{mercado ? "Ainda não entrou nenhum anúncio." : "O Cockpit não conseguiu ler a recolha desta vez."}</p>
+      ) : (
+        <div className="-mx-1 overflow-x-auto">
+          <table className="w-full min-w-[560px] text-left text-sm">
+            <thead className="text-xs text-secundario">
+              <tr>
+                <th className="px-1 py-2 font-semibold">Portal</th>
+                <th className="px-1 py-2 font-semibold">Estado</th>
+                <th className="px-1 py-2 text-right font-semibold">Ativos</th>
+                <th className="px-1 py-2 text-right font-semibold">Particulares</th>
+                <th className="px-1 py-2 text-right font-semibold">Novos ({mercado.dias} dias)</th>
+                <th className="px-1 py-2 font-semibold">Último anúncio</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-linha">
+              {mercado.portais.map((p) => {
+                const estado = ESTADO_PORTAL[estadoPortal(p.ultimo_em)];
+                const novos = Object.values(p.novos).reduce((x, v) => x + v, 0);
+                const pct = p.ativos ? Math.round((p.particulares / p.ativos) * 100) : 0;
+                return (
+                  <tr key={p.portal}>
+                    <td className="px-1 py-2 font-semibold text-tinta">{p.portal}</td>
+                    <td className="px-1 py-2"><Etiqueta cor={estado.cor}>{estado.texto}</Etiqueta></td>
+                    <td className="px-1 py-2 text-right tabular-nums">{p.ativos.toLocaleString("pt-PT")}</td>
+                    <td className="px-1 py-2 text-right tabular-nums">{p.particulares.toLocaleString("pt-PT")} <span className="text-secundario">({pct}%)</span></td>
+                    <td className="px-1 py-2 text-right tabular-nums">{novos.toLocaleString("pt-PT")}</td>
+                    <td className="px-1 py-2 text-secundario">{p.ultimo_em ? dataHora(p.ultimo_em) : "-"}</td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </div>
+      )}
+      <p className="mt-3 text-sm text-secundario">Calado: mais de 36 horas sem alertas (a rotina do Gmail manda um email). Parado: mais de 14 dias, provavelmente a pesquisa foi apagada. Particulares: anúncios marcados como venda particular.</p>
+    </Cartao>
+  );
+}
+
 export default async function Uso({ searchParams }: { searchParams: { estado?: string } }) {
   await exigirSocio();
   const titulo = (
@@ -203,6 +258,8 @@ export default async function Uso({ searchParams }: { searchParams: { estado?: s
       ) : (
         <Vazio texto={todos.length ? "Nenhum agente neste estado." : "Ainda não há agentes no Cockpit."} />
       )}
+
+      <Recolha mercado={dados.mercado} />
 
       <Cartao titulo="Como se lê">
         <ul className="list-disc space-y-1 pl-5 text-sm text-secundario">

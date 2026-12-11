@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { createClient } from "@supabase/supabase-js";
-import { lerAlerta, portalDoRemetente } from "@/lib/mercado";
+import { dePesquisaDeParticulares, lerAlerta, portalDoRemetente } from "@/lib/mercado";
 import { lerComIA } from "@/lib/mercado-ia";
 import { configSb, listaClientes, modoVariosClientes } from "@/lib/clientes";
 
@@ -41,19 +41,31 @@ export async function POST(req: NextRequest) {
   }
   if (!anuncios.length) return NextResponse.json({ portal, lidos: 0, novos: 0, descidas: 0, sugestoes: 0, aviso: "Não encontrei anúncios neste email." });
 
+  // Email de uma pesquisa guardada "Particulares ..." (filtro de anunciante particular no portal): tudo o que traz é particular.
+  const particulares = dePesquisaDeParticulares(assunto);
+  if (particulares) anuncios = anuncios.map((a) => ({ ...a, anunciante: "particular" as const }));
+
   // 2. Gravar (por lotes) em cada projeto
   const total = { lidos: 0, novos: 0, descidas: 0, sugestoes: 0 };
   const erros: string[] = [];
   for (const p of projetos()) {
     const sb = createClient(p.url, p.anon, { auth: { persistSession: false, autoRefreshToken: false } });
+    let gravou = false;
     for (let i = 0; i < anuncios.length; i += LOTE) {
       const { data, error } = await sb.rpc("mercado_registar", { p_segredo: segredo, p_portal: portal, p_anuncios: anuncios.slice(i, i + LOTE) });
       if (error) {
         erros.push(error.message);
         break;
       }
+      gravou = true;
       const r = data as typeof total;
       for (const k of Object.keys(total) as (keyof typeof total)[]) total[k] += Number(r?.[k] ?? 0);
+    }
+    // O registo não muda o anunciante de um anúncio que já existia: marca-o à parte (migration_particulares.sql).
+    // Se a função ainda não existir no projeto, a recolha não falha por isso: fica só o aviso.
+    if (particulares && gravou) {
+      const { error } = await sb.rpc("mercado_marcar_particulares", { p_segredo: segredo, p_portal: portal, p_ids: anuncios.map((a) => a.id_portal) });
+      if (error) erros.push(`particulares: ${error.message}`);
     }
   }
   if (erros.length && !total.lidos) {

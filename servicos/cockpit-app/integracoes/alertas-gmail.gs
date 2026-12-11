@@ -134,8 +134,10 @@ function verificarZonas(props, url, segredo) {
   }
   props.deleteProperty("FALHAS");
   props.setProperty("ZONAS_VERIFICADAS", String(agora));
+  var dados = JSON.parse(r.getContentText());
+  avisarPortaisParados(props, dados.portais_parados, agora);
   var avisadas = JSON.parse(props.getProperty("ZONAS_AVISADAS") || "{}");
-  var porAvisar = JSON.parse(r.getContentText()).zonas.filter(function (z) {
+  var porAvisar = dados.zonas.filter(function (z) {
     return agora - (avisadas[chaveZona(z)] || 0) > DIAS_ENTRE_LEMBRETES * 864e5;
   });
   if (!porAvisar.length) return;
@@ -158,6 +160,32 @@ function verificarZonas(props, url, segredo) {
   MailApp.sendEmail(props.getProperty("AVISAR_PARA") || AVISAR_PARA, assunto, corpo);
   porAvisar.forEach(function (z) { avisadas[chaveZona(z)] = agora; });
   props.setProperty("ZONAS_AVISADAS", JSON.stringify(avisadas));
+}
+
+/**
+ * Portais que mandavam alertas e se calaram há mais de 36 horas (o Cockpit calcula, rota /zonas). Um email por portal,
+ * no máximo um por dia. Sem a lista (Cockpit ainda sem migration_particulares.sql), não faz nada.
+ */
+function avisarPortaisParados(props, parados, agora) {
+  if (!parados || !parados.length) return;
+  var avisados = JSON.parse(props.getProperty("PORTAIS_AVISADOS") || "{}");
+  var porAvisar = parados.filter(function (p) { return agora - (avisados[p.portal] || 0) > 864e5; });
+  if (!porAvisar.length) return;
+  var conta = Session.getEffectiveUser().getEmail();
+  var linhas = porAvisar.map(function (p) {
+    return "- " + p.portal + ": último anúncio a " + Utilities.formatDate(new Date(p.ultimo_em), "Europe/Lisbon", "dd/MM 'às' HH:mm");
+  });
+  var corpo =
+    "Estes portais mandavam alertas para o Cockpit e estão calados há mais de 36 horas:\n\n" + linhas.join("\n") +
+    "\n\nO que ver, na conta " + conta + ":\n" +
+    "1. Se os emails do portal estão a chegar (podem estar no spam ou noutra pasta).\n" +
+    "2. Se a pesquisa guardada no portal ainda existe e tem os alertas por email ligados.\n" +
+    "3. Se os emails chegam mas não entram no Cockpit, o portal pode ter mudado o formato: avisa o Claude.\n\n" +
+    "Cada portal volta a ser lembrado daqui a um dia se continuar calado.\n\nRotina do Gmail do Cockpit (" + conta + ")";
+  var assunto = "Cockpit: " + porAvisar.map(function (p) { return p.portal; }).join(", ") + (porAvisar.length === 1 ? " deixou" : " deixaram") + " de mandar alertas";
+  MailApp.sendEmail(props.getProperty("AVISAR_PARA") || AVISAR_PARA, assunto, corpo);
+  porAvisar.forEach(function (p) { avisados[p.portal] = agora; });
+  props.setProperty("PORTAIS_AVISADOS", JSON.stringify(avisados));
 }
 
 /**

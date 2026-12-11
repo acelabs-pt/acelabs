@@ -3,6 +3,7 @@
 //   node local/alerta-exemplo.mjs real      email real do idealista (anonimizado, Braga centro)
 //   node local/alerta-exemplo.mjs manha     alerta inventado de Guimarães, no mesmo formato de cartões
 //   node local/alerta-exemplo.mjs tarde     o mesmo alerta mais tarde: uma descida de preço e um anúncio novo
+//   node local/alerta-exemplo.mjs particulares  o alerta da manhã vindo de uma pesquisa "Particulares" (todos ficam particulares)
 import { readFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -41,7 +42,7 @@ if (qual === "real") {
 } else {
   html = `<html><body><h1>Novos anúncios que correspondem à tua pesquisa</h1>${(qual === "tarde" ? TARDE : MANHA).map(cartao).join("")}
 <p>Recebes este email porque guardaste uma pesquisa. <a href="https://www.idealista.pt/utilizador/alertas">Gerir alertas</a></p></body></html>`;
-  assunto = qual === "tarde" ? "Guimarães: 1 anúncio novo e 1 baixou de preço" : "Guimarães: 6 anúncios novos";
+  assunto = qual === "tarde" ? "Guimarães: 1 anúncio novo e 1 baixou de preço" : qual === "particulares" ? "Particulares Guimarães: 6 anúncios novos" : "Guimarães: 6 anúncios novos";
 }
 
 const r = await fetch(`http://localhost:${PORTA}/api/mercado/recolher`, {

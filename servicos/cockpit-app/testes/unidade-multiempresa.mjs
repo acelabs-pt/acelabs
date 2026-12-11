@@ -14,11 +14,13 @@ const ORDEM = ["create_tables.sql", "migracao_zonas_correspondencias.sql", "migr
 const GOOGLE = "migracao_google_calendar_sync.sql";
 // Imóveis do mercado: base partilhada + sugestões por empresa (corre depois da multiempresa).
 const MERCADO = "migration_imoveis_mercado.sql";
+// Vendas particulares e saúde da recolha (corre depois do mercado).
+const PARTICULARES = "migration_particulares.sql";
 const sql = (f) => readFileSync(path.join(pasta, f), "utf8").replace(/\r\n/g, "\n").replace(/create extension if not exists "pgcrypto";/, "");
 const TABELAS = [
   "contactos", "compradores", "comprador_imoveis", "comprador_documentos", "comprador_zonas", "proprietarios", "proprietario_documentos", "chamadas",
   "angariacoes", "angariacao_acoes", "tarefas", "correspondencias", "metas", "metas_config", "metas_semanas", "visitas_externas", "propostas_externas", "feedback",
-  "sugestoes_mercado",
+  "sugestoes_mercado", "particulares_decisoes",
 ];
 
 const out = [];
@@ -90,13 +92,14 @@ async function semear(db, empresa, tag, dono) {
   // imoveis_mercado é partilhada (sem empresa); a sugestão é da empresa do comprador
   const im = await uuid(db, "insert into imoveis_mercado (portal, id_portal, link) values ('teste', $1, 'https://exemplo.pt/1') returning id", [tag]);
   await admin(db, "insert into sugestoes_mercado (comprador_id, imovel_id, empresa_id) values ($1, $2, $3)", [cp, im, e]);
+  await admin(db, "insert into particulares_decisoes (imovel_id, decisao, proprietario_id, empresa_id) values ($1, 'adicionado', $2, $3)", [im, pr, e]);
   return { c, cp, pr, an };
 }
 
 // ===========================================================================
 // 1. Base nova: todas as migrações por ordem, depois a multiempresa
 // ===========================================================================
-let db = await novaBase([...ORDEM, "migracao_multiempresa.sql", "migracao_admin.sql", GOOGLE, GOOGLE, MERCADO, MERCADO]);
+let db = await novaBase([...ORDEM, "migracao_multiempresa.sql", "migracao_admin.sql", GOOGLE, GOOGLE, MERCADO, MERCADO, PARTICULARES, PARTICULARES]);
 ok("as migrações todas correm numa base nova", true);
 const ea = await uuid(db, "insert into empresas (codigo, nome) values ('alfa', 'Alfa') returning id");
 const ua = await uuid(db, "insert into auth.users (email) values ('a1@alfa.pt') returning id");

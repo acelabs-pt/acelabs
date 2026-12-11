@@ -17,6 +17,7 @@ import { FUNIL_PROP, labelEstadoProp, type EstadoProprietario, type Proprietario
 import { formatarDia, formatarHora } from "@/lib/datas";
 import { lerEcra } from "@/lib/cacheEcra";
 import { carregarProprietarios, type EcraProprietarios, type ProximaAcao } from "@/lib/ecras";
+import VendasParticulares from "@/components/mercado/VendasParticulares";
 
 type FiltroEstado = "seguimento" | "angariado" | "perdido" | "todos";
 
@@ -52,6 +53,8 @@ export default function ListaProprietarios() {
     setFase(new URLSearchParams(window.location.search).get("fase") ?? "");
   }, []);
 
+  // Volta a ler quando se adiciona um proprietário a partir de uma venda particular.
+  const [recarregar, setRecarregar] = useState(0);
   useEffect(() => {
     carregarProprietarios().then((r) => {
       if (typeof r === "string") {
@@ -63,7 +66,7 @@ export default function ListaProprietarios() {
       setProximas(r.proximas);
       setACarregar(false);
     });
-  }, []);
+  }, [recarregar]);
 
   const atrasado = (id: string) => {
     const p = proximas[id];
@@ -219,6 +222,8 @@ export default function ListaProprietarios() {
         </p>
       )}
       {erro && <p className="rounded-xl bg-red-50 px-4 py-3 text-sm text-red-700">{erro}</p>}
+
+      {vista === "lista" && <VendasParticulares aoAdicionar={() => setRecarregar((n) => n + 1)} />}
 
       {aCarregar ? (
         <EsqueletoLista />

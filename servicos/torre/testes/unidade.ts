@@ -13,7 +13,7 @@ import * as XLSX from "xlsx";
 import { eFolha, linhasDaFolha } from "../lib/folha";
 import { estadoDebito, saidoEsteMes } from "../lib/debitos";
 import { euroCsv, filtrarMovimentos, folhaCsv } from "../lib/filtros";
-import { contarEstados, diasDesde, estadoUso, nomeAgente, ordenarUso, serieDias, somaDias, type EmpresaUso } from "../lib/uso";
+import { contarEstados, diasDesde, estadoPortal, estadoUso, nomeAgente, ordenarUso, serieDias, somaDias, type EmpresaUso } from "../lib/uso";
 import { baseDoSaldo, diasQueDura, janelas, precisaCarregar, somarPor, type RegistoCredito } from "../lib/consumos";
 import type { Categoria, Conta, Contrato, Fatura, Movimento, Socio, SocioMovimento, Subscricao } from "../lib/tipos";
 import { marcasDeEtapa } from "../lib/comercial";
@@ -629,6 +629,15 @@ export function correrUnidade() {
     assert.deepEqual([m.meses, m.faturacaoMes, m.angariacoesMes, m.reunioesMes, m.vendasMes, m.visitasMes], [7, 20000000, 2, 4, 1, 10]);
     assert.equal(metasPorMes({ ...a, inicio_uso: null }).faturacaoMes, null);
     assert.equal(metasPorMes(null).meses, null);
+  });
+
+  teste("uso do Cockpit: estado de cada portal da recolha", () => {
+    const agora = new Date("2026-12-09T12:00:00Z");
+    assert.equal(estadoPortal("2026-12-09T08:00:00Z", agora), "a_receber");
+    assert.equal(estadoPortal("2026-12-08T01:00:00Z", agora), "a_receber"); // 35 horas
+    assert.equal(estadoPortal("2026-12-07T23:00:00Z", agora), "calado"); // 37 horas
+    assert.equal(estadoPortal("2026-11-24T12:00:00Z", agora), "parado"); // 15 dias
+    assert.equal(estadoPortal(null, agora), "sem_registo");
   });
 
   teste("uso do Cockpit: estado do agente, dias e ordem da lista", () => {

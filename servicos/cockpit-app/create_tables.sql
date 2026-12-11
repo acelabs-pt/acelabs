@@ -329,6 +329,23 @@ create table sugestoes_mercado (
 );
 create index on sugestoes_mercado (comprador_id, estado);
 
+-- Vendas particulares: o que cada empresa fez a um anúncio de particular (adicionou aos proprietários ou ignorou).
+-- O anúncio é da base partilhada; a decisão é da empresa. Ver migration_particulares.sql.
+create table particulares_decisoes (
+  id uuid primary key default gen_random_uuid(),
+  imovel_id uuid not null references imoveis_mercado(id) on delete cascade,
+  decisao text not null check (decisao in ('adicionado', 'ignorado')),
+  proprietario_id uuid references proprietarios(id) on delete set null,
+  created_at timestamptz not null default now()
+);
+create index on particulares_decisoes (imovel_id);
+
+-- Último anúncio recebido de cada portal (saúde da recolha). Sem empresa: só a recolha e a service_role lhe tocam.
+create table mercado_portais (
+  portal text primary key,
+  ultimo_em timestamptz not null default now()
+);
+
 -- ---------------------------------------------------------------------------
 -- Triggers updated_at
 -- ---------------------------------------------------------------------------
@@ -347,7 +364,7 @@ begin
   foreach t in array array[
     'contactos', 'compradores', 'comprador_imoveis', 'comprador_documentos',
     'proprietarios', 'chamadas', 'angariacoes', 'angariacao_acoes', 'tarefas', 'metas',
-    'metas_config', 'metas_semanas', 'visitas_externas', 'propostas_externas', 'sugestoes_mercado'
+    'metas_config', 'metas_semanas', 'visitas_externas', 'propostas_externas', 'sugestoes_mercado', 'particulares_decisoes'
   ] loop
     execute format('alter table %I enable row level security', t);
     execute format(
@@ -360,6 +377,7 @@ end $$;
 -- Imóveis do mercado: quem tem sessão lê; ninguém escreve pela app.
 alter table imoveis_mercado enable row level security;
 create policy "leitura geral" on imoveis_mercado for select to authenticated using (true);
+alter table mercado_portais enable row level security;
 
 -- Reportes: cada utilizador cria e vê só os seus (sem alterar nem apagar). A multiempresa junta-lhe a empresa.
 alter table feedback enable row level security;

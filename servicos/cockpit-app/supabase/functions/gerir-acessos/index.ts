@@ -13,11 +13,12 @@
 //        modo: "password" cria a conta já com uma password temporária (devolvida uma vez), sem email.
 //   { acao: "reenviar", email, quem }                             email para escolher a password (serve quando o convite expirou)
 //   { acao: "nova_password", email, quem }                        password temporária nova para quem já tem conta (sem email)
-//   { acao: "uso" }                                               só leitura: uso da app por empresa (contagens e datas, ver uso.ts)
+//   { acao: "uso" }                                               só leitura: uso da app por empresa (contagens e datas, ver uso.ts) e saúde da recolha do mercado (mercado.ts)
 // Cada criação e reenvio fica na tabela auditoria (quem = "torre:<sócio>").
 
 import { createClient } from "npm:@supabase/supabase-js@2";
 import { lerUso } from "./uso.ts";
+import { lerMercado } from "./mercado.ts";
 
 const APP = "https://cockpit.acelabs.pt";
 const DESTINO = `${APP}/nova-password`;
@@ -60,7 +61,8 @@ Deno.serve(async (req) => {
   const email = String(p.email ?? "").trim().toLowerCase();
   if (acao === "uso") {
     try {
-      return responder(await lerUso(sb, RESERVADAS));
+      const [uso, mercado] = await Promise.all([lerUso(sb, RESERVADAS), lerMercado(sb)]);
+      return responder({ ...uso, mercado });
     } catch (e) {
       return erro(e instanceof Error ? e.message : "Não foi possível ler o uso.", 500);
     }

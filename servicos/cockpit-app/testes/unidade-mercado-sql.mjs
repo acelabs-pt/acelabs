@@ -14,6 +14,7 @@ const pasta = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const ORDEM = [
   "create_tables.sql", "migracao_zonas_correspondencias.sql", "migracao_escala.sql", "migracao_seguranca.sql", "migracao_notificacoes.sql",
   "migracao_apagar_conta.sql", "migracao_multiempresa.sql", "migracao_admin.sql", "migration_imoveis_mercado.sql", "migration_imoveis_mercado.sql",
+  "migration_particulares.sql", "migration_particulares.sql",
 ];
 const sql = (f) => readFileSync(path.join(pasta, f), "utf8").replace(/\r\n/g, "\n").replace(/create extension if not exists "pgcrypto";/, "");
 const SEGREDO = "segredo-de-teste-com-mais-de-vinte-caracteres";
@@ -236,6 +237,43 @@ ok("zonas sem alertas: só zonas e contagens", r.rows?.every((z) => Object.keys(
 await admin("update imoveis_mercado set ultimo_visto = current_date - 30, ativo = true where concelho = 'Guimarães'");
 r = await zonas("anon", SEGREDO);
 ok("zonas sem alertas: sem anúncios há 14 dias, Guimarães volta a aparecer", r.rows?.some((z) => z.concelho === "Guimarães"));
+
+// Saúde da recolha (migration_particulares.sql): último anúncio por portal e portais calados.
+const parados = (papel, segredo, horas = 36) => como(papel, null, "select * from mercado_portais_parados($1, $2)", [segredo, horas]);
+r = await admin("select portal from mercado_portais where portal = 'idealista'");
+ok("portais: a recolha regista o último anúncio do idealista", r.rows?.length === 1, r.erro);
+await registar("anon", SEGREDO, [{ ...X, id_portal: "olx-1", link: "https://www.olx.pt/d/anuncio/t2-IDolx1.html" }], "olx");
+r = await admin("select ultimo_em > now() - interval '1 minute' as agora from mercado_portais where portal = 'olx'");
+ok("portais: um portal novo entra com a hora do anúncio", r.rows?.[0]?.agora === true, r.erro);
+r = await parados("anon", "segredo-errado-mas-comprido-o-suficiente");
+ok("portais parados: segredo errado recusado", !!r.erro && /Sem acesso/.test(r.erro), r.erro);
+r = await como("authenticated", ua, "select * from mercado_portais_parados($1)", [SEGREDO]);
+ok("portais parados: um agente não chama a função", !!r.erro);
+r = await como("authenticated", ua, "select * from mercado_portais");
+ok("portais: um agente não lê a tabela", !!r.erro || r.rows.length === 0);
+r = await parados("anon", SEGREDO);
+ok("portais parados: com alertas recentes, nenhum aparece", r.rows?.length === 0, JSON.stringify(r.rows ?? r.erro));
+await admin("update mercado_portais set ultimo_em = now() - interval '2 days' where portal = 'olx'");
+await admin("update mercado_portais set ultimo_em = now() - interval '20 days' where portal = 'idealista'");
+r = await parados("anon", SEGREDO);
+ok("portais parados: o olx calado há 2 dias aparece", r.rows?.some((p) => p.portal === "olx"), JSON.stringify(r.rows ?? r.erro));
+ok("portais parados: um portal parado há mais de 14 dias já não aparece (deixou de ser usado)", !r.rows?.some((p) => p.portal === "idealista"));
+await admin("update imoveis_mercado set ativo = false where portal = 'olx'");
+r = await admin("select ultimo_em < now() - interval '1 day' as velho from mercado_portais where portal = 'olx'");
+ok("portais: desativar anúncios antigos não conta como alerta novo", r.rows?.[0]?.velho === true, r.erro);
+
+// Pesquisas "Particulares ...": a rota marca os anúncios desse email.
+const marcar = (papel, segredo, ids, portal = "olx") => como(papel, null, "select mercado_marcar_particulares($1, $2, $3) as n", [segredo, portal, ids]);
+r = await marcar("anon", "segredo-errado-mas-comprido-o-suficiente", ["olx-1"]);
+ok("particulares: segredo errado recusado", !!r.erro && /Sem acesso/.test(r.erro), r.erro);
+r = await como("authenticated", ua, "select mercado_marcar_particulares($1, 'olx', $2) as n", [SEGREDO, ["olx-1"]]);
+ok("particulares: um agente não marca", !!r.erro);
+r = await marcar("anon", SEGREDO, ["olx-1", "nao-existe"]);
+ok("particulares: marca o anúncio do portal certo", r.rows?.[0]?.n === 1, JSON.stringify(r.rows ?? r.erro));
+r = await marcar("anon", SEGREDO, ["olx-1"], "idealista");
+ok("particulares: o mesmo id noutro portal não é tocado", r.rows?.[0]?.n === 0, JSON.stringify(r.rows ?? r.erro));
+r = await admin("select anunciante from imoveis_mercado where portal = 'olx' and id_portal = 'olx-1'");
+ok("particulares: fica gravado como particular", r.rows?.[0]?.anunciante === "particular", r.erro);
 
 await db.close();
 console.log(out.join("\n"));

@@ -196,6 +196,14 @@ export const PORTAIS: Portal[] = [
   },
 ];
 
+/**
+ * O email vem de uma pesquisa guardada só com particulares? Combinado com o Pedro (2026-12-09): essas pesquisas têm um nome
+ * começado por "Particulares" (ex. "Particulares Braga"), e os portais põem o nome da pesquisa no assunto do alerta.
+ */
+export function dePesquisaDeParticulares(assunto: string): boolean {
+  return /\bparticulares\b/i.test(assunto);
+}
+
 export function portalDoRemetente(de: string): string | null {
   return PORTAIS.find((p) => p.remetentes.test(de))?.nome ?? null;
 }

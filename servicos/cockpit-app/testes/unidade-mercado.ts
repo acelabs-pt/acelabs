@@ -2,9 +2,10 @@
 // testes/dados-mercado/) e casos inventados para o que esse email não tem.
 import { readFileSync } from "node:fs";
 import path from "node:path";
-import { lerAlerta, zonaDoTexto, serveAoComprador, entidades, portalDoRemetente, normalizarAnuncio, textoComLinks, juntarRepetidos, escolherDez, mensagemImovel, mensagemVarios, visivel } from "@/lib/mercado";
+import { lerAlerta, zonaDoTexto, serveAoComprador, entidades, portalDoRemetente, dePesquisaDeParticulares, normalizarAnuncio, textoComLinks, juntarRepetidos, escolherDez, mensagemImovel, mensagemVarios, visivel } from "@/lib/mercado";
 import { desvios, escolherQuase } from "@/lib/mercado-quase";
 import { zonasFinais } from "@/components/crm/FormComprador";
+import { zonasUnicas, naZona, escolherParticulares, nomeDoParticular, paraProprietarioDoAnuncio } from "@/lib/particulares";
 
 const ok = (nome: string, cond: boolean, extra = "") => console.log(`${cond ? "OK   " : "FALHA"} ${nome}${extra ? ": " + extra : ""}`);
 
@@ -72,6 +73,8 @@ ok("texto para a IA mantém os links", textoComLinks('<a href="https://x.pt/a?b=
 ok("remetente do idealista", portalDoRemetente("idealista <naoresponder@idealista.pt>") === "idealista");
 ok("remetente da Casafari", portalDoRemetente("CASAFARI <alerts@casafari.com>") === "casafari");
 ok("remetente desconhecido", portalDoRemetente("banco@exemplo.pt") === null);
+ok("pesquisa de particulares pelo assunto", dePesquisaDeParticulares("Novos anúncios para a tua pesquisa \"Particulares Braga\""));
+ok("assunto normal não é de particulares", !dePesquisaDeParticulares("3 novos imóveis em Braga") && !dePesquisaDeParticulares("Apartamento particularmente bonito"));
 const ia = normalizarAnuncio({ link: "https://www.casafari.com/property/987654?ref=mail", titulo: "Apartamento T3", preco: 285000, localizacao: "Azurém, Guimarães", tipologia: "T3" }, "casafari");
 ok("anúncio lido pela IA: zona e tipo normalizados", ia?.concelho === "Guimarães" && ia?.freguesia === "Azurém" && ia?.tipo_imovel === "Apartamento" && ia?.tipologia === "T3", JSON.stringify(ia));
 ok("anúncio lido pela IA: link sem parâmetros e id", ia?.link === "https://www.casafari.com/property/987654" && ia?.id_portal === "987654", `${ia?.link} ${ia?.id_portal}`);
@@ -147,3 +150,30 @@ ok("regras: serve dentro dos 10%", serveAoComprador(perfil, zonas, a));
 ok("regras: fora da zona não serve", !serveAoComprador(perfil, zonas, real[0]));
 ok("regras: acima de 10% não serve", !serveAoComprador({ ...perfil, expectativa_valor: 190000 }, zonas, a));
 ok("regras: tipo diferente não serve", !serveAoComprador(perfil, [{ distrito: "Braga", concelho: "Vila Nova de Famalicão", freguesia: null }], m));
+
+// Vendas particulares (lib/particulares.ts)
+{
+
+  const z = zonasUnicas([
+    { distrito: "Braga", concelho: "Braga" }, { distrito: "Braga", concelho: "Braga" }, { distrito: "Porto", concelho: null },
+    { distrito: "Porto", concelho: "Maia" }, { distrito: null, concelho: null },
+  ]);
+  ok("particulares: zonas sem repetidos, distrito inteiro engole os concelhos", z.length === 2 && z.some((x) => x.distrito === "Porto" && x.concelho === null), JSON.stringify(z));
+  ok("particulares: na zona pelo concelho", naZona({ distrito: "Braga", concelho: "Braga" }, z) && !naZona({ distrito: "Braga", concelho: "Guimarães" }, z));
+  ok("particulares: distrito inteiro aceita qualquer concelho", naZona({ distrito: "Porto", concelho: "Gaia" }, z));
+  const base = { portal: "olx", id_portal: "1", foto: null, titulo: "T2 no centro", resumo: null, tipo_imovel: "Apartamento", tipologia: "T2", area_m2: null, distrito: "Braga", concelho: "Braga", freguesia: null, preco_anterior: null, anunciante: "particular" };
+  const lista = [
+    { ...base, id: "a", link: "https://www.olx.pt/d/anuncio/a-IDa.html", preco: 200000, primeiro_visto: "2026-12-01" },
+    { ...base, id: "b", link: "https://www.olx.pt/d/anuncio/b-IDb.html", preco: 180000, preco_anterior: 190000, primeiro_visto: "2026-11-01" },
+    { ...base, id: "c", link: "https://www.olx.pt/d/anuncio/c-IDc.html", preco: 150000, primeiro_visto: "2026-12-05" },
+    { ...base, id: "d", link: "https://x.pt/d", preco: 1, primeiro_visto: "2026-12-09", anunciante: null },
+    { ...base, id: "e", link: "https://x.pt/e", preco: 1, primeiro_visto: "2026-12-09", concelho: "Guimarães" },
+    { ...base, id: "f", link: "https://x.pt/f", preco: 1, primeiro_visto: "2026-12-09" },
+  ];
+  const r = escolherParticulares(lista, z, new Set(["f"]), ["https://www.olx.pt/d/anuncio/c-IDc.html/?utm=x"]);
+  ok("particulares: tira profissionais, fora de zona, já decididos e já no CRM", r.map((x) => x.id).join() === "b,a", r.map((x) => x.id).join());
+  ok("particulares: os que baixaram vêm primeiro", r[0].id === "b");
+  ok("particulares: nome provisório", nomeDoParticular(base) === "Particular - T2 Braga" && nomeDoParticular({ tipologia: null, tipo_imovel: null, concelho: null, distrito: null }) === "Particular - Imóvel");
+  const pp = paraProprietarioDoAnuncio(lista[0]);
+  ok("particulares: proprietário já preenchido", pp.proprietario.valor === 200000 && pp.proprietario.link_imovel === lista[0].link && pp.contacto.canal_origem === "OLX" && pp.contacto.telemovel === null);
+}

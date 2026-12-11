@@ -17,6 +17,15 @@
         ],
         "createdAt": "2026-11-21T13:20:10.459Z",
         "reason": "Claude: barra lateral dos itens de calendário já existia antes desta sessão e segue o padrão de calendário (Apple); não é um cartão"
+      },
+      {
+        "rule": "broken-image",
+        "value": "*",
+        "files": [
+          "lib/mercado.ts"
+        ],
+        "createdAt": "2026-12-09T15:13:28.560Z",
+        "reason": "Claude: regex que lê <img> de emails de alerta dos portais, não é markup da UI"
       }
     ]
   }

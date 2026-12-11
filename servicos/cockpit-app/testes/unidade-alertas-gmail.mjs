@@ -14,7 +14,7 @@ const out = [];
 const ok = (nome, cond, extra = "") => out.push(`${cond ? "OK   " : "FALHA"} ${nome}${extra ? ": " + extra : ""}`);
 const DIA = 864e5;
 
-function mundo({ respostas = [], zonas = [], mensagens = [] } = {}) {
+function mundo({ respostas = [], zonas = [], mensagens = [], portais = undefined } = {}) {
   const props = new Map([["COCKPIT_URL", "https://cockpit.acelabs.pt/api/mercado/recolher"], ["MERCADO_SEGREDO", "x".repeat(40)]]);
   const enviados = [];
   const pedidos = [];
@@ -65,13 +65,14 @@ function mundo({ respostas = [], zonas = [], mensagens = [] } = {}) {
     },
     UrlFetchApp: { fetch: (url, o) => {
       pedidos.push(url);
-      if (url.endsWith("/zonas")) return { getResponseCode: () => 200, getContentText: () => JSON.stringify({ zonas }) };
+      if (url.endsWith("/zonas")) return { getResponseCode: () => 200, getContentText: () => JSON.stringify({ zonas, portais_parados: portais }) };
       const r = fila.length ? fila.shift() : 200;
       if (r === "erro") throw new Error("Timeout");
       return { getResponseCode: () => r, getContentText: () => (r === 200 ? JSON.stringify({ lidos: 2, novos: 2 }) : "{\"erro\":\"x\"}") };
     } },
     MailApp: { sendEmail: (para, assunto, corpo) => enviados.push({ para, assunto, corpo }) },
     Session: { getEffectiveUser: () => ({ getEmail: () => "alertas@example.com" }) },
+    Utilities: { formatDate: (d) => d.toISOString().slice(0, 16) },
     ScriptApp: { getProjectTriggers: () => [], newTrigger: () => ({ timeBased: () => ({ everyMinutes: () => ({ create() {} }) }) }) },
   };
   vm.createContext(ctx);
@@ -92,6 +93,18 @@ ok("zonas: na mesma hora não volta a perguntar", w.pedidos.filter((u) => u.ends
 w.props.set("ZONAS_VERIFICADAS", String(agora - 2 * 3600e3));
 w.recolher();
 ok("zonas: uma hora depois pergunta, mas não repete o aviso na mesma semana", w.pedidos.filter((u) => u.endsWith("/zonas")).length === 2 && w.enviados.length === 1);
+
+// 1b. Portal calado: um email por portal, no máximo um por dia; sem lista (Cockpit antigo) não faz nada
+w = mundo({ mensagens: [{ conversa: "a", data: agora - 3600e3 }], portais: [{ portal: "olx", ultimo_em: new Date(agora - 2 * 864e5).toISOString() }] });
+w.recolher();
+const avisoPortal = w.enviados.find((e) => /deixou de mandar alertas/.test(e.assunto));
+ok("portal calado: um email a dizer que o olx deixou de mandar alertas", !!avisoPortal && /olx/.test(avisoPortal.assunto) && avisoPortal.para === "pedro@acelabs.pt", JSON.stringify(w.enviados.map((e) => e.assunto)));
+w.props.set("ZONAS_VERIFICADAS", String(agora - 2 * 3600e3));
+w.recolher();
+ok("portal calado: no mesmo dia não repete", w.enviados.filter((e) => /deixou de mandar/.test(e.assunto)).length === 1);
+w = mundo({ mensagens: [{ conversa: "a", data: agora - 3600e3 }], portais: null });
+w.recolher();
+ok("portal calado: sem lista do Cockpit, nenhum email", !w.enviados.some((e) => /deixou de mandar/.test(e.assunto)));
 
 // 2. Email posto de parte (422 e 413) não pára a fila
 w = mundo({ respostas: [422, 413, 200], mensagens: [{ conversa: "a", data: agora - 3e6 }, { conversa: "b", data: agora - 2e6 }, { conversa: "c", data: agora - 1e6 }] });
